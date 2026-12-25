@@ -840,7 +840,7 @@ const side=x=>go(R.s.dir==='rtl'?-x:x);
 /* zoom and pan */
 const tall=m=>m.naturalWidth<=m.naturalHeight*1.1;
 /* the resting size and place of a spread */
-function rest(im){const w=S.clientWidth,h=S.clientHeight;let k=1;if(lib.size==='wide'&&im.length&&mode()!=='scroll'){const lone=im.length<2&&mode()==='two'&&tall(im[0]),slot=im.length>1||lone?w/2:w;const t=[...im].reduce((n,m)=>n+m.naturalWidth*Math.min(slot/m.naturalWidth,h/m.naturalHeight),0);k=Math.max(1,Math.min(1.4,w/t))}return{k,x:(w-w*k)/2,y:0,b:k}}
+function rest(im){const w=S.clientWidth,h=S.clientHeight;let k=1;if(lib.size==='wide'&&im.length&&mode()!=='scroll'){const lone=im.length<2&&mode()==='two'&&tall(im[0]),slot=im.length>1||lone?w/2:w;const t=[...im].reduce((n,m)=>n+m.naturalWidth*Math.min(slot/m.naturalWidth,h/m.naturalHeight),0);k=Math.max(1,Math.min(1.4,w/t));if(mode()==='one'&&k<1.16)k=1 /* upright, one whole page fits the screen */}return{k,x:(w-w*k)/2,y:0,b:k}}
 const big=()=>Z.k>Z.b+.03,put2=(e,z)=>e.style.transform=z.k===1?'':`translate(${z.x}px,${z.y}px) scale(${z.k})`;
 function zoom(k,cx,cy){
   const w=S.clientWidth,h=S.clientHeight;k=Math.min(5,k);
