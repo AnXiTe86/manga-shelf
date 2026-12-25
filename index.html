@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Manga shelf</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Manga shelf">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171314);--ink:light-dark(#161112,#f7f1f1);--soft:light-dark(#f3eded,#262021);--mute:light-dark(#6a5d5f,#b5a7a9);--line:light-dark(#d9cfd0,#40363a);--red:#d41c14;--deep:#a5100b;--redtext:light-dark(color-mix(in srgb,var(--red) 88%,#000),color-mix(in srgb,var(--red) 45%,#fff));--head:'Dela Gothic One','Arial Black',sans-serif}
+:root[data-color=blue]{--red:#1d4fd7;--deep:#143a9f}:root[data-color=teal]{--red:#0a6c70;--deep:#074d52}:root[data-color=pink]{--red:#c2185b;--deep:#930f43}:root[data-color=ink]{--red:#2a2224;--deep:#141011}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 'Zen Kaku Gothic New',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--head);font-weight:400;line-height:1.1;margin:0;overflow-wrap:anywhere}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border:2px solid transparent;border-radius:10px;background:var(--soft);font-weight:700;cursor:pointer;touch-action:manipulation}
+button:active{filter:brightness(.92)}button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--ink);color:var(--bg)}
+
+input:not([type=range],[type=checkbox]),select,textarea{min-height:44px;width:100%;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+:focus-visible{outline:2px solid color-mix(in srgb,var(--ink) 55%,transparent);outline-offset:2px}h2:focus{outline:0}
+.wrap{max-width:1240px;margin:auto;padding-left:max(16px,3vw,env(safe-area-inset-left,0px));padding-right:max(16px,3vw,env(safe-area-inset-right,0px))}
+main{padding-bottom:env(safe-area-inset-bottom,0px)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}}@keyframes toastin{from{opacity:0;transform:translate(-50%,16px)}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.24s}
+dialog[open]{animation:pop .24s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop{animation:fade .24s}#toast{animation:toastin .22s cubic-bezier(.2,.8,.2,1)}
+button{transition:background-color .15s,color .15s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#hero{position:relative;background:var(--red);color:#fff;overflow:hidden;isolation:isolate}
+#hero::before{content:"";position:absolute;inset:-10%;z-index:-1;background:repeating-conic-gradient(from 3deg at 76% 52%,var(--deep) 0 1.1deg,transparent 1.1deg 4deg,var(--deep) 4deg 6.2deg,transparent 6.2deg 8deg,var(--deep) 8deg 8.5deg,transparent 8.5deg 13deg);-webkit-mask:radial-gradient(circle at 76% 52%,transparent 17%,#000 48%);mask:radial-gradient(circle at 76% 52%,transparent 17%,#000 48%)}
+#hero .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:16px}
+#hero{padding-top:env(safe-area-inset-top,0px)}#hero h1{font-size:24px}
+#hero button{background:#0004;color:#fff}
+#hero button.main{background:#fff;color:#161112}
+#hero .top h1{display:flex;align-items:center;gap:10px}#hero .top svg{width:26px;height:30px;flex:none}
+#now{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,260px);gap:24px;align-items:center;padding-block:12px 36px}
+#now h2{font-size:clamp(30px,5.4vw,52px);margin-block:8px 12px}
+#now p{max-width:44ch;font-weight:700}
+#now .row{margin-top:20px}
+.fs-on #hero .top,.fs-on #rt{padding-left:92px}
+#nowcover{justify-self:center;width:100%;transform:rotate(3deg);box-shadow:0 26px 44px -14px #000a,0 0 0 3px #fff}
+</style>
+<header id="hero"><div class="wrap">
+<div class="top"><h1><svg viewBox="0 0 26 30" aria-hidden="true"><rect x="1.500" y="1.500" width="23" height="27" rx="3" fill="#fff"/><path d="M14 1.500V28.500M1.500 12L14 10M14 18L24.500 20" stroke="var(--red)" stroke-width="2.600"/></svg>Manga shelf</h1><div class="row"><button id="add2" class="main">Add files</button><button id="menu" class="quiet">Menu</button></div></div>
+<div id="now"><div><p id="nowlabel">Your shelf is ready</p><h2 id="nowtitle">Add your first volume</h2><p id="nowtext">CBZ, CBR, CB7, CBT, EPUB, PDF, ZIP or page images. Files are sorted into series for you and stay on this device.</p><div id="nowbars" class="pbs" hidden></div><div class="row"><button id="resume" class="main" hidden>Keep reading</button><button id="add" class="main">Choose files</button></div></div><div id="nowcover" class="cover"></div></div>
+</div></header>
+<input type="file" id="picker" multiple hidden aria-label="Choose manga files">
+
+<style>
+.cover::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0005 0,#0000 3%,#fff4 4.500%,#0000 8%)}
+.no{position:absolute;left:9px;bottom:14px;color:#fff;font:400 clamp(30px,4vw,46px)/1 var(--head);text-shadow:0 2px 0 #161112,0 0 14px #000}
+.slot .cover{opacity:.62}.slot .cover.got{opacity:1}
+.cover{border-radius:7px;position:relative;aspect-ratio:2/3;overflow:hidden;background:var(--soft);display:block}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover svg{width:100%;height:100%;display:block}
+#tools{display:grid;grid-template-columns:minmax(0,1fr) 190px 48px auto;gap:10px;padding-block:22px 12px}
+#tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+#tabs button{flex:none;background:none;border-radius:99px;padding-inline:14px}
+#tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#grid,#vols{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 18px;padding-block:18px 48px}
+.card{background:none;border:0;padding:0;text-align:left;font-weight:500;border-radius:0;display:block;width:100%;min-height:0}
+.card b{display:block;margin-top:10px;font-weight:900;line-height:1.25;overflow-wrap:anywhere}
+.card small{font-size:14px;color:var(--mute);display:block}
+.card .cover{box-shadow:0 1px 2px #0005,0 14px 24px -12px #0009;transition:transform .15s}@media(hover:hover){.card:hover .cover{transform:translateY(-5px)}}
+.card:active .cover{transform:scale(.97)}
+.prog{position:absolute;left:8px;right:8px;bottom:8px;height:4px;border-radius:9px;overflow:hidden;background:#0009;z-index:1}.prog i{display:block;height:100%;background:#fff}
+.tag{position:absolute;top:0;right:0;background:#161112;color:#fff;font-size:13px;font-weight:700;padding:3px 9px}
+.ic{width:22px;height:22px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}
+#lay{padding:0}
+#going{padding-top:24px}#going h2,#library h2{font-size:20px}
+#goingrow{display:flex;gap:14px;overflow-x:auto;padding:12px 2px 6px;scroll-snap-type:x proximity}
+#goingrow button{flex:none;width:270px;scroll-snap-align:start;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:8px;border-color:var(--line);font-weight:500}
+#goingrow b{display:block;font-weight:900;line-height:1.2}#goingrow small{color:var(--mute);font-size:14px}
+#stats{display:grid;grid-template-columns:repeat(4,auto) minmax(150px,1fr);gap:14px 30px;align-items:end;padding-top:22px}
+#stats b{display:block;font:400 30px/1.1 var(--head)}#stats span{font-size:14px;color:var(--mute)}
+#goal{display:flex;gap:12px;align-items:center}#ring{flex:none;width:54px;height:54px;border-radius:50%;-webkit-mask:radial-gradient(circle,#0000 56%,#000 58%);mask:radial-gradient(circle,#0000 56%,#000 58%)}
+#week{display:flex;gap:6px;height:62px;align-items:end}#week div{flex:1;display:flex;flex-direction:column;justify-content:end;height:100%;text-align:center;font-size:13px;color:var(--mute)}#week i{display:block;background:var(--red);min-height:2px}
+.star{position:absolute;top:0;left:0;background:#161112;color:#ffd23c;padding:4px 7px}.star .ic{width:17px;height:17px;fill:currentColor}
+#grid,#vols{align-items:start}
+#grid.list{grid-template-columns:minmax(0,1fr);gap:0}#grid.list .card:not(.plus){display:grid;grid-template-columns:52px minmax(0,1fr) minmax(120px,34%);gap:14px;align-items:center;padding:10px 0;border-bottom:2px solid var(--line)}
+#grid.list b{margin:0}#grid.list .tag,#grid.list .star,#grid.list .prog{display:none}#grid.list .pbs{margin:0}
+.plus .cover{display:grid;place-content:center;box-shadow:none;border:2px dashed var(--line);background:none;color:var(--mute)}.plus .ic{width:44px;height:44px}
+#grid.list .plus{display:none}
+#note{white-space:pre-wrap;max-width:68ch;margin-bottom:14px}#fav[aria-pressed=true]{background:#ffd23c;color:#161112;border-color:#ffd23c}
+#mlist{display:grid;margin-top:12px;background:var(--soft);border-radius:14px;overflow:hidden}#mlist button{text-align:left;padding:13px 16px;border-radius:0;background:none}#mlist button+button:not([hidden]){border-top:1px solid var(--line)}#mlist span{display:block;font-weight:500;font-size:14px;color:var(--mute)}
+.pbs{display:grid;gap:7px;margin-top:9px}.pb{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:13px;line-height:1.3;color:var(--mute);font-weight:700}.pb>i{grid-column:1/-1;height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:3px}.pb>i>i{display:block;height:100%;border-radius:9px;background:var(--ink)}
+#hero .pb,#band .pb{color:#fff;font-size:15px}.pb.lo{width:62%;font-weight:500}.pb.lo>i{height:3px;margin-top:2px}.pb.lo>i>i{opacity:.75}#hero .pb>i,#band .pb>i{background:#fff4;height:8px}#hero .pb.lo,#band .pb.lo{font-size:13px}#hero .pb.lo>i,#band .pb.lo>i{height:4px}#hero .pb>i>i,#band .pb>i>i{background:#fff}.pb>.ch{display:flex;background:none!important;border-radius:0}.pb .ch b{flex:1;display:block;margin:0;background:var(--line);border-radius:3px;overflow:hidden}.pb .ch b i{display:block;height:100%;background:var(--ink)}#hero .pb .ch b,#band .pb .ch b{background:#fff4}#hero .pb .ch b i,#band .pb .ch b i{background:#fff}
+#nowbars,#sbar{max-width:420px;margin-top:14px}
+#tabs .faint{opacity:.6;font-weight:500}#tabs .faint[aria-pressed=true]{opacity:1}
+.empty{padding:36px 0 60px;color:var(--mute);grid-column:1/-1}
+@media(max-width:600px){#hero .top h1{font-size:19px}#hero .top .row{flex:none;flex-wrap:nowrap}#hero .top button{padding-inline:12px}#tools{grid-template-columns:minmax(0,1fr) 48px auto}#stats{grid-template-columns:1fr 1fr!important}#week{grid-column:1/-1}#tools input{grid-column:1/-1}#grid,#vols{grid-template-columns:repeat(2,minmax(0,1fr))}#now{grid-template-columns:minmax(0,1fr) 34%;gap:16px}}
+</style>
+<main class="wrap" id="library">
+<section id="going" hidden aria-labelledby="goh"><h2 id="goh">Also in progress</h2><div id="goingrow"></div></section>
+<section id="stats" hidden aria-label="Your reading"><div id="goal"><div id="ring"></div><div><b id="s1"></b><span id="s1t"></span></div></div><div><b id="s2"></b><span>pages in 7 days</span></div><div><b id="s3"></b><span>day streak</span></div><div><b id="s4"></b><span>volumes and chapters read</span></div><div id="week" role="img"></div></section>
+<div id="tools"><input id="q" type="search" placeholder="Search series" aria-label="Search series"><select id="sort" aria-label="Sort series"><option value="last">Recently read</option><option value="name">Name</option><option value="added">Recently added</option><option value="left">Most left to read</option></select><button id="lay" aria-label="Show as list"></button><button id="news" class="main">New series</button></div>
+<div id="tabs" role="group" aria-label="Filter by status"></div>
+<div id="grid"></div>
+</main>
+
+<style>
+#band{position:relative;isolation:isolate;overflow:hidden;width:100vw;margin-inline:calc(50% - 50vw);background:#161112;color:#fff}
+#back2{position:absolute;inset:-40px;z-index:-1;filter:blur(26px);opacity:.62}#back2>*{width:100%;height:100%;object-fit:cover}
+#band::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0006,#000b)}
+#band button{background:#fff3;color:#fff}#band button.main{background:#fff;color:#161112}#scover{box-shadow:0 20px 40px -10px #000}
+#shead{display:grid;grid-template-columns:170px minmax(0,1fr);gap:26px;padding-block:18px 28px;align-items:end}
+#shead h2{font-size:clamp(28px,5vw,46px);margin-bottom:8px}
+#opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-block:16px}
+#opts label,dialog label{font-size:14px;font-weight:700;display:block}
+#gap{border-radius:10px;background:var(--soft);padding:12px 16px;font-weight:700}
+.vol{position:relative}.vol .ed{background:none;position:absolute;right:0;bottom:-6px;min-width:44px;padding:0;border-color:transparent;font-size:22px;line-height:1}
+.vol .card{padding-right:0}.vol b{padding-right:40px}
+@media(max-width:600px){#shead{grid-template-columns:100px minmax(0,1fr);gap:16px}}
+</style>
+<main class="wrap" id="detail" hidden>
+<div id="band"><div id="back2" aria-hidden="true"></div><div class="wrap"><div class="row" style="padding-top:18px;justify-content:space-between"><button id="back">Back to shelf</button><button id="sedit">Edit series</button></div>
+<div id="shead"><div id="scover" class="cover"></div><div><h2 id="sname"></h2><p id="sinfo"></p><div id="sbar" class="pbs"></div><div class="row" style="margin-top:14px"><button id="sread" class="main">Read</button><button id="sadd">Add files</button><button id="fav" aria-pressed="false">Favorite</button><button id="spanels">Send to Panels</button></div></div></div></div></div>
+<div id="opts">
+<label>Status<select id="ostatus"></select></label>
+<label>Direction<select id="odir"><option value="rtl">Right to left</option><option value="ltr">Left to right</option></select></label>
+<label>Volume order<select id="oorder"><option value="up">First to last</option><option value="down">Last to first</option></select></label>
+</div>
+<p id="note" hidden></p><p id="gap" hidden></p>
+<div id="vols"></div>
+</main>
+
+<style>
+dialog{width:min(720px,calc(100vw - 24px));max-height:88dvh;border:0;border-radius:18px;box-shadow:0 30px 80px #000a;background:var(--bg);color:var(--ink);padding:22px;overflow:auto}
+dialog::backdrop{background:#0006;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+dialog h2{font-size:26px;margin-bottom:8px}
+dialog .foot{margin-top:18px;justify-content:flex-end}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr) 120px 86px;gap:8px 10px;align-items:center;padding-block:12px;border-top:2px solid var(--line)}
+.item p{grid-column:2/-1;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.item input[type=checkbox]{width:24px;height:24px;accent-color:var(--red)}
+.item .bad{color:var(--redtext);font-weight:700}
+#conf{position:fixed;inset:0;width:100%;height:100%;z-index:70;pointer-events:none}
+#toast{position:fixed;z-index:60;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;font-weight:700;border-radius:4px;width:max-content;max-width:90vw}
+@media(max-width:600px){.item{grid-template-columns:28px minmax(0,1fr) 76px}.item select{grid-column:2}.item p{grid-column:2/-1}}
+</style>
+<dialog id="review" aria-labelledby="rvh"><h2 id="rvh" tabindex="-1" autofocus>Check before adding</h2><p id="rvs"></p><datalist id="names"></datalist><div id="items"></div><div class="row foot"><button id="rvno">Cancel</button><button id="rvok" class="main">Add to shelf</button></div></dialog>
+<dialog id="edit" aria-labelledby="edh"><h2 id="edh" tabindex="-1" autofocus></h2><div id="edb"></div><div class="row foot"><button id="eddel">Delete</button><button id="edno">Cancel</button><button id="edok" class="main">Save</button></div></dialog>
+<dialog id="bk" aria-labelledby="bkh"><h2 id="bkh" tabindex="-1" autofocus>Back up your progress</h2><p>Your shelf lives in this browser on this device, and clearing browser data can erase it. Keep your original files in the Files app. This backup holds series, progress and bookmarks, not the files.</p><p id="use" style="margin-block:10px;font-weight:700"></p><textarea id="bkt" rows="5" aria-label="Backup text" placeholder="Paste a backup here to restore it"></textarea><div class="row foot"><button id="bkno">Close</button><button id="bkin">Restore</button><button id="bkcp" class="main">Copy backup</button></div></dialog>
+<dialog id="mn" aria-labelledby="mnh"><h2 id="mnh" tabindex="-1" autofocus>Menu</h2><div id="mlist"><button id="guide">How to read<span>A six-page practice manga that shows the controls</span></button><button id="surprise">Pick something for me<span>Opens an unread volume from your shelf</span></button><button id="topanels">Send to Panels<span>Save your sorted shelf as a folder for the Panels app</span></button><button id="prefs">Daily goal and color<span>Set how much you want to read, and change the look</span></button><button id="more">Backup and storage<span>Copy or restore your progress, and see space used</span></button><button class="fs" hidden>Full screen</button></div><div class="row foot"><button id="mnno" class="main">Close</button></div></dialog>
+<dialog id="px" aria-labelledby="pxh"><h2 id="pxh" tabindex="-1" autofocus>Send to Panels</h2><p>This saves one ZIP holding a Manga folder, with a folder for each series and volumes named in reading order.</p><label style="margin-block:14px">What to send<select id="pxs"></select></label><ol style="padding-left:22px;margin:0;display:grid;gap:8px"><li>Press Save folder, then save the ZIP to the Files app.</li><li>In Files, tap the ZIP once to unpack it. A Manga folder appears beside it.</li><li>In Panels, tap Choose library and pick that Manga folder. If Panels already has a library folder, move the series folders into it.</li></ol><p id="pxm" role="status" style="margin-top:12px;font-weight:700"></p><div class="row foot"><button id="pxno">Close</button><button id="pxok" class="main">Save folder</button></div></dialog>
+<canvas id="conf" hidden aria-hidden="true"></canvas>
+<div id="toast" role="status" hidden></div>
+
+<style>
+#reader{position:fixed;inset:0;z-index:50;background:var(--paper,#0c0a0a);color:#fff;color-scheme:dark;--ink:#fff;--bg:#1d1719;--soft:#3a3033;--line:#554a4c;--mute:#c3b6b8;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
+#stage{position:absolute;inset:0;overflow:hidden;touch-action:none;overscroll-behavior:contain}
+.sp{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;transform-origin:0 0}
+.sp img{max-width:100%;max-height:100%;object-fit:contain;-webkit-user-drag:none;pointer-events:none;flex:none}
+.sp.two{display:grid;grid-template-columns:50% 50%;grid-template-rows:100%;align-items:center}.sp.two img:first-child{justify-self:end}.sp.two img:last-child{justify-self:start}.sp.lone img{max-width:50%}
+#reader{animation:fade .22s}#rsets{animation:pop .2s cubic-bezier(.2,.8,.2,1);transform-origin:90% 0}#pages,#end{animation:fade .2s}#peek{animation:fade .12s}
+#spread.ease{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+#stage.scroll{overflow:auto;touch-action:pan-y}#stage.scroll #spread{position:static;display:block;max-width:900px;margin:auto}
+.pg{min-height:60vh;display:block}.pg img{width:100%;max-width:none!important;max-height:none!important;display:block}
+#flip{position:absolute;inset:0;perspective:2600px;pointer-events:none}
+#flip .bk,#flip .leaf{position:absolute;transform-style:preserve-3d;will-change:transform}#flip .bk{inset:0;transform-origin:0 0}#flip .leaf{top:0;width:0;height:100%}
+#flip .pf{position:absolute;overflow:hidden;background:#fff}#flip .leaf .pf{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+#flip .pf img{position:absolute;top:0;height:100%;max-width:none}#flip .sh{position:absolute;inset:0;background:#000;opacity:0}
+#flip .slide{position:absolute;inset:0;will-change:transform}
+#rprog{position:absolute;left:max(0px,min(26px,env(safe-area-inset-top,0px)));right:max(0px,min(26px,env(safe-area-inset-top,0px)));top:0;height:3px;border-radius:0 0 3px 3px;overflow:hidden;background:#0007;z-index:3;display:flex;pointer-events:none}#rprog i{display:block;background:#fff;width:100%;transform:scaleX(0);transform-origin:0 50%;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#shade,#warmth{position:absolute;inset:0;pointer-events:none;background:#000;opacity:0}#warmth{background:#ff9a3c}
+.glass{background:#2a2628d9;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border-radius:28px;box-shadow:0 10px 34px #0007}
+.rb{position:absolute;left:0;right:0;z-index:2;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility .28s;padding-inline:max(14px,env(safe-area-inset-left,0px))}.rb>*{pointer-events:auto}
+#rt{top:0;display:flex;gap:12px;justify-content:space-between;align-items:center;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+#rt .glass{display:flex;align-items:center;padding:3px 8px}
+#rn{padding:0 14px 0 4px;line-height:1.25}#rn b{display:block;font-weight:900;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#rn span{display:block;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{background:none;min-width:62px;min-height:50px;padding:4px 6px;font-size:13px;line-height:1.2;border-radius:22px;font-weight:500}.ib .ic{margin-bottom:2px;stroke-width:1.9}
+.ib[aria-pressed=true],.ib[aria-expanded=true]{background:#fff3}#rm[aria-pressed=true] .ic{fill:currentColor}
+#rb{bottom:0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}#rb .glass{max-width:780px;margin:auto;padding:6px 12px}
+#rb button{background:none}#rb #under button{background:#fff2;border-radius:99px;min-height:40px;font-weight:500}
+#scrub{display:flex;gap:4px;align-items:center}#scrub button{min-width:44px;padding:0}
+#seek{width:100%;height:44px;accent-color:#fff;margin:0}
+#under{display:flex;gap:8px;align-items:center;margin:2px 4px 6px}#marks{flex:1;display:flex;gap:6px;overflow-x:auto}#marks button,#under>button{flex:none;font-size:14px}
+#peek{position:absolute;bottom:calc(100% + 10px);width:120px;margin-left:-60px;border-radius:8px;overflow:hidden;background:#3a3033;box-shadow:0 10px 30px #000;text-align:center;font-weight:700}#peek img{display:block;width:120px;height:180px;object-fit:cover}
+#reader.clean #rt{transform:translateY(-24px);opacity:0;visibility:hidden}#reader.clean #rb{transform:translateY(24px);opacity:0;visibility:hidden}
+#rsets{position:absolute;z-index:3;right:12px;top:calc(78px + env(safe-area-inset-top,0px));width:min(380px,calc(100vw - 24px));max-height:calc(100% - 190px - env(safe-area-inset-top,0px));overflow:auto;scrollbar-width:none;border-radius:26px;padding:20px;display:grid;gap:16px}
+#reader.clean #rsets{display:none}
+#rsets h2{font-size:20px}#rsets h3{font:700 14px/1.3 inherit;font-family:inherit;margin-bottom:6px;color:var(--mute)}
+.seg{display:flex;background:#0005;border-radius:12px;padding:4px;gap:2px}.seg button{flex:1;background:none;padding:6px 4px;font-size:14px;border-radius:9px;line-height:1.2}.seg button[aria-pressed=true]{background:#fff3;font-weight:900}
+#rsets input[type=range]{width:100%;height:36px;accent-color:#fff;margin:0}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;text-align:left;background:none;padding:6px 0;font-weight:700}.sw small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.sw i{flex:none;width:52px;height:32px;border-radius:99px;background:#554a4c;position:relative;transition:background .15s}.sw i::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .15s}.sw[aria-pressed=true] i{background:#34c759}.sw[aria-pressed=true] i::after{transform:translateX(20px)}
+#hint{position:absolute;inset:0;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr) minmax(0,1fr);pointer-events:none;font-weight:900;font-size:18px;text-align:center;transition:opacity .4s}#hint div{display:grid;place-content:center;background:#000b;padding:12px}#hint div:nth-child(2){background:#d41c14d9}#hint small{font-weight:500;font-size:14px}
+#end{position:absolute;inset:0;z-index:1;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;padding:24px;background:var(--red)}#end h2{font-size:clamp(28px,5vw,48px)}#end .cover{width:min(190px,40vw);box-shadow:0 20px 40px -10px #000}#end button.main{background:#fff;color:#161112}#end button{background:#0004;color:#fff}
+#wait{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-weight:700}
+#pages{position:absolute;inset:0;z-index:4;background:#171314;overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 40px}#pages h2{font-size:24px}
+#pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px}#pgrid button{padding:0;aspect-ratio:2/3;overflow:hidden;position:relative;border-radius:7px;border-color:#3a3033;content-visibility:auto}#pgrid img{width:100%;height:100%;object-fit:cover;display:block}#pgrid span{position:absolute;right:0;bottom:0;background:#161112;padding:1px 8px;font-size:14px}#pgrid [aria-current]{border-color:#fff}#pgrid .mk span{background:#fff;color:#161112}
+@media(max-width:600px){.ib{min-width:44px;padding-inline:0;font-size:0}#rn{padding-inline:4px}#rsets{top:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-height:72%}}
+</style>
+<section id="reader" hidden aria-label="Reader">
+<div id="stage"><div id="spread" class="sp"></div></div><div id="warmth"></div><div id="shade"></div><div id="wait">Opening…</div>
+<div id="rprog" role="progressbar" aria-label="Volume progress" aria-valuemin="0" aria-valuemax="100"><i></i></div><div id="hint" hidden></div>
+<div id="end" hidden><div class="cover" id="endc" hidden></div><h2 id="endh"></h2><div class="row"><button id="endnext" class="main">Next volume</button><button id="endback">Back to shelf</button></div></div>
+<div id="rt" class="rb"><div class="glass"><button id="rx" class="ib"></button><div id="rn"><b></b><span></span></div></div><div class="glass" style="flex:none"><button id="rz" class="ib" aria-pressed="false"></button><button id="rm" class="ib" aria-pressed="false"></button><button id="rpages" class="ib"></button><button id="rset" class="ib" aria-expanded="false" aria-controls="rsets"></button></div></div>
+<div id="rsets" class="glass" hidden><h2>Reading settings</h2>
+<div><h3>Pages</h3><div class="seg" id="g-view"></div></div>
+<div><h3>Page size</h3><div class="seg" id="g-size"></div></div>
+<div><h3>Read from</h3><div class="seg" id="g-dir"></div></div>
+<div><h3>Page turn</h3><div class="seg" id="g-turn"></div></div>
+<div><h3>Background</h3><div class="seg" id="g-paper"></div></div>
+<label><h3>Brightness</h3><input type="range" id="rdim" min="30" max="100"></label>
+<label><h3>Warmth</h3><input type="range" id="rwarm" min="0" max="35"></label>
+<div><h3>Turn pages for me, every</h3><div class="seg" id="g-auto"></div></div>
+<button class="sw" id="rshift" aria-pressed="false"><span>Shift page pairs<small>For when two-page art is split up</small></span><i></i></button>
+<button class="sw" id="rpen" aria-pressed="false"><span>Only Pencil turns pages<small>Hands can rest on the screen. Tap the middle for the menu.</small></span><i></i></button>
+<button class="sw" id="rbar" aria-pressed="true"><span>Progress bar<small>A thin line along the top edge while you read</small></span><i></i></button>
+<button class="fs" hidden>Full screen</button></div>
+<div id="rb" class="rb"><div id="peek" hidden><img alt=""><span></span></div><div class="glass"><div id="scrub"><button id="rl"></button><input type="range" id="seek" min="1" aria-label="Page"><button id="rr"></button></div><div id="under"><div id="marks"></div><button id="vprev">Previous volume</button><button id="vnext">Next volume</button></div></div></div>
+<div id="pages" hidden><div class="row" style="justify-content:space-between;margin-bottom:14px"><h2>Pages</h2><button id="pgx">Back to page</button></div><div id="pgrid"></div></div>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const nat=new Intl.Collator('en',{numeric:true,sensitivity:'base'});
+const STAT={reading:'Reading',want:'Want to read',hold:'On hold',done:'Finished'};
+let lib={series:[],vols:[],tint:''},covers={},mem={},db=null,cur=null,tab='all';
+
+/* storage: IndexedDB, or memory when the browser refuses it */
+const openDb=()=>new Promise(r=>{try{const q=indexedDB.open('manga-shelf',1);q.onupgradeneeded=()=>['files','covers','kv'].forEach(s=>q.result.createObjectStore(s));q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
+const tx=(s,m,f)=>new Promise((ok,no)=>{const t=db.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error||Error('Storage failed'))});
+const put=async(s,k,v)=>{if(!db){mem[s+k]=v;return}await tx(s,'readwrite',o=>o.put(v,k))};
+const get=(s,k)=>db?tx(s,'readonly',o=>o.get(k)):Promise.resolve(mem[s+k]);
+const del=(s,k)=>db?tx(s,'readwrite',o=>o.delete(k)):Promise.resolve(delete mem[s+k]);
+/* nothing is written until the saved shelf has been read, so a page closed while opening cannot overwrite it */
+let st,loaded=false;const flush=()=>{clearTimeout(st);if(!loaded)return;put('kv','lib',JSON.stringify(lib)).catch(()=>toast('Could not save. This device may be out of space.'))};
+const save=()=>{clearTimeout(st);st=setTimeout(flush,250)};
+addEventListener('pagehide',flush);
+let tt;const toast=s=>{$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3800)};
+
+/* file formats */
+const IMG=/\.(jpe?g|jfif|png|webp|gif|avif|bmp|heic|heif|jxl|tiff?)$/i,ARC=/\.(cb[rz7t]|zip|rar|7z|tar|tgz|epub|pdf)$/i,MIME={jfif:'image/jpeg',heic:'image/heic',heif:'image/heif',jxl:'image/jxl',tif:'image/tiff',tiff:'image/tiff',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',avif:'image/avif',bmp:'image/bmp'};
+async function openZip(b){
+  const from=Math.max(0,b.size-65600),t=new DataView(await b.slice(from).arrayBuffer());let e=t.byteLength-22;
+  while(e>=0&&t.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw Error('This file is damaged or incomplete.');
+  const size=t.getUint32(e+12,true),off=t.getUint32(e+16,true);
+  if(off===0xffffffff)throw Error('This archive is too large. Split it into volumes.');
+  const d=new DataView(await b.slice(off,off+size).arrayBuffer()),td=new TextDecoder(),inner=[];let L=[],opf;
+  for(let p=0;p+46<=d.byteLength&&d.getUint32(p,true)===0x02014b50;){
+    const nl=d.getUint16(p+28,true),name=td.decode(new Uint8Array(d.buffer,p+46,nl));
+    if(!/(^|\/)(__MACOSX|\.)/.test(name)){
+      const x={name,m:d.getUint16(p+10,true),c:d.getUint32(p+20,true),o:d.getUint32(p+42,true),lock:d.getUint16(p+8,true)&1};
+      if(IMG.test(name))L.push(x);else if(ARC.test(name))inner.push(x);else if(/\.opf$/i.test(name))opf=x;else if(/\.x?html?$/i.test(name))(inner.doc??={})[name]=x;
+      if(x.lock)throw Error('This file is locked with a password or DRM.');
+    }
+    p+=46+nl+d.getUint16(p+30,true)+d.getUint16(p+32,true);
+  }
+  const blob=async x=>{
+    const h=new DataView(await b.slice(x.o,x.o+30).arrayBuffer()),s=x.o+30+h.getUint16(26,true)+h.getUint16(28,true),raw=b.slice(s,s+x.c),type=MIME[x.name.split('.').pop().toLowerCase()]||'';
+    if(x.m===0)return new Blob([raw],{type});
+    if(x.m!==8)throw Error('METHOD');
+    return new Blob([await new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()],{type});
+  };
+  if(!L.length&&!inner.length)throw Error(opf?'This is a text ebook, not a comic.':'No page images found inside.');
+  L.sort((x,y)=>nat.compare(x.name,y.name));
+  if(opf&&L.length)try{ /* EPUB: follow the book's own page order */
+    const parse=async(x,t)=>new DOMParser().parseFromString(await(await blob(x)).text(),t),at=(from,h)=>decodeURIComponent(new URL(h,'http://x/'+from.split('/').map(encodeURIComponent).join('/')).pathname.slice(1)),o=await parse(opf,'text/xml'),ids={},out=[];
+    for(const i of o.getElementsByTagNameNS('*','item'))ids[i.getAttribute('id')]=at(opf.name,i.getAttribute('href'));
+    for(const i of o.getElementsByTagNameNS('*','itemref')){const n=ids[i.getAttribute('idref')],x=inner.doc?.[n];if(!x)continue;for(const m of(await parse(x,'text/html')).querySelectorAll('img,image')){const u=m.getAttribute('src')||m.getAttribute('href')||m.getAttribute('xlink:href'),f=u&&L.find(y=>y.name===at(n,u));if(f&&!out.includes(f))out.push(f)}}
+    if(out.length>=L.length*.5)L=out;
+  }catch{}
+  if(L.some(x=>x.m!==0&&x.m!==8))throw Error('METHOD');
+  return{n:L.length,inner,open:blob,blob:i=>blob(L[i])};
+}
+
+/* writing ZIP files, stored without recompression */
+const CT=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^n>>>1:n>>>1;return n>>>0});
+const crc=u=>{let c=-1;for(let i=0;i<u.length;i++)c=CT[(c^u[i])&255]^c>>>8;return(c^-1)>>>0};
+async function makeZip(list,step=()=>{}){
+  const out=[],dir=[],te=new TextEncoder();let off=0;
+  for(let i=0;i<list.length;i++){
+    const{name,blob}=list[i],n=te.encode(name),c=crc(new Uint8Array(await blob.arrayBuffer())),h=new DataView(new ArrayBuffer(30)),d=new DataView(new ArrayBuffer(46));
+    h.setUint32(0,0x04034b50,true);d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);
+    for(const[v,o]of[[h,4],[d,6]]){v.setUint16(o,20,true);v.setUint16(o+2,0x800,true);v.setUint16(o+8,33,true);v.setUint32(o+10,c,true);v.setUint32(o+14,blob.size,true);v.setUint32(o+18,blob.size,true);v.setUint16(o+22,n.length,true)}
+    d.setUint32(42,off,true);out.push(h,n,blob);dir.push(d,n);off+=30+n.length+blob.size;step(i+1);
+    if(off>4.2e9)throw Error('That is over 4 GB. Export one series at a time.');
+  }
+  const ds=dir.reduce((t,x)=>t+x.byteLength,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,list.length,true);e.setUint16(10,list.length,true);e.setUint32(12,ds,true);e.setUint32(16,off,true);
+  return new Blob([...out,...dir,e],{type:'application/zip'});
+}
+
+/* RAR, 7z, TAR and unusual ZIPs: unpacked once, then kept as CBZ */
+async function unpack(f){
+  let A;try{A=(await import('./libarchive.js')).Archive}catch{throw Error('Could not load the unpacker. Check your connection and try again.')}
+  let a;try{a=await A.open(f instanceof File?f:new File([f],'x'));if(await a.hasEncryptedData())throw Error('LOCK');const L=[];(function walk(o,p){for(const k in o)o[k]instanceof File?L.push({name:p+k,blob:o[k]}):o[k]&&walk(o[k],p+k+'/')})(await a.extractFiles(),'');return L.filter(x=>!/(^|\/)(__MACOSX|\.)/.test(x.name))}
+  catch(x){throw Error(x.message==='LOCK'?'This file is locked with a password.':'Not a comic format this reader can open.')}finally{a?.close().catch(()=>{})}
+}
+const base=n=>n.split('/').pop();
+/* turns any chosen file into one or more readable ones; a ZIP full of volumes is split up */
+async function expand(f,name,depth=0){
+  const h=new Uint8Array(await f.slice(0,5).arrayBuffer()),sig=String.fromCharCode(...h);
+  if(sig==='%PDF-')return[{f,name,type:'pdf'}];
+  if(/\.(mobi|azw3?|kfx|prc)$/i.test(name))throw Error('Kindle files are not supported. Convert to EPUB, PDF or CBZ if it has no DRM.');
+  let L;
+  if(sig.startsWith('PK'))try{const z=await openZip(f);if(z.n)return[{f,name,type:'zip'}];L=[];for(const x of z.inner)L.push({name:x.name,blob:await z.open(x)})}catch(x){if(x.message!=='METHOD')throw x}
+  L??=await unpack(f);
+  const im=L.filter(x=>IMG.test(x.name)).sort((a,b)=>nat.compare(a.name,b.name)),arc=L.filter(x=>ARC.test(x.name)).sort((a,b)=>nat.compare(a.name,b.name)),out=[];
+  if(im.length)out.push({f:await makeZip(im),name,type:'zip'});
+  else if(depth<2)for(const x of arc)try{out.push(...await expand(x.blob,base(x.name),depth+1))}catch(e){out.push({f:x.blob,name:base(x.name),type:'zip',err:e.message})}
+  if(!out.length)throw Error(L.length?'No page images found inside.':'This file is empty or locked with a password.');return out;
+}
+let pdfp;const pdfLib=()=>pdfp??=new Promise((ok,no)=>{const u='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/',s=document.createElement('script');s.src=u+'pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([`importScripts("${u}pdf.worker.min.js")`],{type:'text/javascript'}));ok(pdfjsLib)};s.onerror=()=>{pdfp=null;no(Error('PDF support needs an internet connection.'))};document.head.append(s)});
+async function openPdf(b){
+  const doc=await(await pdfLib()).getDocument({data:await b.arrayBuffer(),isEvalSupported:false}).promise;
+  return{n:doc.numPages,close:()=>doc.destroy(),async blob(i){const p=await doc.getPage(i+1),v=p.getViewport({scale:1}),vp=p.getViewport({scale:Math.min(3,2000/v.height)}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;const o=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));c.width=0;return o}};
+}
+const source=(type,f)=>type==='test'?Promise.resolve(openTest(f)):type==='pdf'?openPdf(f):type==='img'?Promise.resolve({n:f.length,blob:async i=>f[i]}):openZip(f);
+async function thumb(b){const u=URL.createObjectURL(b);try{const m=new Image();m.src=u;await m.decode();const c=document.createElement('canvas');c.width=360;c.height=540;const k=Math.max(360/m.naturalWidth,540/m.naturalHeight),w=m.naturalWidth*k,h=m.naturalHeight*k;c.getContext('2d').drawImage(m,(360-w)/2,(540-h)/2,w,h);return c.toDataURL('image/jpeg',.78)}catch{return''}finally{URL.revokeObjectURL(u)}}
+
+/* the cover is the first page that opens and is not blank */
+const blank=async t=>{const m=new Image();m.src=t;await m.decode();const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(m,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let lo=255,hi=0;for(let i=0;i<d.length;i++)if(i%4<3){lo=Math.min(lo,d[i]);hi=Math.max(hi,d[i])}return hi-lo<10};
+async function front(src){let any='';for(let i=0;i<Math.min(6,src.n);i++)try{const t=await thumb(await src.blob(i));if(!t)continue;any||=t;if(!await blank(t))return t}catch{}return any}
+/* makes any cover that is missing, such as after an interrupted save */
+async function repair(){for(const v of[...lib.vols]){if(v.lost||covers[v.id])continue;let src;try{const f=await fileOf(v);if(!f)continue;src=await source(v.type,f);const t=await front(src);if(t){covers[v.id]=t;await put('covers',v.id,t);if($('reader').hidden)draw()}}catch{}finally{src?.close?.()}}}
+
+/* names */
+function parse(name){
+  let s=name.replace(/\.[a-z0-9]{2,4}$/i,'').replace(/[\[({][^\])}]*[\])}]/g,' ').replace(/_/g,' ').replace(/\s+/g,' ').trim(),kind='vol',num=null,m;
+  if(m=s.match(/(?:^|[\s\-.,])(?:volume|vol|v)[\s.]*(\d+(?:\.\d+)?)/i))num=+m[1];
+  else if(m=s.match(/(?:^|[\s\-.,])(?:chapter|chap|ch|c)[\s.]*(\d+(?:\.\d+)?)/i)){num=+m[1];kind='ch'}
+  else if(m=s.match(/(?:^|[\s\-#])(\d+(?:\.\d+)?)(?=\D*$)/))num=+m[1];
+  const t=(m?s.slice(0,m.index):s).replace(/[\s\-.,#]+$/,'').trim();
+  return{series:t||'Unsorted',num,kind};
+}
+const key=s=>s.toLowerCase().replace(/^the\s+/,'').replace(/[^\p{L}\p{N}]/gu,'');
+const findS=n=>lib.series.find(s=>!s.test&&key(s.name)===key(n));
+const makeS=(name,status='want')=>{const s={art:pick(name),cut:0,id:uid(),name,status,dir:'rtl',view:'auto',shift:false,order:'up',added:Date.now(),last:0};lib.series.push(s);return s};
+const volsOf=s=>lib.vols.filter(v=>v.sid===s.id).sort((a,b)=>a.kind===b.kind?(a.num??1e9)-(b.num??1e9)||nat.compare(a.name,b.name):a.kind==='vol'?-1:1);
+const vname=v=>v.num==null?v.name:(v.kind==='ch'?'Chapter ':'Volume ')+v.num;
+const nextOf=s=>{const a=volsOf(s);return a.filter(v=>!v.done&&v.page>0).sort((x,y)=>y.last-x.last)[0]||a.find(v=>!v.done)||a[0]};
+/* slots stand for volumes without a file, so progress can be kept for print copies too */
+function fill(s,n){n=Math.min(300,Math.max(0,Math.floor(n)||0));s.total=n;const a=volsOf(s),has=new Set(a.filter(v=>v.kind==='vol').map(v=>v.num));
+  for(let i=1;i<=n;i++)if(!has.has(i))lib.vols.push({id:uid(),sid:s.id,name:'Volume '+i,type:'zip',num:i,kind:'vol',pages:1,size:0,page:0,done:false,marks:[],added:Date.now(),last:0,lost:true,slot:true});
+  lib.vols=lib.vols.filter(v=>!(v.sid===s.id&&v.slot&&v.num>n&&!v.done))}
+function gaps(s){const out=[];for(const k of['vol','ch']){const n=new Set(volsOf(s).filter(v=>v.kind===k&&v.num!=null&&!v.slot).map(v=>Math.floor(v.num)));if(!n.size)continue;const mx=Math.max(...n);if(mx>5000)continue;let a=0;const r=[];for(let i=1;i<=mx+1;i++){const miss=i<=mx&&!n.has(i);if(miss&&!a)a=i;if(!miss&&a){r.push(a===i-1?a:a+'–'+(i-1));a=0}}if(r.length)out.push((k==='vol'?'volumes ':'chapters ')+r.join(', '))}return out.join('; ')}
+
+/* covers */
+const SC={
+  peaks:[['#ff9d5c','#ffe3a8','#c9546a','#7d2b55','#2b1233','#fff4e0'],['#2a6fc9','#bfe6ff','#6d9fd6','#2d5795','#101f45','#ffffff']],
+  wave:[['#f6d9b8','#f28f6b','#2f7fa8','#155a86','#0b2f55','#e0321f'],['#16224f','#5a62b5','#3c7fc0','#1f4f96','#0b1c4a','#ffe9a8']],
+  city:[['#1b1040','#d8437a','#5a2470','#34164f','#140a26','#ffd35c'],['#07243d','#2f9aa8','#1b5a73','#0f3a53','#061726','#ffb35c']],
+  bamboo:[['#0f2f3a','#4f9a8a','#2f6f68','#184a4a','#08201f','#f7f0c8'],['#6b1226','#ef6a4e','#a52a35','#66142a','#260711','#ffe2b0']],
+  storm:[['#1c1a3a','#6f6aa8','#4a4680','#2b2858','#0f0d26','#fff27a'],['#3a0c12','#c4302b','#7d1a1f','#470d14','#16040a','#ffffff']],
+  road:[['#ff5e4d','#ffc857','#b8386b','#5e1f5c','#1e0c2c','#fff1b8'],['#1f5fae','#9fe0ee','#4d92c0','#22557f','#0d2338','#ffffff']],
+  space:[['#0c0b2b','#472a86','#7b3fa8','#3c2070','#130a2e','#ff8f6b'],['#021a2c','#0d5a73','#2a93a0','#0f4a5f','#041421','#ffd98a']],
+  forest:[['#f3b04a','#fbe6a6','#c4702d','#7a3a1c','#2c120c','#fff6d6'],['#122a4d','#5b86c4','#355c94','#1c3a68','#0a1730','#e9f3ff']]};
+const KEYS=Object.keys(SC),HINT=[['peaks',/climb|mount|peak|summit|snow|ice/],['wave',/sea|ocean|wave|pirate|island|water|blue/],['city',/night|city|tokyo|street|neon|cyber/],['bamboo',/samurai|sword|blade|edo|ninja|vaga/],['storm',/storm|thunder|demon|devil|hell|war|berserk/],['space',/space|star|planet|moon|cosmo|galax/],['road',/road|run|drive|travel|journey|summer/],['forest',/forest|tree|wood|witch|wolf|leaf/]];
+/* a new series gets the scene its title suggests, or the one used least */
+const pick=n=>HINT.find(h=>h[1].test(n.toLowerCase()))?.[0]||KEYS.map(k=>[k,lib.series.filter(x=>x.art===k).length]).sort((a,b)=>a[1]-b[1])[0][0];
+let gid=0;
+function scene(kind,seed){
+  let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;
+  const R=(a=1,b)=>{h=Math.imul(h^h>>>15,2246822519)+0x9e3779b9>>>0;const x=((h^h>>>13)>>>0)/4294967296;return b===undefined?x*a:a+x*(b-a)};
+  R();const c=SC[kind][R()<.5?0:1],g='g'+ ++gid,[s1,s2,far,mid,near,ac]=c,N=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`,O=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+  const ridge=(y,amp,n,f)=>P(`M-5 305V${y}`+N(n+1,i=>`L${i*210/n-5} ${y-(i%2?R(amp*.5,amp):R(amp*.3))}`)+'V305Z',f);
+  const hill=(y,amp,f)=>{const a=R(amp),b=R(amp);return P(`M0 ${y}C50 ${y-a} 80 ${y+b*.5} 120 ${y-b*.4}S180 ${y-a} 200 ${y-b}V300H0Z`,f)};
+  const stars=n=>N(n,()=>O(R(200),R(190),R(.4,1.5),'#fff'));
+  const mx=R(50,150);let o='';
+  if(kind==='peaks'){const x=R(80,125),t=R(62,88);
+    o=O(mx>100?45:155,62,R(20,30),ac)+ridge(190,60,7,far)+P(`M${x-135} 300L${x-48} ${t+78}L${x-34} ${t+70}L${x} ${t}L${x+22} ${t+42}L${x+38} ${t+52}L${x+140} 300Z`,mid)+P(`M${x} ${t}L${x+22} ${t+42}L${x+38} ${t+52}L${x+140} 300H${x+20}L${x-8} ${t+140}L${x+12} ${t+82}Z`,near,'opacity=".55"')+P(`M${x} ${t}L${x-27} ${t+56}L${x-13} ${t+48}L${x-5} ${t+66}L${x+6} ${t+44}L${x+16} ${t+58}L${x+22} ${t+42}Z`,'#fff')+ridge(262,40,9,near)+N(4,i=>`<path d="M${mx+i*11-20} ${108-i*7}q4-4 7 0q4-4 7 0" fill="none" stroke="${near}" stroke-width="1.6"/>`)}
+  if(kind==='wave')o=O(mx,86,R(32,42),ac)+hill(205,14,far)+P('M0 300V205C38 196 58 150 104 128C148 108 184 128 190 160C172 146 150 150 142 168C132 192 156 214 200 216V300Z',mid)+P('M104 128C148 108 184 128 190 160C172 146 150 150 142 168C138 178 141 188 150 196C128 186 120 160 128 146C104 152 78 196 40 216C64 178 74 146 104 128Z','#fff','opacity=".92"')+N(9,()=>O(R(120,196),R(108,150),R(1.4,4),'#fff'))+hill(240,16,near)+N(4,i=>`<path d="M${-10+i*12} ${256+i*11}q28-12 56 0t56 0t56 0t56 0" fill="none" stroke="${far}" stroke-width="2.4"/>`);
+  if(kind==='city'){const row=(y,w,f,lit)=>{let q='';for(let x=-6;x<200;){const W=R(w*.7,w*1.3),H=R(30,110),t=y-H;q+=P(`M${x} 300V${t}H${x+W}V300Z`,f);if(lit)for(let a=t+7;a<285;a+=9)for(let b=x+4;b<x+W-5;b+=7)if(R()<.34)q+=`<rect x="${b}" y="${a}" width="3.4" height="4.6" fill="${ac}"/>`;x+=W+R(3)}return q};
+    o=stars(26)+O(mx,72,R(24,34),ac)+row(200,20,far)+row(230,28,mid,1)+row(272,38,near,1)+`<path d="M0 122Q90 152 200 112M0 131Q100 166 200 124" fill="none" stroke="${near}" stroke-width="1.6"/>`}
+  if(kind==='bamboo'){const st=(x,w,f)=>N(6,i=>`<rect x="${x}" y="${i*52-R(14)}" width="${w}" height="50" rx="2" fill="${f}"/>`),lf=(x,y,k,f)=>P(`M${x} ${y}q${18*k}-7 ${40*k} 9q-${22*k} 4-${40*k}-9Z`,f);
+    o=O(mx,98,R(40,54),ac)+N(6,i=>st(8+i*34+R(12),5,far))+hill(250,18,mid)+N(4,i=>st(18+i*50+R(16),10,mid))+N(9,()=>lf(R(20,180),R(30,210),R()<.5?1:-1,mid))+st(R(-4,8),20,near)+st(R(168,182),20,near)+N(7,i=>lf(i%2?18:182,R(20,190),i%2?1.4:-1.4,near))+hill(284,14,near)}
+  if(kind==='storm'){const cl=(y,f)=>N(9,i=>O(i*27-8,y+R(-13,13),R(20,34),f))+`<rect y="${y-80}" width="200" height="82" fill="${f}"/>`,x=R(82,122);
+    o=cl(92,far)+P(`M${x+16} 78L${x-20} 160H${x+3}L${x-26} 246L${x+38} 142H${x+13}L${x+44} 78Z`,ac)+cl(60,mid)+cl(22,near)+ridge(238,36,8,mid)+ridge(272,30,11,near)+N(34,()=>{const a=R(200),b=R(90,280);return`<path d="M${a} ${b}l-5 17" stroke="#fff" stroke-width="1" opacity=".55"/>`})}
+  if(kind==='road')o=O(100,150,46,ac)+N(4,i=>`<rect y="${140+i*11}" width="200" height="${1.5+i}" fill="${s2}"/>`)+hill(182,22,far)+P('M0 182H200V300H0Z',mid)+P('M94 182H106L176 300H24Z',near)+N(5,i=>{const y=188+i*i*6;return P(`M${100-.6-i*.7} ${y}H${100+.6+i*.7}L${101+i} ${y+6+i*4}H${99-i}Z`,ac)})+N(4,i=>{const k=1-i*.24,x=100+82*k,y=182+95*k*k,H=190*k*k+14;return`<path d="M${x} ${y}V${y-H}M${x-16*k} ${y-H*.92}H${x+16*k}M${x-12*k} ${y-H*.82}H${x+12*k}" stroke="${near}" stroke-width="${5*k*k+1}"/>`})+`<path d="M200 70Q150 150 116 166M168 70Q138 140 111 164" fill="none" stroke="${near}" stroke-width="1.3"/>`;
+  if(kind==='space'){const x=R(80,120),t=R(-24,-10);
+    o=stars(60)+`<g transform="rotate(${t} ${x} 116)"><ellipse cx="${x}" cy="116" rx="88" ry="19" fill="none" stroke="${ac}" stroke-width="7"/>`+O(x,116,50,far)+P(`M${x+12} 67.5A50 50 0 0 1 ${x+12} 164.5A66 66 0 0 0 ${x+12} 67.5Z`,near,'opacity=".6"')+`<path d="M${x-88} 116A88 19 0 0 0 ${x+88} 116" fill="none" stroke="${ac}" stroke-width="7"/></g>`+O(mx>100?26:172,40,9,ac)+hill(236,26,mid)+hill(266,20,near)+N(3,i=>`<ellipse cx="${30+i*62+R(14)}" cy="${280+R(8)}" rx="${R(8,16)}" ry="3.4" fill="${mid}"/>`)}
+  if(kind==='forest'){const tr=(x,w,f)=>P(`M${x-w} 300Q${x-w*.4} 200 ${x-w*.5} -5H${x+w*.5}Q${x+w*.4} 200 ${x+w} 300Z`,f)+`<path d="M${x} ${R(50,120)}q${R(10,34)*(R()<.5?1:-1)}-14 ${R(20,40)*(R()<.5?1:-1)}-52" stroke="${f}" stroke-width="${w*.34}" fill="none"/>`;
+    o=O(mx,128,R(30,42),ac)+N(8,i=>tr(6+i*27+R(9),5,far))+hill(236,14,far)+N(4,i=>tr(20+i*52+R(16),10,mid))+hill(262,14,mid)+P('M86 300Q112 270 96 250Q88 240 102 232Q116 244 118 258Q124 280 150 300Z',ac,'opacity=".7"')+tr(R(0,10),24,near)+tr(R(188,200),22,near)}
+  return`<svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${g}" x2="0" y2="1"><stop stop-color="${s1}"/><stop offset=".8" stop-color="${s2}"/></linearGradient><pattern id="${g}d" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2.5" cy="2.5" r="1.1" fill="${near}"/></pattern><linearGradient id="${g}f" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#000"/></linearGradient><mask id="${g}m"><rect width="200" height="300" fill="url(#${g}f)"/></mask></defs><rect width="200" height="300" fill="url(#${g})"/><rect width="200" height="300" fill="url(#${g}d)" opacity=".3" mask="url(#${g}m)"/>${o}</svg>`;
+}
+const artC=new Map(),artOf=s=>SC[s.art]?s.art:KEYS[0];
+const art2=(k,seed)=>{const id=k+seed;if(!artC.has(id))artC.set(id,'data:image/svg+xml,'+encodeURIComponent(scene(k,seed).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" ')));if(!artC.get(id).startsWith('data:image/j')&&!artQ.includes(id)){artQ.push(id);bake()}return`<img src="${artC.get(id)}" data-art="${esc(id)}" alt="" decoding="async">`};
+/* drawings are turned into small photos in the background, which scroll far more cheaply */
+const artQ=[];let baking=false;async function bake(){if(baking)return;baking=true;while(artQ.length){await new Promise(r=>setTimeout(r,30));if(R)await new Promise(r=>setTimeout(r,600));const id=artQ.shift(),t=await raster(decodeURIComponent(artC.get(id).slice(19)),1);if(!t)continue;artC.set(id,t);for(const i of document.querySelectorAll('img[data-art]'))if(i.dataset.art===id)i.src=t}baking=false}
+const gen=s=>art2(artOf(s),s.id+(s.cut||0));
+const pic=id=>`<img src="${esc(covers[id])}" alt="">`;
+const cov=(v,s)=>v&&covers[v.id]?pic(v.id):v?art2(artOf(s),s.id+(s.cut||0)+'v'+v.num)+(v.num!=null?`<span class="no">${v.num}</span>`:''):gen(s);
+/* the volume being read, else the next unread one, else the last one read */
+const nowOf=s=>{const a=volsOf(s);return a.length&&a.every(v=>v.done)?a.at(-1):nextOf(s)};
+const scov=(v,s)=>covers['s'+s.id]?pic('s'+s.id):cov(v,s);
+
+/* The Mountain Letter: a short original manga, drawn by code, for trying the reader */
+const BOOK=[
+ ['The Letter',[
+  [[5,['road',[.5,1.1,'ok'],'One letter left today.','Pip delivers mail. Pip has never been late.']],[4,['city',[.6,.9,'wow'],'To... the top of the mountain?'],['peaks',0,0,'Nobody goes there.']]],
+  [[3,['peaks',0,0,'Four thousand steps.']],[4,['forest',[.35,.9,'ok'],'Step one.'],['forest',[.65,.9,'ok'],'Step two.']],[3,['forest',[.5,.7,'flat'],'This may take a while.']]],
+  [[5,['bamboo',[.3,1,'wow'],'Is someone there?',0,'RUSTLE']],[5,['bamboo',['bird',.62,1.1],'Who, me?'],['bamboo',[.5,1.1,'wow'],'A talking owl!']]],
+  [[4,['bamboo',['bird',.5,1],'A walking mailbox!']],[3,['bamboo',[.5,.8,'flat'],'Fair.'],['peaks',['bird',.4,.8],'You will need a guide.']],[3,['peaks',[.3,.8,'ok'],'You will need a stamp.']]],
+  'W:wave:The path runs out at the sea.:We never said it was a short walk.',
+  [[4,['wave',[.4,.8,'wow'],'Can mailboxes swim?']],[6,['wave',['bird',.55,1.2],'Can letters?'],['wave',[.5,1,'flat'],'No.']]],
+  [[6,['storm',0,0,'Then the sky answered.','KRAKOOM']],[4,['storm',[.5,.9,'wow'],'Keep the letter dry!']]],
+  [[4,['storm',[.65,.8,'ok'],'I am waterproof.'],['storm',['bird',.4,.8],'I am not!']],[6,['wave',[.35,1,'ok'],'Then get in.','End of volume 1']]]]],
+ ['The Summit',[
+  [[6,['space',[.4,.9,'ok'],'The storm is gone.','Above the clouds, it is always night.']],[4,['space',['bird',.5,.9],'I have never flown this high.']]],
+  [[4,['peaks',[.4,.8,'flat'],'Step 3,998.'],['peaks',[.5,.9,'flat'],'Step 3,999.']],[6,['peaks',[.5,1.1,'wow'],'A door?',0,'CREAK']]],
+  'W:peaks:Step four thousand.:Who sends a letter to an empty house?',
+  [[5,['city',0,0,'Far below, the lights came on.'],['peaks',[.5,1,'wow'],'There is nobody here.']],[5,['peaks',['bird',.5,1.1],'Read the name on it.']]],
+  [[7,['space',[.5,1.3,'wow'],'It says... Pip.',0,'BA-DUM']],[3,['space',0,0,'All this way, it was for you.']]],
+  [[4,['road',0,0,'"You always bring everyone their mail.']],[3,['forest',0,0,'So I hid one letter for you.'],['wave',0,0,'I hope you saw the sea.']],[3,['peaks',0,0,'I hope you made a friend."']]],
+  [[5,['peaks',['bird',.5,1.1],'Well? What now?']],[5,['peaks',[.5,1.1,'ok'],'Now we write back.']]],
+  [[7,['road',[.4,1,'ok'],'Four thousand steps down.','The next morning.']],[3,['road',['bird',.5,.8],'I will fly.','The end']]]]]];
+const drawPage=(vi,pi)=>{
+  const[title,pages]=BOOK[vi],grey=x=>x.replace(/#([0-9a-f]{6})\b/gi,(m,q)=>{const n=parseInt(q,16),y=Math.round(.3*(n>>16)+.59*(n>>8&255)+.11*(n&255)).toString(16).padStart(2,'0');return'#'+y+y+y});
+  const wrapT=(t,n)=>{const o=[''];for(const w of t.split(' '))(o.at(-1)+' '+w).trim().length>n&&o.at(-1)?o.push(w):o[o.length-1]=(o.at(-1)+' '+w).trim();return o};
+  const text=(L,x,y,z,a='middle')=>L.map((l,i)=>`<text x="${x}" y="${y+i*z*1.18}" text-anchor="${a}" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="${z}" fill="#111">${esc(l)}</text>`).join('');
+  const pip=(x,y,k,mood)=>`<g transform="translate(${x} ${y}) scale(${k})" stroke="#111" stroke-width="7" stroke-linejoin="round"><ellipse cx="0" cy="92" rx="78" ry="12" fill="#1115" stroke="none"/><path d="M-30 60V90H-52M30 60V90H52" fill="none"/><path d="M-62 62V-50Q-62-104 0-104Q62-104 62-50V62Z" fill="#fff"/><path d="M22-103Q62-96 62-50V62H34V-50Q34-90 22-103Z" fill="#c9c9c9" stroke="none"/><path d="M-62 62V-50Q-62-104 0-104Q62-104 62-50V62Z" fill="none"/><path d="M-38 6H38" stroke-width="11"/><path d="M0-104V-134" /><circle cy="-142" r="10" fill="#111"/>${mood==='flat'?'<path d="M-40-40H-14M14-40H40" stroke-width="9"/>':`<circle cx="-27" cy="-42" r="${mood==='wow'?17:12}" fill="${mood==='wow'?'#fff':'#111'}"/><circle cx="27" cy="-42" r="${mood==='wow'?17:12}" fill="${mood==='wow'?'#fff':'#111'}"/>${mood==='wow'?'<circle cx="-27" cy="-42" r="4" fill="#111"/><circle cx="27" cy="-42" r="4" fill="#111"/>':''}`}<path d="M-62-6L-92 ${mood==='wow'?-46:28}M62-6L92 ${mood==='wow'?-46:28}" fill="none"/><rect x="-22" y="22" width="44" height="28" fill="#fff"/><path d="M-22 22L0 38L22 22" fill="none"/></g>`;
+  const owl=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" stroke="#111" stroke-width="7" stroke-linejoin="round"><path d="M-58 20Q-66-60-50-92L-22-70H22L50-92Q66-60 58 20Q50 84 0 84Q-50 84-58 20Z" fill="#6b6b6b"/><path d="M-30 14Q0-14 30 14Q32 70 0 72Q-32 70-30 14Z" fill="#eee"/><circle cx="-23" cy="-34" r="22" fill="#fff"/><circle cx="23" cy="-34" r="22" fill="#fff"/><circle cx="-19" cy="-32" r="8" fill="#111"/><circle cx="19" cy="-32" r="8" fill="#111"/><path d="M-9-16H9L0 0Z" fill="#111"/><path d="M-18 84V96M18 84V96"/></g>`;
+  const bubble=(t,x,y,w,px)=>{const L=wrapT(t,Math.max(9,Math.floor(w/27))),rx=Math.min(w*.47,Math.max(...L.map(l=>l.length))*10+44),ry=L.length*18+32;x=Math.max(px+rx+10,Math.min(px+w-rx-10,x));return`<path d="M${x-16} ${y+ry-14}L${x+6} ${y+ry+42}L${x+24} ${y+ry-16}" fill="#fff" stroke="#111" stroke-width="6"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff" stroke="#111" stroke-width="6"/><path d="M${x-13} ${y+ry-12}L${x+21} ${y+ry-13}L${x+6} ${y+ry-22}Z" fill="#fff"/>`+text(L,x,y-(L.length-1)*18+11,31)};
+  const panel=([k,who,b,c,fx],x,y,w,h,seed)=>{
+    let o=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/>`+grey(scene(k,seed)).replace('<svg ',`<svg x="${x}" y="${y}" width="${w}" height="${h}" `);
+    const q=Math.min(h/430,w/300,1.5);if(who){const bird=who[0]==='bird',[u,z]=bird?[who[1],who[2]]:[who[0],who[1]],cx=x+w*u,cy=y+h-105*q*z-8;o+=bird?owl(cx,cy,q*z):pip(cx,cy,q*z,who[2])}
+    if(fx)o+=`<text x="${x+w/2}" y="${y+h*.42}" text-anchor="middle" transform="rotate(-8 ${x+w/2} ${y+h*.42})" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="${Math.min(130,w/fx.length*1.25)}" fill="#fff" stroke="#111" stroke-width="14" paint-order="stroke">${fx}</text>`;
+    if(c){const L=wrapT(c,Math.floor((w-60)/17)),W=Math.max(...L.map(l=>l.length))*15.5+34;o+=`<rect x="${x+w-W-12}" y="${y+12}" width="${W}" height="${L.length*33+20}" fill="#fff" stroke="#111" stroke-width="5"/>`+text(L,x+w-W/2-12,y+46,28)}
+    if(b)o+=bubble(b,x+w*(w<460?.5:who&&(who[0]==='bird'?who[1]:who[0])>.5?.3:.68),y+(c?w<460?h*.4:h*.36:h*(fx?.13:.2))+14,w,x);
+    return`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}">${o}</svg><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#111" stroke-width="8"/>`};
+  let W=1000,o='';const g=pages[pi-1],sd='tm'+vi+pi;
+  if(!pi)o=scene(vi?'peaks':'road',vi?'cover9':'cover3').replace('<svg ','<svg width="1000" height="1500" ')+pip(vi?500:480,1180,2.300,vi?'wow':'ok')+(vi?owl(800,1290,1.200):'')+`<path d="M0 0H1000V330L0 400Z" fill="#fff"/><path d="M0 400L1000 330" stroke="#111" stroke-width="12"/>`+['The Mountain','Letter'].map((l,i)=>`<text x="60" y="${135+i*125}" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="112" textLength="${i?480:860}" lengthAdjust="spacingAndGlyphs" fill="#111">${l}</text>`).join('')+`<circle cx="850" cy="265" r="86" fill="#d41c14"/><text x="850" y="308" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="120" fill="#fff">${vi+1}</text><rect y="1420" width="1000" height="80" fill="#111"/><text x="500" y="1472" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="36" fill="#fff">${title}. A test manga</text>`;
+  else if(typeof g==='string'){W=2000;const[,k,c,b]=g.split(':');o=panel([k,[.32,1,'wow'],b,c],40,40,1920,1420,sd)}
+  else{const tot=g.reduce((t,x)=>t+x[0],0);let y=40;g.forEach(([h,...P],ri)=>{const H=(1420-20*(g.length-1))*h/tot,w=(920-20*(P.length-1))/P.length;P.forEach((q,ci)=>o+=panel(q,960-w-ci*(w+20),y,w,H,sd+ri+ci));y+=H+20});o+=`<text x="500" y="1490" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" fill="#111">${pi}</text>`}
+  return[W,`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="1500" viewBox="0 0 ${W} 1500"><rect width="${W}" height="1500" fill="#fff"/>${o}</svg>`]};
+const openTest=n=>({n:BOOK[n-1][1].length+1,async blob(i){const[w,v]=drawPage(n-1,i),u=URL.createObjectURL(new Blob([v],{type:'image/svg+xml'}));try{const m=new Image();m.src=u;await m.decode();const c=document.createElement('canvas');c.width=w;c.height=1500;c.getContext('2d').drawImage(m,0,0,w,1500);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9))}finally{URL.revokeObjectURL(u)}}});
+function addTest(){if(lib.series.some(x=>x.test))return;const x=makeS('The Mountain Letter');x.test=true;x.art='peaks';BOOK.forEach(([t,g],i)=>lib.vols.push({id:'test'+(i+1),sid:x.id,name:t,type:'test',num:i+1,kind:'vol',pages:g.length+1,size:0,page:0,done:false,marks:[],added:0,last:0}))}
+const fileOf=v=>v.type==='test'?Promise.resolve(v.num):get('files',v.id),real=v=>v.type!=='test';
+
+/* progress: how far through the series, and through the volume being read */
+const share=v=>v.done?1:v.page>0?(v.page+1)/v.pages:0,pct=x=>Math.min(100,x>0&&x<.01?1:Math.floor(x*100));
+function prog(s){const a=volsOf(s),n=nowOf(s);return{a,n,all:a.length?a.reduce((t,v)=>t+share(v),0)/a.length:0,vol:n?share(n):0}}
+const pbar=(l,x,lo)=>`<span class="pb${lo?' lo':''}"><span>${esc(l)}</span><span>${pct(x)}%</span><i><i style="width:${x*100}%"></i></i></span>`;
+/* the series bar has one chunk per volume; very long series fall back to a plain bar */
+const sbar=(l,q)=>{const n=q.a.length;return n<2||n>80?pbar(l,q.all):`<span class="pb"><span>${esc(l)}</span><span>${pct(q.all)}%</span><i class="ch" style="gap:${n>40?1:n>14?2:4}px">${q.a.map(v=>`<b><i style="width:${share(v)*100}%"></i></b>`).join('')}</i></span>`};
+const short=v=>v.num==null?'Volume':(v.kind==='ch'?'Ch. ':'Vol. ')+v.num;
+
+/* shelf */
+const glide=f=>{if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden)return f();const t=document.startViewTransition(f);t.ready.catch(()=>{});t.finished.catch(()=>{})};
+const icon=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`,STAR='M12 3l2.7 5.9 6.3.7-4.700 4.300 1.300 6.300L12 17l-5.600 3.200 1.300-6.300L3 9.600l6.300-.7z';
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function draw(){$('now').hidden=!!cur;cur?drawS():drawL();drawNow()}
+function drawStats(){
+  const g=lib.log??={},W=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return[d.toLocaleDateString('en',{weekday:'short'}),g[day(6-i)]||0]}),mx=Math.max(1,...W.map(x=>x[1]));let k=g[day()]?0:1,n=0;while(g[day(k)]){k++;n++}
+  const any=Object.keys(g).length;$('stats').hidden=!any;if(!any)return;
+  const gl=lib.goal||20,td=g[day()]||0;$('s1').textContent=td;$('s1t').textContent=td>=gl?'pages today, goal met':`of ${gl} pages today`;$('ring').style.background=`conic-gradient(var(--red) ${Math.min(100,td/gl*100)}%,var(--line) 0)`;$('s2').textContent=W.reduce((t,x)=>t+x[1],0);$('s3').textContent=n;$('s4').textContent=lib.vols.filter(v=>v.done&&real(v)).length;
+  $('week').innerHTML=W.map(x=>`<div><i style="height:${x[1]/mx*100}%"></i>${x[0]}</div>`).join('');$('week').ariaLabel='Pages per day: '+W.map(x=>x.join(' ')).join(', ');
+}
+function drawGoing(){
+  const p=lib.vols.filter(v=>v.page>0&&!v.done&&real(v)).sort((a,b)=>b.last-a.last).slice(1,9);$('going').hidden=!p.length;
+  $('goingrow').innerHTML=p.map(v=>{const s=lib.series.find(x=>x.id===v.sid);return`<button data-v="${esc(v.id)}"><span class="cover">${cov(v,s)}<span class="prog"><i style="width:${(v.page+1)/v.pages*100}%"></i></span></span><span><b>${esc(s.name)}</b><small>${esc(vname(v))}, page ${v.page+1} of ${v.pages}</small></span></button>`}).join('');
+}
+function drawNow(){
+  const a=lib.vols.filter(v=>v.page>0&&!v.done&&real(v)).sort((x,y)=>y.last-x.last)[0],s=a&&lib.series.find(x=>x.id===a.sid),v=a;
+  $('resume').hidden=$('nowbars').hidden=!v;$('add').hidden=!!v;
+  if(v){$('nowlabel').textContent='Keep reading';$('nowtitle').textContent=s.name;$('nowtext').textContent=`${vname(v)}, page ${v.page+1} of ${v.pages}`;$('nowbars').innerHTML=sbar('Series',prog(s))+pbar(vname(v),share(v),1);$('nowcover').innerHTML=cov(v,s);$('resume').onclick=()=>read(v)}
+  else{const has=lib.vols.some(real);$('nowlabel').textContent=has?'Ready when you are':'Your shelf is ready';$('nowtitle').textContent=has?'Pick a volume and start':'Add your first volume';$('nowtext').textContent='CBZ, CBR, CB7, CBT, EPUB, PDF, ZIP or page images. Files are sorted into series for you and stay on this device.';const f=lib.vols.find(real),fs=f&&lib.series.find(x=>x.id===f.sid);$('nowcover').innerHTML=fs?cov(f,fs):art2('storm','shelf')}
+}
+const inTab=(s,k)=>k==='test'?!!s.test:s.test?false:k==='all'||(k==='fav'?!!s.fav:s.status===k);
+const bars=s=>{const q=prog(s);return`<span class="pbs">${sbar('Series',q)}${pbar(short(q.n),q.vol,1)}</span>`};
+function drawL(){
+  $('library').hidden=false;$('detail').hidden=true;drawStats();drawGoing();$('lay').innerHTML=icon(lib.list?'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z':'M4 6h16M4 12h16M4 18h16');$('lay').ariaLabel=lib.list?'Show as covers':'Show as list';$('grid').className=lib.list?'list':'';
+  const cnt=k=>lib.series.filter(s=>inTab(s,k)).length;
+  $('tabs').innerHTML=[['all','All'],['fav','Favorites'],...Object.entries(STAT)].map(([k,n])=>`<button data-k="${k}" aria-pressed="${tab===k}">${n} ${cnt(k)}</button>`).join('')+`<button data-k="test" class="faint" aria-pressed="${tab==='test'}">Test</button>`;
+  const q=key($('q').value),so=$('sort').value,left=s=>volsOf(s).filter(v=>!v.done).length;
+  const L=lib.series.filter(s=>inTab(s,tab)&&key(s.name).includes(q)).sort((a,b)=>!!b.fav-!!a.fav||(so==='name'?nat.compare(a.name,b.name):so==='added'?b.added-a.added:so==='left'?left(b)-left(a):b.last-a.last||(volsOf(b).length>0)-(volsOf(a).length>0)||b.added-a.added));
+  $('grid').innerHTML=L.map(s=>{const a=volsOf(s),d=a.filter(v=>v.done).length;return`<button class="card" data-s="${esc(s.id)}"><span class="cover">${scov(nowOf(s),s)}${s.fav?`<span class="star">${icon(STAR)}</span>`:''}${a.length&&d<a.length?`<span class="tag">${a.length-d} left</span>`:''}</span><span><b>${esc(s.name)}</b><small>${a.length?`${d} of ${a.length} read`:'Tap to set up'}</small></span>${a.length?bars(s):''}</button>`}).join('')||(q||tab!=='all'?`<p class="empty">${q?'No series matches that search.':tab==='test'?'The test manga comes back when you reload the page.':tab==='fav'?'No favorites yet. Open a series and press Favorite to keep it at the top.':'No series with this status yet.'}</p>`:'');
+  if(!q&&tab==='all')$('grid').insertAdjacentHTML('beforeend',`<button class="card plus" data-new="1"><span class="cover">${icon('M12 4v16M4 12h16')}</span><b>New series</b></button>`);
+}
+function drawS(){
+  const s=cur,a=volsOf(s),d=a.filter(v=>v.done).length,n=nextOf(s);
+  $('library').hidden=true;$('detail').hidden=false;$('sname').textContent=s.name;$('sbar').hidden=!a.length;if(a.length){const q=prog(s);$('sbar').innerHTML=sbar('Series',q)+pbar(vname(q.n)+(q.n.page&&!q.n.done?`, page ${q.n.page+1} of ${q.n.pages}`:''),q.vol,1)}$('back2').innerHTML=scov(nowOf(s),s).replace(/<span.*$/,'');$('scover').innerHTML=scov(nowOf(s),s);
+  $('sinfo').textContent=a.length?`${d} of ${a.length} read`:'No volumes yet. Add files, or press Edit series and enter how many volumes there are.';
+  $('fav').setAttribute('aria-pressed',!!s.fav);$('fav').textContent=s.fav?'Favorited':'Favorite';$('note').hidden=!s.note&&!s.rate;$('note').textContent=[s.rate?`Your rating: ${s.rate} of 5`:'',s.note||''].filter(Boolean).join('\n');$('spanels').hidden=!a.length||!!s.test;$('sadd').hidden=!!s.test;$('sread').hidden=!n;if(n)$('sread').textContent=n.slot?'Up next: '+vname(n).toLowerCase():(n.page&&!n.done?'Continue ':'Read ')+vname(n).toLowerCase();
+  $('ostatus').value=s.status;$('odir').value=s.dir;$('oorder').value=s.order;
+  const g=s.total?'':gaps(s);$('gap').hidden=!g;$('gap').textContent='Missing '+g;
+  if(s.order==='down')a.reverse();
+  $('vols').innerHTML=a.map(v=>`<div class="vol ${v.slot?'slot':''}"><button class="card" data-v="${esc(v.id)}"><span class="cover ${v.done?'got':''}">${cov(v,s)}${v.done?'<span class="tag">Read</span>':''}<span class="prog"><i style="width:${v.done?100:v.page?(v.page+1)/v.pages*100:0}%"></i></span></span><b>${esc(vname(v))}</b><small>${v.slot?(v.done?'Finished':'No file yet'):v.lost?'File needed':v.page&&!v.done?`Page ${v.page+1} of ${v.pages}`:v.pages+' pages'}</small></button><button class="ed" data-e="${esc(v.id)}" aria-label="Edit ${esc(vname(v))}">⋯</button></div>`).join('');
+}
+$('ostatus').innerHTML=Object.entries(STAT).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+for(const[i,k]of[['ostatus','status'],['odir','dir'],['oorder','order']])$(i).onchange=e=>{cur[k]=e.target.value;save();draw()};
+$('q').oninput=$('sort').onchange=drawL;
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){const x=$('tabs').scrollLeft;glide(()=>{tab=b.dataset.k;drawL();$('tabs').scrollLeft=x})}};
+$('goingrow').onclick=e=>{const b=e.target.closest('button');if(b)read(lib.vols.find(v=>v.id===b.dataset.v))};
+$('lay').onclick=()=>{lib.list=!lib.list;save();glide(drawL)};
+$('fav').onclick=()=>{cur.fav=!cur.fav;save();draw()};
+$('grid').onclick=e=>{if(e.target.closest('[data-new]'))return $('news').click();const b=e.target.closest('[data-s]');if(b)glide(()=>{shelfY=scrollY;cur=lib.series.find(s=>s.id===b.dataset.s);draw();scrollTo(0,0)})};
+let shelfY=0;$('back').onclick=()=>glide(()=>{cur=null;draw();scrollTo(0,shelfY)});
+$('sread').onclick=()=>read(nextOf(cur));
+$('vols').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=lib.vols.find(x=>x.id===(b.dataset.v||b.dataset.e));b.dataset.v?read(v):editV(v)};
+
+/* adding files */
+let todo=[],into=null;
+$('add').onclick=$('add2').onclick=()=>{slotFor=null;into=cur;$('picker').click()};$('sadd').onclick=()=>{slotFor=null;into=cur;$('picker').click()};
+$('picker').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)review(f)};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files];if(f.length&&$('reader').hidden&&!$('review').open){into=cur;review(f)}});
+async function review(files){
+  const im=files.filter(f=>IMG.test(f.name)).sort((a,b)=>nat.compare(a.name,b.name)),rest=files.filter(f=>!IMG.test(f.name)).sort((a,b)=>nat.compare(a.name,b.name));
+    $('names').innerHTML=lib.series.map(s=>`<option value="${esc(s.name)}">`).join('');$('rvok').disabled=true;$('items').innerHTML='';todo=[];$('review').showModal();
+  for(let i=0;i<rest.length;i++){const f=rest[i];$('rvs').textContent=`Opening ${i+1} of ${rest.length}: ${f.name}`;let L;try{L=await expand(f,f.name)}catch(x){L=[{f,name:f.name,type:'zip',err:x.message||'Could not open this file.'}]}if(!$('review').open)return;for(const x of L)todo.push({...x,size:x.f.size,...parse(x.name)})}
+  if(im.length){const f=await makeZip(im.map(x=>({name:x.name,blob:x})));todo.push({f,name:im.length+' page images',type:'zip',size:f.size,series:into?.name||'My scans',num:null,kind:'vol'})}
+  for(const t of todo){const s=into||findS(t.series);if(s)t.series=s.name}
+  if(slotFor&&todo.length===1){todo[0].num=slotFor.num;todo[0].kind='vol'}slotFor=null;
+  const seen=new Set();
+  for(let i=0;i<todo.length;i++){
+    const t=todo[i];$('rvs').textContent=`Checking ${i+1} of ${todo.length}…`;let src;
+    if(!t.err)try{src=await source(t.type,t.f);t.pages=src.n;t.cover=await front(src);if(!t.cover)throw Error('The pages inside could not be opened.');t.on=true}catch(x){t.err=x.message||'Could not open this file.'}
+    src?.close?.();if(!$('review').open)return;
+    const s=findS(t.series),k=key(t.series)+t.kind+t.num,dup=t.num!=null&&(seen.has(k)||s&&volsOf(s).some(v=>!v.lost&&v.kind===t.kind&&v.num===t.num));seen.add(k);
+    if(dup&&!t.err){t.on=false;t.dup=true}
+    $('items').insertAdjacentHTML('beforeend',`<div class="item" data-i="${i}"><input type="checkbox" aria-label="Add ${esc(t.name)}" ${t.on?'checked':''} ${t.err?'disabled':''}><input class="se" list="names" aria-label="Series" value="${esc(t.series)}"><select class="ki" aria-label="Type"><option value="vol">Volume</option><option value="ch" ${t.kind==='ch'?'selected':''}>Chapter</option></select><input class="nu" type="number" step="any" min="0" inputmode="decimal" aria-label="Number" value="${t.num??''}"><p>${esc(t.name)}${t.pages?`, ${t.pages} pages`:''}${t.err?` <span class="bad">${esc(t.err)}</span>`:t.dup?' <span class="bad">Looks like one you already have</span>':''}</p></div>`);
+  }
+  $('rvs').textContent='Fix any series name or number that was guessed wrong.';$('rvok').disabled=!todo.some(t=>!t.err);
+}
+$('rvno').onclick=()=>$('review').close();
+$('rvok').onclick=async()=>{
+  $('rvok').disabled=true;let ok=0,fail=0;
+  for(const el of $('items').children){
+    if(!el.children[0].checked)continue;const t=todo[el.dataset.i],n=el.querySelector('.nu').value,name=el.querySelector('.se').value.trim()||'Unsorted',kind=el.querySelector('.ki').value,num=n===''?null:+n;
+    $('rvs').textContent='Saving '+t.name+'…';
+    const s=findS(name),old=s&&num!=null&&volsOf(s).find(v=>v.lost&&v.kind===kind&&v.num===num),id=old?.id||uid();
+    try{await put('files',id,new Blob([t.f],{type:t.f.type}));await put('covers',id,t.cover);covers[id]=t.cover;
+      if(old)Object.assign(old,{lost:false,slot:false,name:t.name.replace(/\.[a-z0-9]{2,4}$/i,''),pages:t.pages,type:t.type,size:t.size,page:Math.min(old.page,t.pages-1)});
+      else lib.vols.push({id,sid:(s||makeS(name)).id,name:t.name.replace(/\.[a-z0-9]{2,4}$/i,''),type:t.type,num,kind,pages:t.pages,size:t.size,page:0,done:false,marks:[],added:Date.now(),last:0});ok++}
+    catch{fail++;await del('files',id).catch(()=>{})}
+  }
+  flush();todo=[];$('review').close();draw();navigator.storage?.persist?.().catch(()=>{});
+  toast(fail?`Added ${ok}. ${fail} did not fit in this device's browser storage.`:`Added ${ok} to your shelf`+(db?'':'. They will be gone when you close this page.'));
+};
+
+/* editing */
+let onsave,ondel,armed;
+const sheet=(h,b,s,d)=>{$('edh').textContent=h;$('edb').innerHTML=b;onsave=s;ondel=d;armed=false;$('eddel').textContent='Delete';$('eddel').hidden=!d;$('edit').showModal()};
+$('edno').onclick=()=>$('edit').close();$('edok').onclick=async()=>{if(await onsave()===false)return;save();$('edit').close();draw()};
+$('eddel').onclick=async()=>{if(!armed){armed=true;$('eddel').textContent='Tap again to delete';return}await ondel();flush();$('edit').close();draw()};
+const drop=async v=>{await del('files',v.id).catch(()=>{});await del('covers',v.id).catch(()=>{});delete covers[v.id];lib.vols=lib.vols.filter(x=>x!==v)};
+let slotFor=null;
+function slotSheet(v){const s=lib.series.find(x=>x.id===v.sid);sheet(s.name+', '+vname(v).toLowerCase(),`<div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;align-items:center;margin-top:12px"><div class="cover">${cov(v,s)}</div><div style="display:grid;gap:10px"><button type="button" id="sl1" class="main">Add its file</button><button type="button" id="sl2">${v.done?'Mark unread':'Mark read'}</button><button type="button" id="sl3">Mark read up to here</button></div></div><p style="margin-top:14px">Reading this one in print or another app? Mark it read here to keep your progress in one place.</p>`,()=>{},null);
+  const end=()=>{s.last=Date.now();if(s.status==='want')s.status='reading';save();$('edit').close();draw()};
+  $('sl1').onclick=()=>{$('edit').close();into=s;slotFor=v;$('picker').click()};
+  $('sl2').onclick=()=>{v.done=!v.done;end();if(v.done)toast(party(s)?s.name+' complete!':vname(v)+' finished')};
+  $('sl3').onclick=()=>{const a=volsOf(s);a.slice(0,a.indexOf(v)+1).forEach(x=>{x.done=true;x.page=0});end();if(whole(s)){party(s);toast(s.name+' complete!')}}}
+function editV(v){sheet(vname(v),`<label>Series<input id="evs" value="${esc(lib.series.find(s=>s.id===v.sid).name)}"></label><div class="row" style="margin-top:12px;flex-wrap:nowrap"><label style="flex:1">Type<select id="evk"><option value="vol">Volume</option><option value="ch" ${v.kind==='ch'?'selected':''}>Chapter</option></select></label><label style="flex:1">Number<input id="evn" type="number" step="any" min="0" value="${v.num??''}"></label><label style="flex:1">Progress<select id="evp"><option value="">Leave as is</option><option value="1">Mark read</option><option value="0">Mark unread</option><option value="up">Mark read up to here</option></select></label></div>`,
+  ()=>{const n=$('evs').value.trim();if(n)v.sid=(findS(n)||makeS(n)).id;v.kind=$('evk').value;v.num=$('evn').value===''?null:+$('evn').value;const p=$('evp').value;if(p==='up'){const a=volsOf(lib.series.find(s=>s.id===v.sid));a.slice(0,a.indexOf(v)+1).forEach(x=>{x.done=true;x.page=0})}else if(p){v.done=p==='1';v.page=0}},()=>drop(v))}
+const coverUI=s=>`<div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;margin-top:14px;align-items:center"><div class="cover" id="ecv">${scov(nowOf(s),s)}</div><div style="display:grid;gap:10px"><button type="button" id="eart">New artwork</button><label>Use my own picture<input id="epic" type="file" accept="image/*"></label><button type="button" id="eauto" ${covers['s'+s.id]?'':'hidden'}>Remove my picture</button></div></div>`;
+/* cover choices are held here until Save */
+function coverPick(s){
+  const c={art:s.art,cut:s.cut||0,pic:covers['s'+s.id]||'',shown:false},show=()=>{$('ecv').innerHTML=c.pic?`<img src="${esc(c.pic)}" alt="">`:gen({id:s.id,...c});$('eauto').hidden=!c.pic};
+  $('eart').onclick=()=>{c.pic='';c.shown=true;c.cut++;c.art=KEYS[(KEYS.indexOf(c.art)+1)%KEYS.length];show()};
+  $('eauto').onclick=()=>{c.pic='';$('epic').value='';show()};
+  $('epic').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await thumb(f);if(t){c.pic=t;show()}else toast('That picture could not be opened')};
+  return async()=>{const k='s'+s.id;s.art=c.art;s.cut=c.cut;
+    if(!c.pic&&c.shown&&volsOf(s).some(v=>covers[v.id]))c.pic=await raster(scene(artOf(s),s.id+(s.cut||0)));
+    if(c.pic){covers[k]=c.pic;await put('covers',k,c.pic).catch(()=>toast('The cover could not be saved'))}else if(covers[k]){delete covers[k];await del('covers',k).catch(()=>{})}};
+}
+const raster=(svg,ok)=>thumb(new Blob([ok?svg:svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" ')],{type:'image/svg+xml'}));
+const dropS=async s=>{delete covers['s'+s.id];await del('covers','s'+s.id).catch(()=>{});lib.series=lib.series.filter(x=>x!==s)};
+$('sedit').onclick=()=>{const s=cur;sheet('Edit series',`<label>Name<input id="esn" value="${esc(s.name)}"></label>${coverUI(s)}<label style="margin-top:12px">Volumes in the series<input id="evt" type="number" min="0" max="300" inputmode="numeric" placeholder="Optional" value="${s.total||''}"></label><label style="margin-top:12px">Rating<select id="esr"><option value="">Not rated</option>${[5,4,3,2,1].map(n=>`<option ${s.rate===n?"selected":""}>${n}</option>`).join("")}</select></label><label style="margin-top:12px">Notes<textarea id="est2" rows="3">${esc(s.note||"")}</textarea></label><label style="margin-top:12px">All volumes<select id="esp"><option value="">Leave as is</option><option value="1">Mark all read</option><option value="0">Mark all unread</option></select></label><p style="margin-top:12px">Using the name of another series merges the two. Deleting removes this series and its files from the shelf, not from your Files app.</p>`,
+  async()=>{const n=$('esn').value.trim(),o=n&&findS(n),p=$('esp').value;if(+$('evt').value!==(s.total||0))fill(s,$('evt').value);s.rate=+$('esr').value||0;s.note=$('est2').value.trim();await done();if(p){volsOf(s).forEach(v=>{v.done=p==='1';v.page=0});if(p==='1'&&whole(s)){party(s);toast(s.name+' complete!')}}if(o&&o!==s){volsOf(s).forEach(v=>v.sid=o.id);await dropS(s);cur=o}else if(n)s.name=n},
+  async()=>{for(const v of volsOf(s))await drop(v);await dropS(s);cur=null});const done=coverPick(s)};
+$('news').onclick=()=>{const s={id:uid(),name:'',art:pick(''),cut:0};
+  sheet('New series',`<label>Name<input id="esn" placeholder="Series name"></label><label style="margin-top:12px">Status<select id="est">${Object.entries(STAT).map(([k,n])=>`<option value="${k}" ${k==='want'?'selected':''}>${n}</option>`).join('')}</select></label><label style="margin-top:12px">How many volumes?<input id="evt" type="number" min="0" max="300" inputmode="numeric" placeholder="Optional, fills the shelf with a slot for each"></label>${coverUI(s)}<p style="margin-top:12px">Add its files now or later. Once volumes are added, the cover is the front page of the one you are on, and it changes as you move through the series. A picture you pick stays put.</p>`,
+  async()=>{const n=$('esn').value.trim();if(!n){toast('Give the series a name');$('esn').focus();return false}const o=findS(n);if(o){cur=o;toast('That series is already on your shelf');return}
+    const x=makeS(n,$('est').value);x.id=s.id;if(+$('evt').value)fill(x,$('evt').value);await done();tab='all';$('q').value='';cur=x});const done=coverPick(s)};
+
+/* backup */
+$('more').onclick=async()=>{$('bkt').value='';$('bk').showModal();const b=lib.vols.reduce((n,v)=>n+(v.lost?0:v.size||0),0);$('use').textContent=`${lib.vols.filter(v=>real(v)&&!v.lost).length} files on the shelf, ${(b/1048576).toFixed(0)} MB`};
+$('bkno').onclick=()=>$('bk').close();
+$('bkcp').onclick=async()=>{const t=JSON.stringify(lib);$('bkt').value=t;try{await navigator.clipboard.writeText(t);toast('Backup copied. Paste it into Notes.')}catch{$('bkt').select();toast('Copy the selected text to keep it')}};
+$('bkin').onclick=()=>{try{
+  const d=JSON.parse($('bkt').value);if(!Array.isArray(d.series)||!Array.isArray(d.vols))throw 0;const map={};
+  for(const s of d.series){if(s.test)continue;const n=String(s.name),x=findS(n)||makeS(n);map[s.id]=x;if(STAT[s.status])x.status=s.status;x.fav=!!s.fav;x.total=+s.total||0;x.rate=+s.rate||0;if(s.note)x.note=String(s.note);x.dir=s.dir==='ltr'?'ltr':'rtl';x.last=Math.max(x.last,+s.last||0)}
+  for(const k in d.log||{})if(/^\d{4}-\d\d-\d\d$/.test(k))(lib.log??={})[k]=Math.max(lib.log[k]||0,+d.log[k]||0);
+  for(const v of d.vols){const s=map[v.sid];if(!s)continue;const num=v.num==null?null:+v.num,kind=v.kind==='ch'?'ch':'vol',o=lib.vols.find(x=>x.sid===s.id&&x.kind===kind&&(num==null?x.name===v.name:x.num===num));
+    const p={page:+v.page||0,done:!!v.done,last:+v.last||0,marks:(Array.isArray(v.marks)?v.marks:[]).map(Number)};
+    if(o){if(p.last>=o.last)Object.assign(o,p,{page:Math.min(p.page,o.pages-1)})}else lib.vols.push({id:uid(),sid:s.id,name:String(v.name),type:'zip',num,kind,pages:+v.pages||1,size:0,added:Date.now(),lost:true,slot:!!v.slot,...p})}
+  flush();draw();$('bk').close();toast('Restored. Add the files again to keep reading.')}catch{toast('That does not look like a backup from this shelf')}};
+
+/* export for Panels */
+const safe=n=>n.replace(/[\/\\:*?"<>|\x00-\x1f]/g,' ').replace(/\s+/g,' ').replace(/^[. ]+|[. ]+$/g,'')||'Untitled';
+const pad=n=>{const[a,b]=String(n).split('.');return a.padStart(3,'0')+(b?'.'+b:'')};
+const panels=s=>{const L=lib.series.filter(x=>!x.test&&volsOf(x).some(v=>!v.lost));$('pxs').innerHTML='<option value="">Whole shelf</option>'+L.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');$('pxs').value=s&&L.includes(s)?s.id:'';$('pxok').disabled=!L.length;$('pxm').textContent=L.length?'':'Add some files to your shelf first.';$('px').showModal()};
+$('topanels').onclick=()=>panels();$('spanels').onclick=()=>panels(cur);$('pxno').onclick=()=>$('px').close();
+async function folder(id,step){
+  const list=[],used=new Set();
+  for(const s of lib.series.filter(x=>!x.test&&(!id||x.id===id)))for(const v of volsOf(s)){if(v.lost)continue;const f=await get('files',v.id);if(!f)continue;
+    const n=safe(s.name),b=`Manga/${n}/`+safe(v.num==null?v.name:`${n} ${v.kind==='ch'?'c':'v'}${pad(v.num)}`),ext=v.type==='pdf'?'.pdf':'.cbz';let p=b+ext,k=2;while(used.has(p.toLowerCase()))p=`${b} (${k++})${ext}`;used.add(p.toLowerCase());list.push({name:p,blob:f})}
+  if(!list.length)throw Error('Nothing to send. Add the files again first.');
+  return makeZip(list,i=>step(i,list.length));
+}
+let ready=null;$('pxs').onchange=()=>{ready=null;$('pxok').textContent='Save folder';$('pxm').textContent=''};$('px').onclose=()=>{ready=null;$('pxok').textContent='Save folder'};
+$('pxok').onclick=async()=>{
+  $('pxok').disabled=$('pxs').disabled=true;
+  try{const s=lib.series.find(x=>x.id===$('pxs').value);ready??=await folder(s?.id,(i,n)=>$('pxm').textContent=`Packing ${i} of ${n}…`);
+    const d={save:async({filename,data})=>{const f=new File([data],filename,{type:'application/zip'});if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return}catch(x){if(x.name==='AbortError')throw{code:'declined'};if(x.name==='NotAllowedError')throw Error('Packed and ready. Press Save folder once more.')}
+      const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}};
+    $('pxm').textContent='Confirm the save when asked.';await d.save({filename:(s?safe(s.name):'Manga')+' for Panels.zip',data:ready});$('pxm').textContent='Handed to your device. Next, unpack it in Files.'}
+  catch(x){$('pxm').textContent=x.code==='declined'?'Not saved. Press Save folder to try again.':x.code==='too_large'?'Too large to save here. Send one series at a time.':x.code==='rate_limited'?'A save is already open. Wait a moment, then try again.':x.code?'Saving is not available in this view. Open the page in Safari at claude.ai and try there.':x.message||'Could not make the folder.'}
+  $('pxok').disabled=$('pxs').disabled=false;
+};
+
+/* confetti: one burst for a volume, a longer shower for a whole series */
+let bits=[],cf=0;
+function confetti(big){
+  if(calm.matches)return;const c=$('conf'),q=Math.min(1.5,devicePixelRatio||1),w=innerWidth,h=innerHeight,x=c.getContext('2d'),col=['#ff4d4d','#ffc53d','#3ddc97','#4da3ff','#b57bff','#ff7ac6','#ffffff'];c.hidden=false;c.width=w*q;c.height=h*q;
+  const rnd=(a,b)=>a+Math.random()*(b-a),add=(n,X,Y,ang,spread,pow,wait)=>{for(let i=0;i<n;i++){const a=ang+rnd(-spread,spread),v=pow*rnd(.45,1);bits.push({x:X,y:Y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:rnd(0,6.3),vr:rnd(-7,7),t:rnd(0,6.3),vt:rnd(5,12),s:rnd(6,12),c:col[Math.random()*col.length|0],o:i%4===0,wait:wait*Math.random(),age:0})}};
+  const p=Math.sqrt(h*1500);
+  add(big?110:75,0,h*.95,-1.05,.35,p*1.15,.12);add(big?110:75,w,h*.95,-2.09,.35,p*1.15,.12);
+  if(big){for(let i=0;i<170;i++)add(1,rnd(0,w),-20,1.57,.4,120,2.6);add(70,w/2,h*.55,-1.57,1.5,p*.8,.05)}
+  if(cf)return;let last=performance.now();
+  const step=t=>{const d=Math.min(.033,(t-last)/1000);last=t;x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,w,h);
+    bits=bits.filter(b=>{if(b.wait>0){b.wait-=d;return true}b.age+=d;b.vx*=1-1.5*d;b.vy=b.vy*(1-1.3*d)+900*d;b.x+=b.vx*d+Math.sin(b.t)*.7;b.y+=b.vy*d;b.r+=b.vr*d;b.t+=b.vt*d;x.save();x.translate(b.x,b.y);x.rotate(b.r);x.scale(1,Math.cos(b.t));x.fillStyle=b.c;if(b.o){x.beginPath();x.arc(0,0,b.s*.5,0,6.3);x.fill()}else x.fillRect(-b.s/2,-b.s*.32,b.s,b.s*.64);x.restore();return b.y<h+30&&b.age<7});
+    if(bits.length)cf=requestAnimationFrame(step);else{cf=0;x.clearRect(0,0,w,h);c.hidden=true}};cf=requestAnimationFrame(step);
+}
+/* a series counts as finished when every volume is read, none is missing, and there is more than one or a known total */
+const whole=s=>{const a=volsOf(s);return a.length>0&&a.every(v=>v.done)&&(s.total?a.length>=s.total:a.length>1&&!gaps(s))};
+function party(s){const all=whole(s);if(all&&s.status!=='done'){s.status='done';save();if($('reader').hidden)draw()}setTimeout(()=>confetti(all),120);return all}
+
+/* reader */
+const S=$('stage');
+let R=null,Z={k:1,x:0,y:0,b:1},F=null,auto=0;
+const small=()=>innerWidth<innerHeight||innerWidth<700,calm=matchMedia('(prefers-reduced-motion:reduce)');
+const mode=()=>R.s.view==='auto'?(small()?'one':'two'):R.s.view;
+const lead=()=>R.s.shift?0:1,snap=i=>mode()!=='two'||i<lead()?i:i-(i-lead())%2;
+const group=()=>R.g||[R.page],hush=()=>{$('reader').classList.add('clean');sets(false)};
+const wide=async i=>{const r=R;if(r.wide[i]===undefined)try{const m=new Image();m.src=await url(i,r);await m.decode();r.wide[i]=m.naturalWidth>m.naturalHeight*1.1}catch{r.wide[i]=false}return r.wide[i]};
+/* a double-page picture is shown alone, and the pairs carry on after it */
+async function fit(p){if(mode()!=='two'||p<lead()||p+1>=R.src.n||await wide(p)||await wide(p+1))return[p];return[p,p+1]}
+async function target(d){const g=group();if(d>0){const n=g.at(-1)+1;return n<R.src.n?fit(n):null}const n=g[0]-1;if(n<0)return null;return mode()==='two'&&n-1>=lead()&&!await wide(n)&&!await wide(n-1)?[n-1,n]:[n]}
+async function url(i,r=R){if(!r.urls[i])r.urls[i]=r.src.blob(i).then(b=>URL.createObjectURL(b));return r.urls[i]}
+function trim(r,a,b){for(const i in r.urls)if(i<a||i>b){r.urls[i].then(URL.revokeObjectURL,()=>{});delete r.urls[i]}}
+async function images(g,r=R){const u=await Promise.all(g.map(i=>url(i,r))),im=u.map((x,j)=>{const m=new Image();m.src=x;m.alt='Page '+(g[j]+1);return m});await Promise.all(im.map(m=>m.decode()));if(r.s.dir==='rtl')im.reverse();return im}
+async function read(v){
+  if(v.slot)return slotSheet(v);
+  if(v.lost){toast('Add this file again to read it');return}
+  const s=lib.series.find(x=>x.id===v.sid);$('wait').hidden=false;$('wait').textContent='Opening…';show();
+  try{const f=await fileOf(v);if(!f)throw Error('The browser no longer has this file. Add it again.');start(v,s,await source(v.type,f))}
+  catch(x){if(/no longer/.test(x.message)){v.lost=true;save()}hide();toast(x.message||'Could not open this file')}
+}
+function shut(){if(!R)return;clearTimeout(W1?.t);W1=null;R.io?.disconnect();trim(R,1,0);R.src.close?.();F?.el.remove();F=null}
+function show(){$('spread').replaceChildren();$('end').hidden=true;$('reader').hidden=false;$('reader').className='';document.body.style.overflow='hidden'}
+function hide(){if(R&&!R.v.demo&&R.src.n>1&&mode()!=='scroll'&&group().at(-1)===R.src.n-1){R.v.done=true;save();if(!R.cheer){const s=R.s;toast(party(s)?s.name+' complete!':vname(R.v)+' finished')}}wl?.release?.().catch(()=>{});wl=null;clearTimeout(at);auto=0;pgClose();sets(false);shut();R=null;tint('');$('reader').hidden=true;document.body.style.overflow='';draw()}
+function start(v,s,src){
+  shut();R={v,s,src,urls:{},wide:{},g:null,nb:{},seen:new Set(),page:Math.min(v.done?0:v.page,src.n-1),tick:0};if(v.done&&!v.demo){v.done=false;v.page=0}
+  if(!v.demo){if(s.status==='want'||s.status==='done')s.status='reading';v.last=s.last=Date.now();save();if(!lib.hint){lib.hint=1;hint()}}
+  const a=v.demo?[]:volsOf(s).filter(x=>!x.lost),i=a.indexOf(v);for(const[id,x]of[['vprev',a[i-1]],['vnext',a[i+1]]]){$(id).hidden=!x;$(id).onclick=()=>read(x)}
+  $('rn').firstChild.textContent=s.name+(v.demo?'':', '+vname(v).toLowerCase());$('seek').max=src.n;look();segs();layout();awake();
+}
+function hint(){const h=$('hint'),rtl=R.s.dir==='rtl',n='<div>Next page<small>Tap here</small></div>',b='<div>Back<small>Tap here</small></div>';h.innerHTML=(rtl?n:b)+'<div>Menu<small>Tap anywhere here. Drag across to flip a page. Double-tap to zoom.</small></div>'+(rtl?b:n);h.hidden=false;h.style.opacity=1;setTimeout(()=>h.style.opacity=0,3200);setTimeout(()=>h.hidden=true,3700)}
+/* the app's own top bar takes its colour from the page behind it */
+const tint=c=>{document.documentElement.style.background=document.body.style.background=c};
+function look(){tint({grey:'#4a4446',white:'#fff'}[lib.paper]||'#0c0a0a');$('rprog').hidden=!!lib.nobar;$('stage').style.top=lib.size==='safe'?'env(safe-area-inset-top,0px)':'';$('shade').style.opacity=1-(lib.bright||100)/100;$('warmth').style.opacity=(lib.warm||0)/100;$('reader').style.setProperty('--paper',{grey:'#4a4446',white:'#fff'}[lib.paper]||'#0c0a0a')}
+function layout(){F?.el.remove();F=null;zoom(1);$('stage').classList.toggle('scroll',mode()==='scroll');R.io?.disconnect();R.io=null;R.g=null;R.nb={};$('spread').className='sp';$('spread').style.visibility='';$('rshift').hidden=mode()!=='two';$('rz').hidden=mode()==='scroll';mode()==='scroll'?strip():paint()}
+const cls=im=>im.length>1?'sp two':mode()==='two'&&tall(im[0])?'sp lone':'sp';
+async function paint(){
+  const r=R,k=++r.tick,ok=()=>R===r&&k===r.tick;r.nb={};const g=await fit(r.page);if(!ok())return;r.g=g;meta(g);
+  try{const im=await images(g,r);if(!ok())return;$('wait').hidden=true;$('spread').className=cls(im);$('spread').replaceChildren(...im);Z=rest(im);pan(0,0)}
+  catch{if(ok()){$('spread').replaceChildren();$('wait').hidden=false;$('wait').textContent='This page could not be opened'}}
+  if(!ok())return;trim(r,g[0]-4,g[0]+6);
+  /* both neighbours are made ready, so a flip can start the moment the page is touched */
+  for(const d of[1,-1])target(d).then(async t=>{if(!t||!ok())return;const im=await images(t,r);const cp=im.map(x=>x.cloneNode());await Promise.all(cp.map(x=>x.decode()));if(ok())r.nb[d]={g:t,im:cp}}).catch(()=>{});
+}
+function strip(){
+  const r=R;$('wait').hidden=true;$('spread').innerHTML=Array.from({length:r.src.n},(_,i)=>`<div class="pg" data-p="${i}"></div>`).join('');const P=[...$('spread').children];
+  const io=r.io=new IntersectionObserver(es=>es.forEach(async e=>{const el=e.target,i=+el.dataset.p;if(e.isIntersecting){el.dataset.on=1;if(!el.firstChild)try{const u=await url(i,r);if(R!==r||!el.dataset.on||el.firstChild)return;const m=new Image();m.src=u;m.alt='Page '+(i+1);m.onload=()=>{el.style.minHeight=0;el.style.aspectRatio=m.naturalWidth+'/'+m.naturalHeight};el.append(m)}catch{el.textContent='This page could not be opened'}}else{delete el.dataset.on;el.replaceChildren();if(r.urls[i]){r.urls[i].then(URL.revokeObjectURL,()=>{});delete r.urls[i]}}}),{root:$('stage'),rootMargin:'150% 0px'});
+  P.forEach(p=>io.observe(p));P[r.page].scrollIntoView();meta([r.page]);
+}
+let sq;$('stage').addEventListener('scroll',()=>{if(!R||mode()!=='scroll'||sq)return;sq=requestAnimationFrame(()=>{sq=0;if(!R)return;const y=innerHeight/2,p=[...$('spread').children].find(e=>e.getBoundingClientRect().bottom>y);if(p&&+p.dataset.p!==R.page){R.page=+p.dataset.p;meta([R.page])}})});
+function meta(g){
+  const{v,src,s}=R,last=g.at(-1);$('rn').lastChild.textContent=`Page ${g.map(i=>i+1).join('–')} of ${src.n}, ${pct((last+1)/src.n)}%`;const pg=$('rprog');pg.firstChild.style.transform=`scaleX(${(last+1)/src.n})`;$('seek').dir=mode()==='scroll'?'ltr':s.dir;pg.firstChild.style.transformOrigin=$('seek').dir==='rtl'?'100% 50%':'0 50%';pg.setAttribute('aria-valuenow',pct((last+1)/src.n));$('seek').value=g[0]+1;$('seek').dir=mode()==='scroll'?'ltr':s.dir;
+  v.page=g[0];if(!v.demo&&real(v)){let c=0;for(const i of g)if(!R.seen.has(i)){R.seen.add(i);c++}if(c){lib.log??={};lib.log[day()]=(lib.log[day()]||0)+c}}
+  if(mode()==='scroll'){v.done=last===src.n-1&&src.n>1;if(v.done&&!v.demo&&!R.cheer){R.cheer=true;toast(party(s)?s.name+' complete!':vname(v)+' finished')}}if(!v.demo)save();
+  const on=v.marks.includes(g[0]);$('rm').setAttribute('aria-pressed',on);$('rm').hidden=!!v.demo;
+  $('under').hidden=!v.marks.length&&$('vprev').hidden&&$('vnext').hidden;$('marks').innerHTML=v.marks.map(m=>`<button data-m="${+m}">Page ${+m+1}</button>`).join('');
+}
+const easeZ=()=>{const e=$('spread');e.classList.add('ease');clearTimeout(easeZ.t);easeZ.t=setTimeout(()=>e.classList.remove('ease'),320)};
+const jump=p=>{F?.el.remove();F=null;$('spread').style.visibility='';zoom(1);$('end').hidden=true;R.page=snap(p);R.g=null;mode()==='scroll'?$('spread').children[R.page].scrollIntoView():paint()};
+
+/* page flip: a leaf turns on the spine and follows the pencil or finger.
+   A page shown alone, such as a cover, turns whole on its own spine while the book slides to the middle. */
+function lift(d){
+  const t=R.nb[d];if(!t||F)return null;
+  const W=S.clientWidth,H=S.clientHeight,rtl=R.s.dir==='rtl',m=d*(rtl?1:-1),turn=lib.turn||'flip',two=mode()==='two',cur=[...$('spread').children],el=document.createElement('div');el.id='flip';if(!cur.length)return null;
+  const box=(c,...k)=>{const e=document.createElement('div');e.className=c;e.append(...k);return e},z0={...Z},z1=rest(t.im),mix=(a,b,p)=>a+(b-a)*p;
+  let set;
+  if(turn==='flip'){
+    /* one face of paper: im is its picture, side is where it lies, half is set when a wide picture is split */
+    const face=(im,side,slot,half)=>{const c=half?Math.min(W/im.naturalWidth,H/im.naturalHeight):Math.min(slot/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*c,h=im.naturalHeight*c,i=im.cloneNode(),sh=box('sh'),e=box('pf',i,sh);
+      e.style.cssText=`width:${half?w/2:w}px;height:${h}px;top:${(H-h)/2}px;${side==='l'?'right':'left'}:0`;i.style.cssText=`width:${w}px;${half&&side==='r'?'right':'left'}:0`;return{e,w,sh}};
+    const at=(f,x)=>{const h=box('leaf',f.e);h.style.left=x+'px';return h},bk=box('bk'),leaf=box('leaf');
+    const from=m>0?'l':'r',to=m>0?'r':'l',shade=[];
+    if(two){
+      /* what lies on one side of the spine; a lone page lies on `home` */
+      const side=(im,sd,home)=>im.length>1?face(im[sd==='l'?0:1],sd,W/2):!tall(im[0])?face(im[0],sd,W,true):sd===home?face(im[0],sd,W/2):null;
+      const lone=im=>im.length<2&&tall(im[0]),half=im=>im[0].naturalWidth*Math.min(W/2/im[0].naturalWidth,H/im[0].naturalHeight)/2,x0=lone(cur)?m*half(cur):0,x1=lone(t.im)?-m*half(t.im):0;
+      const under=side(t.im,from,to),still=side(cur,to,from),fr=side(cur,from,from),back=side(t.im,to,to);
+      for(const f of[under,still])if(f)bk.append(at(f,W/2));
+      back.e.style.transformOrigin=(to==='r'?'0':'100%')+' 50%';back.e.style.transform='rotateY(180deg)';leaf.style.left=W/2+'px';leaf.append(fr.e,back.e);bk.append(leaf);
+      set=p=>{const k=mix(z0.k,z1.k,p),q=p*p*(3-2*p),b=Math.sin(p*Math.PI);bk.style.transform=`translate(${mix(z0.x,z1.x,p)+mix(x0,x1,q)*k}px,${mix(z0.y,z1.y,p)}px) scale(${k})`;leaf.style.transform=`translateZ(1px) rotateY(${m*p*180}deg)`;fr.sh.style.opacity=b*.4;back.sh.style.opacity=b*.3;if(under)under.sh.style.opacity=(1-p)*.4;if(still)still.sh.style.opacity=p*.25*b};
+    }else{
+      /* one page at a time: the leaf turns over the bound edge, and comes back over it when going back */
+      const g=rtl?1:-1,hs=rtl?'l':'r',top=face((d>0?cur:t.im)[0],hs,W),low=face((d>0?t.im:cur)[0],hs,W),blank=box('pf',box('sh')),x=w=>(W+g*w)/2;
+      blank.style.cssText=top.e.style.cssText+`;transform-origin:${rtl?'100%':'0'} 50%;transform:translateZ(-1px)`;blank.style.background='#e9e4e4';blank.style.backfaceVisibility='visible';
+      bk.append(at(low,x(low.w)));leaf.style.left=x(top.w)+'px';leaf.append(blank,top.e);bk.append(leaf);
+      set=p=>{const a=d>0?p:1-p,k=mix(z0.k,z1.k,p);bk.style.transform=`translate(${mix(z0.x,z1.x,p)}px,${mix(z0.y,z1.y,p)}px) scale(${k})`;leaf.style.transform=`translateZ(2px) rotateY(${g*a*180}deg)`;top.sh.style.opacity=Math.sin(a*Math.PI)*.35;low.sh.style.opacity=(1-a)*.45};
+    }
+    el.append(bk);
+  }else{
+    const sp=(im,z)=>{const e=box(cls(im),...im.map(x=>x.cloneNode()));put2(e,z);return e},top=box('slide',sp(cur,z0)),next=box('slide',sp(t.im,z1));el.append(next,top);
+    set=p=>{top.style.transform=`translateX(${m*p*(W+30)}px)`;next.style.transform=`translateX(${m*(p-1)*(W+30)}px)`};
+  }
+  set(0);S.append(el);$('spread').style.visibility='hidden';
+  return F={el,set,d,m,p:0,g:t.g,W};
+}
+function follow(f,p){f.goal=p;if(f.run)return;f.run=true;let last=performance.now();const step=t=>{if(F!==f||f.busy){f.run=false;return}const k=1-Math.exp(-Math.min(50,Math.max(4,t-last))/(f.soft||16));last=t;f.p+=(f.goal-f.p)*k;if(Math.abs(f.goal-f.p)<.0015)f.p=f.goal;f.set(f.p);if(f.p===f.goal){f.run=false;return}requestAnimationFrame(step)};requestAnimationFrame(step)}
+function settle(f,to,ms){
+  return new Promise(done=>{const p0=f.p,t0=performance.now();f.busy=true;const end=async()=>{if(F!==f)return done();f.to=null;if(to){R.page=f.g[0];await paint()}if(F===f){f.el.remove();F=null;$('spread').style.visibility=''}done()};f.now=()=>{f.to=null;return end()};
+    const step=t=>{if(F!==f)return done();const x=Math.min(1,Math.max(0,(t-t0)/ms)),e=f.tap?x<.5?4*x**3:1-(2-2*x)**3/2:1-(1-x)**3;f.set(f.p=p0+(to-p0)*e);x<1?requestAnimationFrame(step):end()};requestAnimationFrame(step)});
+}
+async function go(d,swipe){
+  if(!R)return;arm();if(mode()==='scroll'){$('stage').scrollBy({top:d*innerHeight*.85,behavior:'smooth'});return}
+  if(!$('end').hidden){if(d<0)$('end').hidden=true;return}
+  hush();if(F)return;if(big())zoom(1);
+  /* a page taller than the screen moves down first, then turns */
+  if(d>0&&!swipe&&Z.b>1&&Z.y>S.clientHeight*(1-Z.k)+6){easeZ();pan(0,-S.clientHeight*.85);return}
+  const f=lib.turn!=='none'&&!calm.matches&&lift(d);if(f){f.tap=true;return settle(f,1,mode()==='two'&&lib.turn!=='slide'?460:320)}
+  const r=R,k=r.tick,t=await target(d);if(R!==r||k!==r.tick)return;if(!t)return d>0?finish():0;R.page=t[0];R.g=null;return paint();
+}
+function finish(){
+  const{v,s}=R;v.done=true;const a=v.demo?[]:volsOf(s),n=a[a.indexOf(v)+1];if(!v.demo)save();const all=!v.demo&&!R.cheer?party(s):!v.demo&&whole(s);R.cheer=true;
+  $('endh').textContent=v.demo?'That is all there is to it':all?s.name+' complete!':vname(v)+' finished';$('endc').hidden=!n;if(n)$('endc').innerHTML=cov(n,s);$('endnext').hidden=!n;$('endnext').textContent=n?(n.slot?'Up next: ':'Read ')+vname(n).toLowerCase():'';$('endnext').onclick=()=>{if(n.slot||n.lost)hide();read(n)};$('end').hidden=false;hush();
+}
+const side=x=>go(R.s.dir==='rtl'?-x:x);
+
+/* zoom and pan */
+const tall=m=>m.naturalWidth<=m.naturalHeight*1.1;
+/* the resting size and place of a spread */
+function rest(im){const w=S.clientWidth,h=S.clientHeight;let k=1;if(lib.size==='wide'&&im.length&&mode()!=='scroll'){const lone=im.length<2&&mode()==='two'&&tall(im[0]),slot=im.length>1||lone?w/2:w;const t=[...im].reduce((n,m)=>n+m.naturalWidth*Math.min(slot/m.naturalWidth,h/m.naturalHeight),0);k=Math.max(1,Math.min(1.4,w/t))}return{k,x:(w-w*k)/2,y:0,b:k}}
+const big=()=>Z.k>Z.b+.03,put2=(e,z)=>e.style.transform=z.k===1?'':`translate(${z.x}px,${z.y}px) scale(${z.k})`;
+function zoom(k,cx,cy){
+  const w=S.clientWidth,h=S.clientHeight;k=Math.min(5,k);
+  if(k<=Z.b+.04)Z=rest($('spread').children);
+  else{cx??=w/2;cy??=h/2;const q=k/Z.k;Z={...Z,k,x:cx-(cx-Z.x)*q,y:cy-(cy-Z.y)*q}}pan(0,0)}
+function pan(dx,dy){const w=S.clientWidth,h=S.clientHeight;Z.x=Math.min(0,Math.max(w-w*Z.k,Z.x+dx));Z.y=Math.min(0,Math.max(h-h*Z.k,Z.y+dy));put2($('spread'),Z);$('rz').setAttribute('aria-pressed',big())}
+
+/* touch, mouse and Apple Pencil */
+const P=new Map();let drag=null,pinch=null,penAt=0,tapT=0,tapAt=null;
+const xy=e=>{const b=S.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}};
+const drop1=()=>{if(drag?.f&&F===drag.f)settle(drag.f,0,160);drag=null};
+S.addEventListener('pointerdown',e=>{
+  if(!R)return;const pen=e.pointerType==='pen';if(pen){penAt=Date.now();for(const[id,q]of P)if(!q.pen)P.delete(id);pinch=null;if(drag&&!drag.pen)drop1()}
+  else if(e.pointerType==='touch'&&Date.now()-penAt<500)return; /* a resting palm */
+  const q={...xy(e),pen};P.set(e.pointerId,q);
+  if(mode()!=='scroll')try{S.setPointerCapture(e.pointerId)}catch{}
+  if(P.size===2&&mode()!=='scroll'){drop1();const[a,b]=[...P.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:Z.k};return}
+  if(P.size===1)drag={id:e.pointerId,t0:e.timeStamp,x:q.x,y:q.y,t:e.timeStamp,lx:q.x,ly:q.y,vx:0,pen,far:0,kind:e.pointerType};
+});
+S.addEventListener('pointermove',e=>{
+  const q=P.get(e.pointerId);if(!q||!R)return;if(q.pen)penAt=Date.now();const n=xy(e),dx=n.x-q.x,dy=n.y-q.y;q.x=n.x;q.y=n.y;if(mode()==='scroll'){if(drag)drag.far=Math.max(drag.far,Math.hypot(n.x-drag.x,n.y-drag.y));return}
+  if(pinch&&P.size===2){const[a,b]=[...P.values()];pan(dx/2,dy/2);zoom(pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2);return}
+  if(!drag||drag.id!==e.pointerId)return;
+  const X=n.x-drag.x,Y=n.y-drag.y,dt=Math.max(1,e.timeStamp-drag.t);drag.far=Math.max(drag.far,Math.hypot(X,Y));drag.vx=drag.vx*.6+(n.x-drag.lx)/dt*.4;drag.lx=n.x;drag.t=e.timeStamp;
+  if(big())return pan(dx,dy);
+  if(drag.no&&Z.b>1)return pan(0,dy);
+  if(lib.pen&&drag.kind==='touch')return;
+  if(!drag.f&&!drag.no&&(drag.far>30||e.timeStamp-drag.t0>120)&&drag.far>(drag.pen?12:14)){
+    if(Math.abs(X)<Math.abs(Y))drag.no=Z.b>1||drag.far>40;
+    else{const m=X>0?1:-1,d=m*(R.s.dir==='rtl'?1:-1);drag.d=d;if($('end').hidden&&!F&&lib.turn!=='none'&&!calm.matches){hush();drag.f=lift(d);drag.x0=n.x}}
+  }
+  const f=drag.f;if(f&&F===f)follow(f,Math.min(1,Math.max(0,(n.x-drag.x0)*f.m/(f.W*(mode()==='two'?.78:.95)))));
+});
+function up(e){
+  const had=P.delete(e.pointerId);if(!had||!R)return;if(pinch){if(P.size<2){pinch=null;drag=null}return}
+  const g=drag;if(!g||g.id!==e.pointerId)return;drag=null;if(e.type==='pointercancel'){if(g.f&&F===g.f)settle(g.f,0,160);return}
+  if(g.far<30&&e.timeStamp-g.t0<350){if(g.f&&F===g.f){g.f.el.remove();F=null;$('spread').style.visibility=''}return tap(g.x,g.y,lib.pen&&g.kind==='touch')} /* a wobbly tap is still a tap */
+  if(g.f){if(F!==g.f)return;const v=g.vx*g.f.m,yes=v>(g.pen?.18:.3)||(g.f.goal??0)>(g.pen?.22:.35)&&v>-.2;arm();return settle(g.f,yes?1:0,Math.max(140,(yes?1-g.f.p:g.f.p)*400))}
+  const X=g.lx-g.x;if(g.far>12){if(!big()&&!g.no&&mode()!=='scroll'&&g.d&&Math.abs(X)>30&&!F)go(g.d,1);return}
+  tap(g.x,g.y,lib.pen&&g.kind==='touch');
+}
+S.addEventListener('pointerup',up);S.addEventListener('pointercancel',up);
+function tap(x,y,menuOnly){
+  if(!$('rsets').hidden)return sets(false);const w=S.clientWidth,h=S.clientHeight,edge=Math.min(w*.2,190),open=!$('reader').classList.contains('clean'),mid=open||x>edge&&x<w-edge||y<h*.16||y>h*.86; /* only the outer edges turn pages, and never while the menu is open */
+  if(mode()==='scroll')return $('reader').classList.toggle('clean');
+  if(!mid&&!big()){if(!menuOnly)side(x<w/2?-1:1);return}
+  if(tapT&&Math.hypot(x-tapAt.x,y-tapAt.y)<50){clearTimeout(tapT);tapT=0;hush();easeZ();return zoom(big()?1:Math.max(2.3,Z.b*1.8),x,y)}
+  tapAt={x,y};clearTimeout(tapT);tapT=setTimeout(()=>{tapT=0;if(R)$('reader').classList.contains('clean')?$('reader').classList.remove('clean'):hush()},230);
+}
+/* trackpad: a two-finger swipe moves the page exactly as far as the fingers go.
+   Browsers do not report fingers lifting, so a page left still settles after a pause. */
+let W1=null,lock=0,lastW=0,lastA=0;
+const wEnd=()=>{const w=W1;W1=null;if(!w?.f||F!==w.f)return;const yes=w.f.goal>.35||w.peak>45&&w.dir>0&&w.f.p>.08;settle(w.f,yes?1:0,Math.max(140,(yes?1-w.f.p:w.f.p)*380))};
+S.addEventListener('wheel',e=>{
+  if(!R||mode()==='scroll'||e.ctrlKey||big())return;if(Z.b>1&&Math.abs(e.deltaY)>=Math.abs(e.deltaX)&&!W1)return;e.preventDefault();
+  const u=e.deltaMode===1?18:1,dx=e.deltaX*u,a=Math.abs(dx),t=e.timeStamp,gap=t-lastW,push=a>lastA*1.8+12;lastW=t;lastA=a;
+  if(a<=Math.abs(e.deltaY*u)&&!W1)return;
+  if(lock){if(gap<140&&!push)return;lock=0} /* the glide left over from the last swipe */
+  if(drag||F&&F!==W1?.f)return;
+  W1??={sum:0,peak:0,f:null};const w=W1;w.sum-=dx;w.peak=Math.max(w.peak*.94,a);
+  const m=w.sum>0?1:-1,d=m*(R.s.dir==='rtl'?1:-1),out=!$('end').hidden;
+  if(!w.f&&Math.abs(w.sum)>6&&!out&&lib.turn!=='none'&&!calm.matches){w.f=lift(d);if(w.f){hush();w.base=w.sum}}
+  clearTimeout(w.t);
+  if(w.f){
+    const f=w.f,x=(w.sum-w.base)*f.m;w.dir=-dx*f.m;f.soft=42;follow(f,Math.min(1,Math.max(0,x/(f.W*(mode()==='two'?.5:.62)))));
+    if(f.goal===1){W1=null;lock=1;arm();settle(f,1,Math.max(120,(1-f.p)*340));return}
+    if(x<-20){W1=null;settle(f,0,120);return}
+    w.t=setTimeout(()=>{if(w.peak>45)lock=1;wEnd()},w.peak>45?120:1100);
+  }else if(Math.abs(w.sum)>90&&(out||lib.turn==='none'||calm.matches||!R.nb[d]&&(d>0?group().at(-1)===R.src.n-1:true))){W1=null;lock=1;go(d,1)}
+  else w.t=setTimeout(()=>{if(W1===w)W1=null},300);
+},{passive:false});
+S.addEventListener('wheel',e=>{if(R&&mode()!=='scroll'&&(e.ctrlKey||big()||Z.b>1)){e.preventDefault();const q=xy(e);e.ctrlKey?zoom(Z.k*Math.exp(-e.deltaY*.01),q.x,q.y):big()?pan(-e.deltaX,-e.deltaY):Math.abs(e.deltaY)>=Math.abs(e.deltaX)&&!W1&&pan(0,-e.deltaY)}},{passive:false});
+addEventListener('keydown',e=>{if(!R||document.querySelector('dialog[open]')||e.target.tagName==='INPUT'&&e.key!=='Escape')return;const k=e.key;if(k==='Escape')!$('pages').hidden?pgClose():!$('rsets').hidden?sets(false):hide();else if(k==='ArrowRight')side(1);else if(k==='ArrowLeft')side(-1);else if(k==='z'){easeZ();zoom(big()?1:Math.max(2,Z.b*1.8))}else if(k==='ArrowDown'||k===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();go(1)}else if(k==='ArrowUp'){e.preventDefault();go(-1)}});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>R&&layout(),150)});
+
+/* reader menu */
+for(const[id,d,t]of[['rx','M5 5l14 14M19 5L5 19','Close'],['rz','M10.500 4a6.500 6.500 0 1 0 0 13a6.500 6.500 0 0 0 0-13M15.500 15.500L21 21M7.500 10.500h6M10.500 7.500v6','Zoom'],['rm','M6 3h12v18l-6-5-6 5z','Bookmark'],['rpages','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z','Pages'],['rset','M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5','Settings']]){$(id).innerHTML=icon(d)+t;$(id).ariaLabel=t}
+$('rl').innerHTML=icon('M15 5l-7 7 7 7');$('rr').innerHTML=icon('M9 5l7 7-7 7');$('rl').ariaLabel='Turn page to the left';$('rr').ariaLabel='Turn page to the right';
+const stay=x=>side(x)?.then(()=>{if(R&&$('end').hidden)$('reader').classList.remove('clean')});$('rl').onclick=()=>stay(-1);$('rr').onclick=()=>stay(1);
+$('rx').onclick=$('endback').onclick=()=>hide();
+function sets(on){$('rsets').hidden=!on;$('rset').setAttribute('aria-expanded',!!on)}
+$('rset').onclick=()=>sets($('rsets').hidden);
+const SEG={view:[['auto','Auto'],['one','One'],['two','Two'],['scroll','Scroll']],size:[['wide','Fill width'],['','Whole page'],['safe','Below buttons']],dir:[['rtl','Right to left'],['ltr','Left to right']],turn:[['flip','Flip'],['slide','Slide'],['none','Instant']],paper:[['','Black'],['grey','Grey'],['white','White']],auto:[[0,'Off'],[8,'8s'],[15,'15s'],[25,'25s'],[40,'40s']]};
+const val=k=>k==='view'||k==='dir'?R.s[k]:k==='auto'?auto:k==='turn'?lib.turn||'flip':lib[k]||'';
+function segs(){for(const k in SEG)$('g-'+k).innerHTML=SEG[k].map(([v,n])=>`<button data-v="${v}" aria-pressed="${String(val(k))===String(v)}">${n}</button>`).join('');$('rdim').value=lib.bright||100;$('rwarm').value=lib.warm||0;$('rshift').setAttribute('aria-pressed',!!R.s.shift);$('rpen').setAttribute('aria-pressed',!!lib.pen);$('rbar').setAttribute('aria-pressed',!lib.nobar)}
+for(const k in SEG)$('g-'+k).onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;if(k==='view'||k==='dir'){R.s[k]=v;layout()}else if(k==='auto'){auto=+v;arm();if(auto)toast('Close this menu to start. Tap the middle to pause.')}else{lib[k]=v;look();if(k==='size')layout()}save();segs()};
+$('rdim').oninput=e=>{lib.bright=+e.target.value;look();save()};$('rwarm').oninput=e=>{lib.warm=+e.target.value;look();save()};
+$('rshift').onclick=()=>{R.s.shift=!R.s.shift;R.page=snap(R.page);save();segs();layout()};
+$('rbar').onclick=()=>{lib.nobar=!lib.nobar;save();segs();look();layout()};
+$('rpen').onclick=()=>{lib.pen=!lib.pen;save();segs()};
+$('rz').onclick=()=>{easeZ();zoom(big()?1:Math.max(2,Z.b*1.8));if(big())hush()};
+$('rm').onclick=()=>{const m=R.v.marks,p=group()[0],i=m.indexOf(p);i<0?m.push(p):m.splice(i,1);m.sort((a,b)=>a-b);meta(group())};
+$('marks').onclick=e=>{const b=e.target.closest('button');if(b)jump(+b.dataset.m)};
+/* a small picture of the page while the slider is moved */
+let pk=0,pbusy=false;const peek=async()=>{if(pbusy)return;pbusy=true;while(R&&pk&&!$('peek').hidden){const p=pk;pk=0;try{const t=await thumb(await R.src.blob(p-1));if(t)$('peek').firstChild.src=t}catch{}}pbusy=false};
+$('seek').oninput=e=>{const p=+e.target.value,b=e.target.getBoundingClientRect(),x=(p-1)/Math.max(1,R.src.n-1),q=e.target.dir==='rtl'?1-x:x;pk=p;$('peek').hidden=false;$('peek').style.left=Math.min(innerWidth-68,Math.max(68,b.left+14+q*(b.width-28)))+'px';$('peek').lastChild.textContent='Page '+p;peek()};
+$('seek').onchange=e=>{$('peek').hidden=true;pk=0;jump(e.target.value-1)};
+
+const paintColor=()=>{lib.color?document.documentElement.dataset.color=lib.color:delete document.documentElement.dataset.color};
+$('prefs').onclick=()=>sheet('Daily goal and color',`<label>Pages a day<input id="pgo" type="number" min="1" max="999" inputmode="numeric" value="${lib.goal||20}"></label><label style="margin-top:12px">Color<select id="pco">${[['','Red'],['blue','Blue'],['teal','Teal'],['pink','Pink'],['ink','Black']].map(([k,n])=>`<option value="${k}" ${(lib.color||'')===k?'selected':''}>${n}</option>`).join('')}</select></label>`,()=>{lib.goal=Math.min(999,Math.max(1,+$('pgo').value||20));lib.color=$('pco').value;paintColor()});
+$('menu').onclick=()=>$('mn').showModal();$('mnno').onclick=()=>$('mn').close();$('mlist').addEventListener('click',()=>$('mn').close(),true);
+$('surprise').onclick=()=>{const a=lib.series.filter(x=>!x.test).map(nextOf).filter(v=>v&&!v.done&&!v.lost);a.length?read(a[Math.random()*a.length|0]):toast('Add an unread volume first')};
+for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d&&d.id!=='review'&&d.id!=='edit')d.close()});
+
+/* leave room for the browser's own close button */
+for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>document.documentElement.classList.toggle('fs-on',!!(document.fullscreenElement||document.webkitFullscreenElement)));
+/* full screen, where the browser offers it */
+const fd=document,fe=fd.documentElement,rf=fe.requestFullscreen||fe.webkitRequestFullscreen,isF=()=>fd.fullscreenElement||fd.webkitFullscreenElement;
+const FB=[...fd.querySelectorAll('.fs')],fsync=()=>FB.forEach(b=>b.textContent=isF()?'Exit full screen':'Full screen');
+if(!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches&&rf&&(fd.fullscreenEnabled||fd.webkitFullscreenEnabled)){FB.forEach(b=>{b.hidden=false;b.onclick=async()=>{try{await(isF()?(fd.exitFullscreen||fd.webkitExitFullscreen).call(fd):rf.call(fe))}catch{FB.forEach(x=>x.hidden=true);toast('Full screen is not available in this view')}}});for(const n of['fullscreenchange','webkitfullscreenchange'])addEventListener(n,fsync,true)}
+
+/* page overview: small pictures made one at a time as they scroll into view */
+let po,pr=[];const pgClose=()=>{po?.disconnect();pr=[];$('pages').hidden=true;$('pgrid').innerHTML=''};
+$('pgx').onclick=pgClose;
+$('rpages').onclick=()=>{const r=R;sets(false);$('pages').hidden=false;$('pgrid').dir=r.s.dir;$('pgrid').innerHTML=Array.from({length:r.src.n},(_,i)=>`<button data-p="${i}" class="${r.v.marks.includes(i)?'mk':''}" aria-label="Page ${i+1}" ${group().includes(i)?'aria-current="page"':''}><span>${i+1}</span></button>`).join('');
+  let busy=false;const run=async()=>{if(busy)return;busy=true;while(pr.length&&R===r&&!$('pages').hidden){const el=pr.shift();try{const t=await thumb(await r.src.blob(+el.dataset.p));if(t){const m=new Image();m.src=t;m.alt='';el.prepend(m)}}catch{}}busy=false};
+  po=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){po.unobserve(e.target);pr.push(e.target)}}run()},{root:$('pages'),rootMargin:'200px'});for(const el of $('pgrid').children)po.observe(el);$('pgrid').children[r.page].scrollIntoView({block:'center'})};
+$('pgrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=+b.dataset.p;pgClose();jump(p)};
+/* hands-free turning, paused while the menu is open */
+let at;const arm=()=>{clearTimeout(at);if(R&&auto)at=setTimeout(()=>{if(!R||!$('end').hidden||document.hidden)return arm();$('reader').classList.contains('clean')&&$('pages').hidden&&!drag&&!F?go(1):arm()},auto*1000)};
+/* keep the screen on while reading */
+let wl;const awake=async()=>{try{if(R&&!document.hidden)wl=await navigator.wakeLock?.request('screen')}catch{}};document.addEventListener('visibilitychange',awake);
+
+/* the guide is itself a short manga */
+const LES=[['How to read','Drag the left page over to flip it'],['Right to left','Start at the top right panel'],['Need the menu?','Tap anywhere but the side edges'],['Tiny lettering?','Pinch, or double-tap the middle'],['Turn your iPad','Sideways shows two pages at once'],['Pencil or trackpad?','Swipe, and the page follows you']];
+const art=(i)=>{const[a,b]=LES[i],odd=i%2,c=odd?'#161112':'#d41c14',cx=odd?250:560,L=Array.from({length:54},(_,k)=>{const t=k/54*Math.PI*2,w=.018+(k*7%5)*.006,r=190+(k*37%90);return`<path fill="${odd?'#fff':'#161112'}" d="M${cx+Math.cos(t)*r} ${400+Math.sin(t)*r}L${cx+Math.cos(t-w)*1100} ${400+Math.sin(t-w)*1100}L${cx+Math.cos(t+w)*1100} ${400+Math.sin(t+w)*1100}Z"/>`}).join('');
+  return new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1200" viewBox="0 0 800 1200"><defs><clipPath id="p"><path d="M40 40H760V${odd?700:780}L40 ${odd?780:700}Z"/></clipPath></defs><rect width="800" height="1200" fill="#fff"/><g clip-path="url(#p)"><rect width="800" height="800" fill="${c}"/>${L}<g transform="translate(${cx} 400) rotate(${odd?-9:9})"><rect x="-92" y="-128" width="184" height="256" rx="6" fill="#fff" stroke="#161112" stroke-width="10"/><path d="M0-128V128M-92-10H0M0 30H92" stroke="#161112" stroke-width="8"/><path d="M${i<2?'62 -60H-50M-14 -98L-54 -60L-14 -22':'0 -72V44M-34 10L0 48L34 10'}" fill="none" stroke="#d41c14" stroke-width="20"/></g></g><path d="M40 40H760V${odd?700:780}L40 ${odd?780:700}Z" fill="none" stroke="#161112" stroke-width="10"/><path d="M40 ${odd?816:736}L760 ${odd?736:816}V1130H40Z" fill="#fff" stroke="#161112" stroke-width="10"/><text x="400" y="945" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="68" fill="#161112">${a}</text><text x="400" y="1020" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="37" fill="#161112">${b}</text><text x="400" y="1175" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" fill="#161112">${i+1}</text></svg>`],{type:'image/svg+xml'})};
+$('guide').onclick=()=>{show();start({demo:true,page:0,marks:[],done:false},{name:'How to read',dir:'rtl',view:'auto',shift:false},{n:LES.length,blob:async i=>art(i)});hush()};
+
+navigator.serviceWorker?.register('sw.js').catch(()=>{});
+(async()=>{
+  db=await openDb();let d;try{d=await get('kv','lib')}catch{db=null}
+  const good=t=>{try{const x=JSON.parse(t);return Array.isArray(x.series)&&Array.isArray(x.vols)?x:null}catch{return null}};
+  if(db){ /* a second copy is kept from the last time the shelf opened well */
+    let x=good(d);if(!x){d=await get('kv','lib-safe').catch(()=>null);x=good(d)}
+    if(x)await put('kv','lib-safe',d).catch(()=>{});else d=null}
+  if(d)lib=good(d);else{for(const n of['JoJolion','Homunculus','Goodnight Punpun','Monster','Vagabond','The Climber','Berserk'])makeS(n,n==='Berserk'?'reading':'want');lib.series.forEach((s,i)=>s.added+=i)}
+  for(const s of lib.series)s.art??=pick(s.name);
+  if(d)await Promise.all([...lib.vols.map(v=>v.id),...lib.series.map(s=>'s'+s.id)].map(async k=>{const c=await get('covers',k).catch(()=>'');if(c)covers[k]=c}));
+  loaded=true;lib.size??='wide';addTest();paintColor();draw();repair();if(!db)toast('This browser will not save files here, so they last only until you close the page');
+})();
+}
+</script>
+</body>
+</html>
