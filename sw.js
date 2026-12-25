@@ -1,8 +1,16 @@
-/* keeps the app working offline, and picks up a new version the next time it opens */
+/* opens the newest version when online, and the saved copy when offline or slow */
 const C='manga-shelf-app',OWN=['./','index.html','libarchive.js','worker-bundle.js','libarchive.wasm','manifest.webmanifest','icon-180.png','icon-512.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(OWN)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+const fresh=u=>fetch(u,{cache:'no-cache'});
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.all(OWN.map(async u=>{const r=await fresh(u);if(!r.ok)throw Error(u);await c.put(u,r)}))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.open(C).then(async c=>{for(const k of await c.keys())if(k.url.startsWith(location.origin)&&new URL(k.url).search)await c.delete(k)}).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
-  const u=new URL(e.request.url);if(e.request.method!=='GET'||!(u.origin===location.origin||/(fonts\.(googleapis|gstatic)|cdnjs\.cloudflare)\.com$/.test(u.hostname)))return;
-  e.respondWith(caches.open(C).then(async c=>{const old=await c.match(e.request,{ignoreSearch:u.origin===location.origin}),net=fetch(e.request).then(r=>{if(r.ok||r.type==='opaque')c.put(e.request,r.clone());return r});if(old){e.waitUntil(net.catch(()=>{}));return old}return net}));
+  const u=new URL(e.request.url),own=u.origin===location.origin;
+  if(e.request.method!=='GET'||!(own||/(fonts\.(googleapis|gstatic)|cdnjs\.cloudflare)\.com$/.test(u.hostname)))return;
+  const key=own?u.origin+u.pathname:e.request;
+  e.respondWith(caches.open(C).then(async c=>{
+    const old=await c.match(key),net=(own?fresh(key):fetch(e.request)).then(async r=>{if(r.ok||r.type==='opaque')await c.put(key,r.clone());return r});
+    if(!old)return net;e.waitUntil(net.catch(()=>{}));
+    if(!own)return old;
+    return Promise.race([net.then(r=>r.ok?r:old,()=>old),new Promise(r=>setTimeout(()=>r(old),2500))]);
+  }));
 });
