@@ -57,7 +57,7 @@ button{transition:background-color .15s,color .15s}
 #nowcover{justify-self:center;width:100%;transform:rotate(3deg);box-shadow:0 26px 44px -14px #000a,0 0 0 3px #fff}
 </style>
 <header id="hero"><div class="wrap">
-<div class="top"><h1><svg viewBox="0 0 26 30" aria-hidden="true"><rect x="1.500" y="1.500" width="23" height="27" rx="3" fill="#fff"/><path d="M14 1.500V28.500M1.500 12L14 10M14 18L24.500 20" stroke="var(--red)" stroke-width="2.600"/></svg>Manga shelf</h1><div class="row"><button id="add2" data-ic="plus" class="main">Add files</button><button id="menu" data-ic="dots" class="round" aria-label="Menu"></button></div></div>
+<div class="top"><h1><svg viewBox="0 0 26 30" aria-hidden="true"><rect x="1.500" y="1.500" width="23" height="27" rx="3" fill="#fff"/><path d="M14 1.500V28.500M1.500 12L14 10M14 18L24.500 20" stroke="var(--red)" stroke-width="2.600"/></svg>Manga shelf</h1><div class="row"><button id="add2" data-ic="plus" class="main">Add files</button></div></div>
 <div id="now"><div id="nowbg" aria-hidden="true"></div><div id="nowtxt"><p id="nowlabel">Your shelf is ready</p><h2 id="nowtitle">Add your first volume</h2><p id="nowtext">CBZ, CBR, CB7, CBT, EPUB, PDF, ZIP or page images. Files are sorted into series for you and stay on this device.</p><div id="nowbars" class="pbs" hidden></div><div class="row"><button id="resume" data-ic="play" class="main" hidden>Keep reading</button><button id="add" data-ic="plus" class="main">Choose files</button></div></div><div id="nowcover" class="cover"></div></div>
 </div></header>
 <input type="file" id="picker" multiple hidden aria-label="Choose manga files">
@@ -106,10 +106,16 @@ button{transition:background-color .15s,color .15s}
 .empty{padding:36px 0 60px;color:var(--mute);grid-column:1/-1}
 @media(max-width:600px){#hero .top h1{font-size:19px}#hero .top .row{flex:none;flex-wrap:nowrap}#hero .top button{padding-inline:12px}#tools{grid-template-columns:minmax(0,1fr) 48px auto}#stats{grid-template-columns:1fr 1fr!important}#week{grid-column:1/-1}#tools input{grid-column:1/-1}#grid,#vols{grid-template-columns:repeat(2,minmax(0,1fr))}#now{grid-template-columns:minmax(0,1fr) 34%;gap:16px}}
 </style>
-<main class="wrap" id="library">
-<section id="going" hidden aria-labelledby="goh"><h2 id="goh">Also in progress</h2><div id="goingrow"></div></section>
-<section id="stats" hidden aria-label="Your reading"><div id="goal"><div id="ring"></div><div><b id="s1"></b><span id="s1t"></span></div></div><div><b id="s2"></b><span>pages in 7 days</span></div><div><b id="s3"></b><span>day streak</span></div><div><b id="s4"></b><span>volumes and chapters read</span></div><div id="week" role="img"></div></section>
-<div id="tools"><input id="q" type="search" placeholder="Search series" aria-label="Search series"><select id="sort" aria-label="Sort series"><option value="last">Recently read</option><option value="name">Name</option><option value="added">Recently added</option><option value="left">Most left to read</option></select><button id="lay" aria-label="Show as list"></button><button id="news" data-ic="plus" class="main">New series</button></div>
+<nav id="nav" aria-label="Main"><button data-go="home" data-ic="home">Home</button><button data-go="lib" data-ic="lib">Library</button><button data-go="you" data-ic="you">You</button></nav>
+<main class="wrap" id="home">
+<section id="going" hidden aria-labelledby="goh"><h2 id="goh">Continue reading</h2><div id="goingrow"></div></section>
+<div id="rows"></div>
+</main>
+<main class="wrap" id="you" hidden><div class="vh"><h2>Your reading</h2></div><div class="two"><section id="stats" aria-label="Your reading"><div id="goal"><div id="ring"></div><div><b id="s1"></b><span id="s1t"></span></div></div><div><b id="s2"></b><span>pages in 7 days</span></div><div><b id="s3"></b><span>day streak</span></div><div><b id="s4"></b><span>volumes and chapters read</span></div><div id="week" role="img"></div><div id="heatbox"><span>Last 18 weeks</span><div id="heat" role="img"></div></div></section>
+<section aria-labelledby="moreh"><h3 id="moreh">Tools and settings</h3><div id="mlist"><button id="guide" data-ic="book">How to read<span>A six-page practice manga that shows the controls</span></button><button id="surprise" data-ic="shuffle">Pick something for me<span>Opens an unread volume from your shelf</span></button><button id="topanels" data-ic="send">Send to Panels<span>Save your sorted shelf as a folder for the Panels app</span></button><button id="prefs" data-ic="tune">Daily goal and color<span>Set how much you want to read, and change the look</span></button><button id="more" data-ic="safe">Backup and storage<span>Copy or restore your progress, and see space used</span></button><button class="fs" data-ic="full" hidden>Full screen</button></div></section></div></main>
+<main class="wrap" id="library" hidden>
+<div class="vh"><h2>Library</h2><button id="news" data-ic="plus" class="main">New series</button></div>
+<div id="tools"><input id="q" type="search" placeholder="Search series" aria-label="Search series"><select id="sort" aria-label="Sort series"><option value="last">Recently read</option><option value="name">Name</option><option value="added">Recently added</option><option value="left">Most left to read</option></select><button id="lay" aria-label="Show as list"></button></div>
 <div id="tabs" role="group" aria-label="Filter by status"></div>
 <div id="grid"></div>
 </main>
@@ -129,7 +135,7 @@ button{transition:background-color .15s,color .15s}
 @media(max-width:600px){#shead{grid-template-columns:100px minmax(0,1fr);gap:16px}}
 </style>
 <main class="wrap" id="detail" hidden>
-<div id="band"><div id="back2" aria-hidden="true"></div><div class="wrap"><div class="row" style="padding-top:18px;justify-content:space-between"><button id="back" data-ic="back">Shelf</button><button id="sedit" data-ic="edit">Edit</button></div>
+<div id="band"><div id="back2" aria-hidden="true"></div><div class="wrap"><div class="row" style="padding-top:18px;justify-content:space-between"><button id="back" data-ic="back">Back</button><button id="sedit" data-ic="edit">Edit</button></div>
 <div id="shead"><div id="scover" class="cover"></div><div><h2 id="sname"></h2><p id="sinfo"></p><div id="sbar" class="pbs"></div><div class="row" style="margin-top:14px"><button id="sread" data-ic="play" class="main">Read</button><button id="sadd" data-ic="plus">Add files</button><button id="fav" data-ic="star" aria-pressed="false">Favorite</button><button id="spanels" data-ic="send">Send to Panels</button></div></div></div></div></div>
 <div id="opts">
 <label>Status<select id="ostatus"></select></label>
@@ -156,7 +162,6 @@ dialog .foot{margin-top:18px;justify-content:flex-end}
 <dialog id="review" aria-labelledby="rvh"><h2 id="rvh" tabindex="-1" autofocus>Check before adding</h2><p id="rvs"></p><datalist id="names"></datalist><div id="items"></div><div class="row foot"><button id="rvno" data-ic="x">Cancel</button><button id="rvok" data-ic="check" class="main">Add to shelf</button></div></dialog>
 <dialog id="edit" aria-labelledby="edh"><h2 id="edh" tabindex="-1" autofocus></h2><div id="edb"></div><div class="row foot"><button id="eddel" data-ic="trash">Delete</button><button id="edno" data-ic="x">Cancel</button><button id="edok" data-ic="check" class="main">Save</button></div></dialog>
 <dialog id="bk" aria-labelledby="bkh"><h2 id="bkh" tabindex="-1" autofocus>Back up your progress</h2><p>Your shelf lives in this browser on this device, and clearing browser data can erase it. Keep your original files in the Files app. This backup holds series, progress and bookmarks, not the files.</p><p id="use" style="margin-block:10px;font-weight:700"></p><textarea id="bkt" rows="5" aria-label="Backup text" placeholder="Paste a backup here to restore it"></textarea><div class="row foot"><button id="bkno" data-ic="x">Close</button><button id="bkin" data-ic="undo">Restore</button><button id="bkcp" data-ic="copy" class="main">Copy backup</button></div></dialog>
-<dialog id="mn" aria-labelledby="mnh"><h2 id="mnh" tabindex="-1" autofocus>Menu</h2><div id="mlist"><button id="guide" data-ic="book">How to read<span>A six-page practice manga that shows the controls</span></button><button id="surprise" data-ic="shuffle">Pick something for me<span>Opens an unread volume from your shelf</span></button><button id="topanels" data-ic="send">Send to Panels<span>Save your sorted shelf as a folder for the Panels app</span></button><button id="prefs" data-ic="tune">Daily goal and color<span>Set how much you want to read, and change the look</span></button><button id="more" data-ic="safe">Backup and storage<span>Copy or restore your progress, and see space used</span></button><button class="fs" data-ic="full" hidden>Full screen</button></div><div class="row foot"><button id="mnno" data-ic="x" class="main">Close</button></div></dialog>
 <dialog id="px" aria-labelledby="pxh"><h2 id="pxh" tabindex="-1" autofocus>Send to Panels</h2><p>This saves one ZIP holding a Manga folder, with a folder for each series and volumes named in reading order.</p><label style="margin-block:14px">What to send<select id="pxs"></select></label><ol style="padding-left:22px;margin:0;display:grid;gap:8px"><li>Press Save folder, then save the ZIP to the Files app.</li><li>In Files, tap the ZIP once to unpack it. A Manga folder appears beside it.</li><li>In Panels, tap Choose library and pick that Manga folder. If Panels already has a library folder, move the series folders into it.</li></ol><p id="pxm" role="status" style="margin-top:12px;font-weight:700"></p><div class="row foot"><button id="pxno" data-ic="x">Close</button><button id="pxok" data-ic="send" class="main">Save folder</button></div></dialog>
 <canvas id="conf" hidden aria-hidden="true"></canvas>
 <div id="toast" role="status" hidden></div>
@@ -313,6 +318,32 @@ dialog .foot{position:sticky;bottom:-26px;margin:18px -26px -26px;padding:14px 2
 #end .row{justify-content:center}
 @media(max-width:600px){#hero .top h1{font-size:17px;white-space:nowrap}#hero .top svg{width:20px;height:24px}.foot [data-ic]::before{display:none}#now h2{font-size:26px}#stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}#stats>div{padding:12px}#stats b{font-size:22px}#now{border-radius:26px;grid-template-columns:minmax(0,1fr) 30%}#now h2{font-size:28px}#band{border-radius:26px}#tools{grid-template-columns:minmax(0,1fr) 48px auto}#q{grid-column:1/-1}#grid,#vols{gap:24px 16px;grid-template-columns:repeat(2,minmax(0,1fr))}#shead{align-items:start}
 dialog{padding:20px;border-radius:26px}dialog .foot{bottom:-20px;margin:16px -20px -20px;padding:14px 20px 18px}.foot button{padding-inline:14px}#band .row button{padding-inline:15px}.item{grid-template-columns:28px minmax(0,1fr) 76px}}
+</style>
+
+<style>
+/* three places, one floating switcher */
+:root{--i-home:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--i-lib:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 4v16M9.500 4v16M13.500 5l4.200 15M5 4h4.500v16H5z' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--i-you:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 20v-6M12 20V5M19 20v-10' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--g:max(16px,3vw,env(safe-area-inset-left,0px))}
+[data-ic=home]{--i:var(--i-home)}[data-ic=lib]{--i:var(--i-lib)}[data-ic=you]{--i:var(--i-you)}
+#nav{position:fixed;z-index:20;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top,0px));display:flex;gap:2px;padding:4px;border-radius:99px;background:light-dark(#ffffffd9,#2a2628d9);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 0 0 1px light-dark(#0000000f,#ffffff14),0 12px 30px -10px #0007;view-transition-name:nav}
+#nav button{min-height:42px;padding:6px 18px;background:none;color:var(--mute)}#nav button[aria-current=page]{background:light-dark(#00000012,#ffffff21);color:var(--ink)}
+.det #nav{top:calc(30px + env(safe-area-inset-top,0px))}
+#hero .top{min-height:78px}
+.vh{display:flex;align-items:center;justify-content:space-between;gap:12px}.vh h2{font-size:clamp(28px,4vw,38px)}
+#home{padding-bottom:calc(50px + env(safe-area-inset-bottom,0px))}#home .vh h2,#going h2{font-size:22px}
+.shelf{padding-top:32px}.shelf .vh button{min-height:36px;padding:6px 14px;font-size:14px;background:none;color:var(--mute)}
+.strip,#goingrow{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin-inline:calc(var(--g)*-1);padding:14px var(--g) 30px;scroll-padding-inline:var(--g);margin-bottom:-22px}
+.strip .card{flex:none;width:clamp(126px,15vw,166px);scroll-snap-align:start}.strip .card b{font-size:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#library .vh,#you .vh{padding-top:6px}#tools{grid-template-columns:minmax(0,1fr) 210px 48px;padding-top:18px}
+.two{display:grid;grid-template-columns:minmax(0,1.350fr) minmax(0,1fr);gap:28px;align-items:start;padding-block:20px 60px}
+#stats{grid-template-columns:repeat(3,minmax(0,1fr));padding:0}#goal,#week,#heatbox{grid-column:1/-1}
+#goal{padding:22px 24px!important;gap:22px}#ring{width:104px;height:104px;-webkit-mask:radial-gradient(circle,#0000 58%,#000 59%);mask:radial-gradient(circle,#0000 58%,#000 59%)}#goal b{font-size:52px!important}#goal span{font-size:16px}
+#week{min-height:150px}#heatbox>span{display:block;margin-bottom:10px}
+#heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}#heat i{aspect-ratio:1;border-radius:4px;background:color-mix(in srgb,var(--ink) var(--k),light-dark(#0000000f,#ffffff12))}
+#moreh{font:700 15px/1.3 'Zen Kaku Gothic New',system-ui,sans-serif;color:var(--mute);margin:0 0 10px 6px}#mlist{margin:0;background:var(--soft);border-radius:26px;padding:8px}
+@media(hover:hover){#mlist button:hover{background:light-dark(#0000000a,#ffffff0d)}}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){#nav,.det #nav{top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px))}#nav button{flex-direction:column;gap:2px;font-size:12px;min-height:52px;min-width:84px;padding:4px 14px}#home,#library,#you,#detail{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}#hero .top{min-height:0}}
+@media(max-width:600px){#tools{grid-template-columns:minmax(0,1fr) 48px}.strip{gap:14px}#goal b{font-size:42px!important}#ring{width:84px;height:84px}}
 </style>
 
 <script>
@@ -547,27 +578,43 @@ const short=v=>v.num==null?'Volume':(v.kind==='ch'?'Ch. ':'Vol. ')+v.num;
 const glide=f=>{if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden)return f();const t=document.startViewTransition(f);t.ready.catch(()=>{});t.finished.catch(()=>{})};
 const icon=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`,STAR='M12 3l2.7 5.9 6.3.7-4.700 4.300 1.300 6.300L12 17l-5.600 3.200 1.300-6.300L3 9.600l6.300-.7z';
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-function draw(){$('now').hidden=!!cur;$('hero').hidden=!!cur;cur?drawS():drawL();drawNow();$('nowbg').innerHTML=$('resume').hidden?'':$('nowcover').innerHTML.replace(/<span.*$/,'')}
+/* three places: home for reading, library for everything, you for stats and settings */
+let view='home';
+function draw(){
+  $('hero').hidden=!!cur;$('now').hidden=!!cur||view!=='home';for(const[id,k]of[['home','home'],['library','lib'],['you','you']])$(id).hidden=!!cur||view!==k;$('detail').hidden=!cur;
+  document.body.classList.toggle('det',!!cur);for(const b of $('nav').children)b.setAttribute('aria-current',(cur?'lib':view)===b.dataset.go?'page':'false');
+  drawNow();cur?drawS():view==='lib'?drawL():view==='you'?drawStats():drawHome();$('nowbg').innerHTML=$('resume').hidden?'':$('nowcover').innerHTML.replace(/<span.*$/,'')}
 function drawStats(){
   const g=lib.log??={},W=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return[d.toLocaleDateString('en',{weekday:'short'}),g[day(6-i)]||0]}),mx=Math.max(1,...W.map(x=>x[1]));let k=g[day()]?0:1,n=0;while(g[day(k)]){k++;n++}
-  const any=Object.keys(g).length;$('stats').hidden=!any;if(!any)return;
-  const gl=lib.goal||20,td=g[day()]||0;$('s1').textContent=td;$('s1t').textContent=td>=gl?'pages today, goal met':`of ${gl} pages today`;$('ring').style.background=`conic-gradient(${td>=gl?'#34c759':'var(--ink)'} ${Math.min(100,td/gl*100)}%,var(--line) 0)`;$('s2').textContent=W.reduce((t,x)=>t+x[1],0);$('s3').textContent=n;$('s4').textContent=lib.vols.filter(v=>v.done&&real(v)).length;
-  $('week').innerHTML=W.map(x=>`<div><i style="height:${x[1]/mx*100}%"></i>${x[0]}</div>`).join('');$('week').ariaLabel='Pages per day: '+W.map(x=>x.join(' ')).join(', ');
+    const gl=lib.goal||20,td=g[day()]||0;$('s1').textContent=td;$('s1t').textContent=td>=gl?'pages today, goal met':`of ${gl} pages today`;$('ring').style.background=`conic-gradient(${td>=gl?'#34c759':'var(--ink)'} ${Math.min(100,td/gl*100)}%,var(--line) 0)`;$('s2').textContent=W.reduce((t,x)=>t+x[1],0);$('s3').textContent=n;$('s4').textContent=lib.vols.filter(v=>v.done&&real(v)).length;
+  $('week').innerHTML=W.map(x=>`<div><i style="height:${x[1]/mx*100}%"></i>${x[0]}</div>`).join('');{const N=18*7,off=new Date().getDay(),tot=N-(6-off);$('heat').innerHTML=Array.from({length:tot},(_,i)=>{const x=g[day(tot-1-i)]||0;return`<i style="--k:${x?Math.min(100,25+x/gl*75):0}%"></i>`}).join('');$('heat').ariaLabel=Object.keys(g).length+' days with reading so far'}
+  $('week').ariaLabel='Pages per day: '+W.map(x=>x.join(' ')).join(', ');
 }
+/* the next unread volume of each series, the one read most recently first */
+const nextUp=()=>lib.series.filter(s=>!s.test).map(s=>({s,v:nextOf(s)})).filter(x=>x.v&&!x.v.done&&!x.v.lost&&!x.v.page).sort((a,b)=>b.s.last-a.s.last||b.v.added-a.v.added);
+const tile=(s,v,small)=>`<button class="card" ${v?`data-v="${esc(v.id)}"`:`data-s="${esc(s.id)}"`}><span class="cover">${v?cov(v,s):scov(nowOf(s),s)}</span><b>${esc(s.name)}</b><small>${esc(small)}</small></button>`;
+const shelfRow=(t,k,h)=>h.length?`<section class="shelf"><div class="vh"><h2>${t}</h2>${k?`<button data-all="${k}">See all</button>`:''}</div><div class="strip">${h.slice(0,14).join('')}</div></section>`:'';
+function drawHome(){
+  drawGoing();const seen=new Set(lib.vols.filter(v=>v.page>0&&!v.done&&real(v)).map(v=>v.sid)),hero=nowVol(),S=lib.series.filter(s=>!s.test).sort((a,b)=>b.last-a.last||b.added-a.added);if(hero)seen.add(hero.sid);
+  const count=s=>{const a=volsOf(s);return a.length?`${a.filter(v=>v.done).length} of ${a.length} read`:'Add a volume'},up=nextUp().filter(x=>!seen.has(x.s.id));for(const x of up)seen.add(x.s.id);
+  const by=st=>S.filter(s=>s.status===st&&!seen.has(s.id)).map(s=>tile(s,0,count(s))),newest=S.map(s=>[s,Math.max(0,...volsOf(s).filter(v=>!v.lost).map(v=>v.added))]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+  $('rows').innerHTML=shelfRow('Up next','reading',[...up.map(x=>tile(x.s,x.v,vname(x.v))),...by('reading')])+shelfRow('Want to read','want',by('want'))+shelfRow('Favorites','fav',S.filter(s=>s.fav).map(s=>tile(s,0,count(s))))+(newest.length>3?shelfRow('Recently added','all',newest.map(x=>tile(x[0],0,count(x[0])))):'')+shelfRow('Finished','done',by('done'));
+}
+const nowVol=()=>lib.vols.filter(v=>v.page>0&&!v.done&&real(v)).sort((x,y)=>y.last-x.last)[0]||nextUp()[0]?.v;
 function drawGoing(){
   const p=lib.vols.filter(v=>v.page>0&&!v.done&&real(v)).sort((a,b)=>b.last-a.last).slice(1,9);$('going').hidden=!p.length;
   $('goingrow').innerHTML=p.map(v=>{const s=lib.series.find(x=>x.id===v.sid);return`<button data-v="${esc(v.id)}"><span class="cover">${cov(v,s)}<span class="prog"><i style="width:${(v.page+1)/v.pages*100}%"></i></span></span><span><b>${esc(s.name)}</b><small>${esc(vname(v))}, page ${v.page+1} of ${v.pages}</small></span></button>`}).join('');
 }
 function drawNow(){
-  const a=lib.vols.filter(v=>v.page>0&&!v.done&&real(v)).sort((x,y)=>y.last-x.last)[0],s=a&&lib.series.find(x=>x.id===a.sid),v=a;
+  const a=nowVol(),s=a&&lib.series.find(x=>x.id===a.sid),v=a;
   $('resume').hidden=$('nowbars').hidden=!v;$('add').hidden=!!v;
-  if(v){$('nowlabel').textContent='Keep reading';$('nowtitle').textContent=s.name;$('nowtext').textContent=`${vname(v)}, page ${v.page+1} of ${v.pages}`;$('nowbars').innerHTML=sbar('Series',prog(s))+pbar(vname(v),share(v),1);$('nowcover').innerHTML=cov(v,s);$('resume').onclick=()=>read(v)}
+  if(v){$('nowlabel').textContent=v.page?'Keep reading':'Up next';$('resume').textContent=v.page?'Keep reading':'Start reading';$('nowtitle').textContent=s.name;$('nowtext').textContent=v.page?`${vname(v)}, page ${v.page+1} of ${v.pages}`:`${vname(v)}, ${v.pages} pages`;$('nowbars').innerHTML=sbar('Series',prog(s))+pbar(vname(v),share(v),1);$('nowcover').innerHTML=cov(v,s);$('resume').onclick=()=>read(v)}
   else{const has=lib.vols.some(real);$('nowlabel').textContent=has?'Ready when you are':'Your shelf is ready';$('nowtitle').textContent=has?'Pick a volume and start':'Add your first volume';$('nowtext').textContent='CBZ, CBR, CB7, CBT, EPUB, PDF, ZIP or page images. Files are sorted into series for you and stay on this device.';const f=lib.vols.find(real),fs=f&&lib.series.find(x=>x.id===f.sid);$('nowcover').innerHTML=fs?cov(f,fs):art2('storm','shelf')}
 }
 const inTab=(s,k)=>k==='test'?!!s.test:s.test?false:k==='all'||(k==='fav'?!!s.fav:s.status===k);
 const bars=s=>{const q=prog(s);return`<span class="pbs">${sbar('Series',q)}${pbar(short(q.n),q.vol,1)}</span>`};
 function drawL(){
-  $('library').hidden=false;$('detail').hidden=true;drawStats();drawGoing();$('lay').innerHTML=icon(lib.list?'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z':'M4 6h16M4 12h16M4 18h16');$('lay').ariaLabel=lib.list?'Show as covers':'Show as list';$('grid').className=lib.list?'list':'';
+  $('lay').innerHTML=icon(lib.list?'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z':'M4 6h16M4 12h16M4 18h16');$('lay').ariaLabel=lib.list?'Show as covers':'Show as list';$('grid').className=lib.list?'list':'';
   const cnt=k=>lib.series.filter(s=>inTab(s,k)).length;
   $('tabs').innerHTML=[['all','All'],['fav','Favorites'],...Object.entries(STAT)].map(([k,n])=>`<button data-k="${k}" aria-pressed="${tab===k}">${n} <small>${cnt(k)}</small></button>`).join('')+`<button data-k="test" class="faint" aria-pressed="${tab==='test'}">Test</button>`;
   const q=key($('q').value),so=$('sort').value,left=s=>volsOf(s).filter(v=>!v.done).length;
@@ -592,7 +639,10 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){const x=$('tabs')
 $('goingrow').onclick=e=>{const b=e.target.closest('button');if(b)read(lib.vols.find(v=>v.id===b.dataset.v))};
 $('lay').onclick=()=>{lib.list=!lib.list;save();glide(drawL)};
 $('fav').onclick=()=>{cur.fav=!cur.fav;save();draw()};
-$('grid').onclick=e=>{if(e.target.closest('[data-new]'))return $('news').click();const b=e.target.closest('[data-s]');if(b)glide(()=>{shelfY=scrollY;cur=lib.series.find(s=>s.id===b.dataset.s);draw();scrollTo(0,0)})};
+const openS=id=>glide(()=>{shelfY=scrollY;cur=lib.series.find(s=>s.id===id);draw();scrollTo(0,0)});
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!cur&&view===b.dataset.go)return scrollTo({top:0,behavior:'smooth'});glide(()=>{cur=null;view=b.dataset.go;draw();scrollTo(0,0)})};
+$('rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.all)glide(()=>{view='lib';tab=b.dataset.all;$('q').value='';draw();scrollTo(0,0)});else b.dataset.v?read(lib.vols.find(v=>v.id===b.dataset.v)):openS(b.dataset.s)};
+$('grid').onclick=e=>{if(e.target.closest('[data-new]'))return $('news').click();const b=e.target.closest('[data-s]');if(b)openS(b.dataset.s)};
 let shelfY=0;$('back').onclick=()=>glide(()=>{cur=null;draw();scrollTo(0,shelfY)});
 $('sread').onclick=()=>read(nextOf(cur));
 $('vols').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=lib.vols.find(x=>x.id===(b.dataset.v||b.dataset.e));b.dataset.v?read(v):editV(v)};
@@ -947,7 +997,6 @@ $('seek').onchange=e=>{$('peek').hidden=true;pk=0;jump(e.target.value-1)};
 
 const paintColor=()=>{lib.color?document.documentElement.dataset.color=lib.color:delete document.documentElement.dataset.color};
 $('prefs').onclick=()=>sheet('Daily goal and color',`<label>Pages a day<input id="pgo" type="number" min="1" max="999" inputmode="numeric" value="${lib.goal||20}"></label><label style="margin-top:12px">Color<select id="pco">${[['','Red'],['blue','Blue'],['teal','Teal'],['pink','Pink'],['ink','Black']].map(([k,n])=>`<option value="${k}" ${(lib.color||'')===k?'selected':''}>${n}</option>`).join('')}</select></label>`,()=>{lib.goal=Math.min(999,Math.max(1,+$('pgo').value||20));lib.color=$('pco').value;paintColor()});
-$('menu').onclick=()=>$('mn').showModal();$('mnno').onclick=()=>$('mn').close();$('mlist').addEventListener('click',()=>$('mn').close(),true);
 $('surprise').onclick=()=>{const a=lib.series.filter(x=>!x.test).map(nextOf).filter(v=>v&&!v.done&&!v.lost);a.length?read(a[Math.random()*a.length|0]):toast('Add an unread volume first')};
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d&&d.id!=='review'&&d.id!=='edit')d.close()});
 
