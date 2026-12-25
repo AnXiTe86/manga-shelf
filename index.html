@@ -375,12 +375,12 @@ async function openZip(b){
   if(e<0)throw Error('This file is damaged or incomplete.');
   const size=t.getUint32(e+12,true),off=t.getUint32(e+16,true);
   if(off===0xffffffff)throw Error('This archive is too large. Split it into volumes.');
-  const d=new DataView(await b.slice(off,off+size).arrayBuffer()),td=new TextDecoder(),inner=[];let L=[],opf;
+  const d=new DataView(await b.slice(off,off+size).arrayBuffer()),td=new TextDecoder(),inner=[];let L=[],opf,info,front=-1;
   for(let p=0;p+46<=d.byteLength&&d.getUint32(p,true)===0x02014b50;){
     const nl=d.getUint16(p+28,true),name=td.decode(new Uint8Array(d.buffer,p+46,nl));
     if(!/(^|\/)(__MACOSX|\.)/.test(name)){
       const x={name,m:d.getUint16(p+10,true),c:d.getUint32(p+20,true),o:d.getUint32(p+42,true),lock:d.getUint16(p+8,true)&1};
-      if(IMG.test(name))L.push(x);else if(ARC.test(name))inner.push(x);else if(/\.opf$/i.test(name))opf=x;else if(/\.x?html?$/i.test(name))(inner.doc??={})[name]=x;
+      if(IMG.test(name))L.push(x);else if(ARC.test(name))inner.push(x);else if(/\.opf$/i.test(name))opf=x;else if(/(^|\/)comicinfo\.xml$/i.test(name))info=x;else if(/\.x?html?$/i.test(name))(inner.doc??={})[name]=x;
       if(x.lock)throw Error('This file is locked with a password or DRM.');
     }
     p+=46+nl+d.getUint16(p+30,true)+d.getUint16(p+32,true);
@@ -393,14 +393,19 @@ async function openZip(b){
   };
   if(!L.length&&!inner.length)throw Error(opf?'This is a text ebook, not a comic.':'No page images found inside.');
   L.sort((x,y)=>nat.compare(x.name,y.name));
+  const L0=L.slice();
   if(opf&&L.length)try{ /* EPUB: follow the book's own page order */
     const parse=async(x,t)=>new DOMParser().parseFromString(await(await blob(x)).text(),t),at=(from,h)=>decodeURIComponent(new URL(h,'http://x/'+from.split('/').map(encodeURIComponent).join('/')).pathname.slice(1)),o=await parse(opf,'text/xml'),ids={},out=[];
     for(const i of o.getElementsByTagNameNS('*','item'))ids[i.getAttribute('id')]=at(opf.name,i.getAttribute('href'));
     for(const i of o.getElementsByTagNameNS('*','itemref')){const n=ids[i.getAttribute('idref')],x=inner.doc?.[n];if(!x)continue;for(const m of(await parse(x,'text/html')).querySelectorAll('img,image')){const u=m.getAttribute('src')||m.getAttribute('href')||m.getAttribute('xlink:href'),f=u&&L.find(y=>y.name===at(n,u));if(f&&!out.includes(f))out.push(f)}}
     if(out.length>=L.length*.5)L=out;
+    /* the book itself often says which picture is its cover */
+    const items=[...o.getElementsByTagNameNS('*','item')],m=[...o.getElementsByTagNameNS('*','meta')].find(x=>x.getAttribute('name')==='cover')?.getAttribute('content'),c=items.find(i=>/cover-image/.test(i.getAttribute('properties')||''))||items.find(i=>m&&i.getAttribute('id')===m);
+    if(c){const n=at(opf.name,c.getAttribute('href'));front=L.findIndex(x=>x.name===n);if(front<0){const x=[...L0].find(x=>x.name===n);if(x){L=[x,...L];front=0}}}
   }catch{}
+  if(info&&front<0)try{const x=new DOMParser().parseFromString(await(await blob(info)).text(),'text/xml'),c=[...x.getElementsByTagName('Page')].find(q=>/^FrontCover$/i.test(q.getAttribute('Type')||''));if(c&&L[+c.getAttribute('Image')])front=+c.getAttribute('Image')}catch{}
   if(L.some(x=>x.m!==0&&x.m!==8))throw Error('METHOD');
-  return{n:L.length,inner,open:blob,blob:i=>blob(L[i])};
+  return{n:L.length,inner,open:blob,front,name:i=>L[i].name,blob:i=>blob(L[i])};
 }
 
 /* writing ZIP files, stored without recompression */
@@ -445,13 +450,24 @@ async function openPdf(b){
   return{n:doc.numPages,close:()=>doc.destroy(),async blob(i){const p=await doc.getPage(i+1),v=p.getViewport({scale:1}),vp=p.getViewport({scale:Math.min(3,2000/v.height)}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;const o=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));c.width=0;return o}};
 }
 const source=(type,f)=>type==='test'?Promise.resolve(openTest(f)):type==='pdf'?openPdf(f):type==='img'?Promise.resolve({n:f.length,blob:async i=>f[i]}):openZip(f);
-async function thumb(b){const u=URL.createObjectURL(b);try{const m=new Image();m.src=u;await m.decode();const c=document.createElement('canvas');c.width=360;c.height=540;const k=Math.max(360/m.naturalWidth,540/m.naturalHeight),w=m.naturalWidth*k,h=m.naturalHeight*k;c.getContext('2d').drawImage(m,(360-w)/2,(540-h)/2,w,h);return c.toDataURL('image/jpeg',.78)}catch{return''}finally{URL.revokeObjectURL(u)}}
+async function thumb(b,side){const u=URL.createObjectURL(b);try{const m=new Image();m.src=u;await m.decode();const c=document.createElement('canvas');c.width=360;c.height=540;const k=Math.max(360/m.naturalWidth,540/m.naturalHeight),w=m.naturalWidth*k,h=m.naturalHeight*k;c.getContext('2d').drawImage(m,side==='l'?0:side==='r'?360-w:(360-w)/2,(540-h)/2,w,h);return c.toDataURL('image/jpeg',.78)}catch{return''}finally{URL.revokeObjectURL(u)}}
 
-/* the cover is the first page that opens and is not blank */
-const blank=async t=>{const m=new Image();m.src=t;await m.decode();const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(m,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let lo=255,hi=0;for(let i=0;i<d.length;i++)if(i%4<3){lo=Math.min(lo,d[i]);hi=Math.max(hi,d[i])}return hi-lo<10};
-async function front(src){let any='';for(let i=0;i<Math.min(6,src.n);i++)try{const t=await thumb(await src.blob(i));if(!t)continue;any||=t;if(!await blank(t))return t}catch{}return any}
+/* finds the real cover inside a volume: what the file says, then a picture named cover, then the first colour page, then the first page that is not blank */
+async function look1(b){const u=URL.createObjectURL(b);try{const m=new Image();m.src=u;await m.decode();const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(m,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let lo=255,hi=0,col=0;for(let i=0;i<d.length;i+=4){const a=Math.max(d[i],d[i+1],d[i+2]),z=Math.min(d[i],d[i+1],d[i+2]);lo=Math.min(lo,z);hi=Math.max(hi,a);if(a-z>42)col++}return{blank:hi-lo<10,colour:col/576>.12,wide:m.naturalWidth/m.naturalHeight}}finally{URL.revokeObjectURL(u)}}
+async function front(src,dir='rtl'){
+  /* a whole wraparound jacket shows only its front, which sits on the left for right-to-left books */
+  const make=async(i,k)=>{const b=await src.blob(i);k??=await look1(b);return thumb(b,k.wide>1.15&&k.wide<2.6?(dir==='ltr'?'r':'l'):'')};
+  const base=i=>(src.name?.(i)||'').split('/').pop().toLowerCase(),ok=async i=>{try{const k=await look1(await src.blob(i));return k.blank?null:k}catch{return null}};
+  if(src.front>=0){const k=await ok(src.front);if(k)return make(src.front,k)}
+  if(src.name)for(let i=0;i<src.n;i++)if(/(^|[^a-z])(front|cover|cvr|folder)([^a-z]|$)|frontcover|coverfront/.test(base(i))&&!/back|inside|inner|spine|rear/.test(base(i))){const k=await ok(i);if(k)return make(i,k)}
+  let any=-1,kk;
+  for(let i=0;i<Math.min(8,src.n);i++){if(/credit|recruit|notice|logo|banner/.test(base(i)))continue;const k=await ok(i);if(!k)continue;if(k.colour)return make(i,k);if(any<0){any=i;kk=k}}
+  if(any>=0)return make(any,kk);
+  for(let i=0;i<Math.min(6,src.n);i++)try{const t=await thumb(await src.blob(i));if(t)return t}catch{}
+  return'';
+}
 /* makes any cover that is missing, such as after an interrupted save */
-async function repair(){for(const v of[...lib.vols]){if(v.lost||covers[v.id])continue;let src;try{const f=await fileOf(v);if(!f)continue;src=await source(v.type,f);const t=await front(src);if(t){covers[v.id]=t;await put('covers',v.id,t);if($('reader').hidden)draw()}}catch{}finally{src?.close?.()}}}
+async function repair(){for(const v of[...lib.vols]){if(v.lost||covers[v.id]&&(v.cv||!real(v)))continue;let src;try{const f=await fileOf(v);if(!f)continue;src=await source(v.type,f);const t=await front(src,lib.series.find(x=>x.id===v.sid)?.dir);v.cv=1;save();if(t){covers[v.id]=t;await put('covers',v.id,t);if($('reader').hidden)draw()}}catch{}finally{src?.close?.()}}}
 
 /* names */
 function parse(name){
@@ -662,7 +678,7 @@ async function review(files){
   const seen=new Set();
   for(let i=0;i<todo.length;i++){
     const t=todo[i];$('rvs').textContent=`Checking ${i+1} of ${todo.length}…`;let src;
-    if(!t.err)try{src=await source(t.type,t.f);t.pages=src.n;t.cover=await front(src);if(!t.cover)throw Error('The pages inside could not be opened.');t.on=true}catch(x){t.err=x.message||'Could not open this file.'}
+    if(!t.err)try{src=await source(t.type,t.f);t.pages=src.n;t.cover=await front(src,(into||findS(t.series))?.dir);if(!t.cover)throw Error('The pages inside could not be opened.');t.on=true}catch(x){t.err=x.message||'Could not open this file.'}
     src?.close?.();if(!$('review').open)return;
     const s=findS(t.series),k=key(t.series)+t.kind+t.num,dup=t.num!=null&&(seen.has(k)||s&&volsOf(s).some(v=>!v.lost&&v.kind===t.kind&&v.num===t.num));seen.add(k);
     if(dup&&!t.err){t.on=false;t.dup=true}
@@ -678,8 +694,8 @@ $('rvok').onclick=async()=>{
     $('rvs').textContent='Saving '+t.name+'…';
     const s=findS(name),old=s&&num!=null&&volsOf(s).find(v=>v.lost&&v.kind===kind&&v.num===num),id=old?.id||uid();
     try{await put('files',id,new Blob([t.f],{type:t.f.type}));await put('covers',id,t.cover);covers[id]=t.cover;
-      if(old)Object.assign(old,{lost:false,slot:false,name:t.name.replace(/\.[a-z0-9]{2,4}$/i,''),pages:t.pages,type:t.type,size:t.size,page:Math.min(old.page,t.pages-1)});
-      else lib.vols.push({id,sid:(s||makeS(name)).id,name:t.name.replace(/\.[a-z0-9]{2,4}$/i,''),type:t.type,num,kind,pages:t.pages,size:t.size,page:0,done:false,marks:[],added:Date.now(),last:0});ok++}
+      if(old)Object.assign(old,{cv:1,lost:false,slot:false,name:t.name.replace(/\.[a-z0-9]{2,4}$/i,''),pages:t.pages,type:t.type,size:t.size,page:Math.min(old.page,t.pages-1)});
+      else lib.vols.push({id,sid:(s||makeS(name)).id,name:t.name.replace(/\.[a-z0-9]{2,4}$/i,''),type:t.type,num,kind,pages:t.pages,size:t.size,cv:1,page:0,done:false,marks:[],added:Date.now(),last:0});ok++}
     catch{fail++;await del('files',id).catch(()=>{})}
   }
   flush();todo=[];$('review').close();draw();navigator.storage?.persist?.().catch(()=>{});
@@ -699,8 +715,10 @@ function slotSheet(v){const s=lib.series.find(x=>x.id===v.sid);sheet(s.name+', '
   $('sl1').onclick=()=>{$('edit').close();into=s;slotFor=v;$('picker').click()};
   $('sl2').onclick=()=>{v.done=!v.done;end();if(v.done)toast(party(s)?s.name+' complete!':vname(v)+' finished')};
   $('sl3').onclick=()=>{const a=volsOf(s);a.slice(0,a.indexOf(v)+1).forEach(x=>{x.done=true;x.page=0});end();if(whole(s)){party(s);toast(s.name+' complete!')}}}
-function editV(v){sheet(vname(v),`<label>Series<input id="evs" value="${esc(lib.series.find(s=>s.id===v.sid).name)}"></label><div class="row" style="margin-top:12px;flex-wrap:nowrap"><label style="flex:1">Type<select id="evk"><option value="vol">Volume</option><option value="ch" ${v.kind==='ch'?'selected':''}>Chapter</option></select></label><label style="flex:1">Number<input id="evn" type="number" step="any" min="0" value="${v.num??''}"></label><label style="flex:1">Progress<select id="evp"><option value="">Leave as is</option><option value="1">Mark read</option><option value="0">Mark unread</option><option value="up">Mark read up to here</option></select></label></div>`,
-  ()=>{const n=$('evs').value.trim();if(n)v.sid=(findS(n)||makeS(n)).id;v.kind=$('evk').value;v.num=$('evn').value===''?null:+$('evn').value;const p=$('evp').value;if(p==='up'){const a=volsOf(lib.series.find(s=>s.id===v.sid));a.slice(0,a.indexOf(v)+1).forEach(x=>{x.done=true;x.page=0})}else if(p){v.done=p==='1';v.page=0}},()=>drop(v))}
+let evt1='';
+function editV(v){sheet(vname(v),`<label>Series<input id="evs" value="${esc(lib.series.find(s=>s.id===v.sid).name)}"></label><div class="row" style="margin-top:12px;flex-wrap:nowrap"><label style="flex:1">Type<select id="evk"><option value="vol">Volume</option><option value="ch" ${v.kind==='ch'?'selected':''}>Chapter</option></select></label><label style="flex:1">Number<input id="evn" type="number" step="any" min="0" value="${v.num??''}"></label><label style="flex:1">Progress<select id="evp"><option value="">Leave as is</option><option value="1">Mark read</option><option value="0">Mark unread</option><option value="up">Mark read up to here</option></select></label></div>${v.lost||v.slot?'':`<div style="display:grid;grid-template-columns:104px minmax(0,1fr);gap:18px;align-items:center;margin-top:16px"><div class="cover" id="evcv">${cov(v,lib.series.find(s=>s.id===v.sid))}</div><div><label>Cover page<input id="evc" type="number" min="1" max="${v.pages}" inputmode="numeric" placeholder="Found automatically"></label><p style="margin-top:8px;font-size:14px;color:var(--mute)">Wrong cover? Type the page number of the right one, 1 to ${v.pages}.</p></div></div>`}`,
+  async()=>{const cp=+$('evc')?.value;if(cp>=1&&cp<=v.pages&&evt1){covers[v.id]=evt1;v.cv=1;await put('covers',v.id,evt1).catch(()=>toast('The cover could not be saved'))}const n=$('evs').value.trim();if(n)v.sid=(findS(n)||makeS(n)).id;v.kind=$('evk').value;v.num=$('evn').value===''?null:+$('evn').value;const p=$('evp').value;if(p==='up'){const a=volsOf(lib.series.find(s=>s.id===v.sid));a.slice(0,a.indexOf(v)+1).forEach(x=>{x.done=true;x.page=0})}else if(p){v.done=p==='1';v.page=0}},()=>drop(v));
+  let n=0;evt1='';if($('evc'))$('evc').oninput=async()=>{const k=++n,p=+$('evc').value;evt1='';if(!(p>=1&&p<=v.pages))return;let src;try{const f=await fileOf(v);src=await source(v.type,f);const t=await thumb(await src.blob(Math.floor(p)-1));if(k===n&&t){evt1=t;$('evcv').innerHTML=`<img src="${esc(t)}" alt="">`}}catch{toast('That page could not be opened')}finally{src?.close?.()}}}
 const coverUI=s=>`<div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;margin-top:14px;align-items:center"><div class="cover" id="ecv">${scov(nowOf(s),s)}</div><div style="display:grid;gap:10px"><button type="button" id="eart" data-ic="shuffle">New artwork</button><label>Use my own picture<input id="epic" type="file" accept="image/*"></label><button type="button" id="eauto" data-ic="trash" ${covers['s'+s.id]?'':'hidden'}>Remove my picture</button></div></div>`;
 /* cover choices are held here until Save */
 function coverPick(s){
