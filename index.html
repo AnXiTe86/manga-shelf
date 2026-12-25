@@ -246,6 +246,7 @@ const del=(s,k)=>db?tx(s,'readwrite',o=>o.delete(k)):Promise.resolve(delete mem[
 let st,loaded=false;const flush=()=>{clearTimeout(st);if(!loaded)return;put('kv','lib',JSON.stringify(lib)).catch(()=>toast('Could not save. This device may be out of space.'))};
 const save=()=>{clearTimeout(st);st=setTimeout(flush,250)};
 addEventListener('pagehide',flush);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});navigator.storage?.persist?.().catch(()=>{});
 let tt;const toast=s=>{$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3800)};
 
 /* file formats */
