@@ -113,7 +113,7 @@ button{transition:background-color .15s,color .15s}
 </main>
 <main class="wrap" id="group" hidden><div class="row" style="padding-top:18px"><button id="gback" data-ic="back">Back</button></div><div class="vh"><h2 id="gname"></h2></div><p class="lead" id="ginfo"></p><div id="ggrid" class="ggrid"></div></main>
 <main class="wrap" id="rank" hidden><div class="vh"><h2>Ranking</h2></div><p class="lead">Your stars and notes, best first. Press Save to keep a change. They are the same ones as on each manga's page.</p><div id="rk"></div></main>
-<main class="wrap" id="find" hidden><div class="vh"><h2>Find manga</h2></div><input id="fq" type="search" placeholder="Search any manga by name" aria-label="Search any manga by name" autocomplete="off" enterkeyhint="search"><p id="fmsg" role="status"></p><button id="fown" data-ic="plus" hidden></button><div id="fres"></div><p id="fby">Manga info from Kitsu. Searching needs internet, and your shelf works without it.</p></main>
+<main class="wrap" id="find" hidden><div class="vh"><h2>Find manga</h2></div><input id="fq" type="search" placeholder="Search any manga by name" aria-label="Search any manga by name" autocomplete="off" enterkeyhint="search"><p id="fmsg" role="status"></p><button id="fown" data-ic="plus" hidden></button><div id="fres"></div><p id="fend" role="status"></p><p id="fby">Manga info from Kitsu. Searching needs internet, and your shelf works without it.</p></main>
 <main class="wrap" id="you" hidden><div class="vh"><h2>Your reading</h2></div><div class="two"><section id="stats" aria-label="Your reading"><div id="goal"><div id="ring"></div><div><b id="s1"></b><span id="s1t"></span></div></div><div><b id="s2"></b><span>pages in 7 days</span></div><div><b id="s3"></b><span>day streak</span></div><div><b id="s4"></b><span>volumes and chapters read</span></div><div id="week" role="img"></div><div id="heatbox"><span>Last 18 weeks</span><div id="heat" role="img"></div></div></section>
 <section aria-labelledby="moreh"><h3 id="moreh">Tools and settings</h3><div id="mlist"><button id="guide" data-ic="book">How to read<span>A six-page practice manga that shows the controls</span></button><button id="surprise" data-ic="shuffle">Pick something for me<span>Opens an unread volume from your shelf</span></button><button id="topanels" data-ic="send">Send to Panels<span>Save your sorted shelf as a folder for the Panels app</span></button><button id="prefs" data-ic="tune">Daily goal and color<span>Set how much you want to read, and change the look</span></button><button id="more" data-ic="safe">Backup and storage<span>Copy or restore your progress, and see space used</span></button><button id="syncb" data-ic="undo">Sync my devices<span id="syncs">Keep progress and lists the same on iPhone and iPad</span></button><button class="fs" data-ic="full" hidden>Full screen</button></div></section></div></main>
 <main class="wrap" id="library" hidden>
@@ -355,7 +355,7 @@ dialog{padding:20px;border-radius:26px}dialog .foot{bottom:-20px;margin:16px -20
 </style>
 
 <style>
-#symsg{scroll-margin-bottom:90px;font-weight:700}#symsg:empty{display:none}#sykey{width:100%;margin-block:10px}#fq{width:100%;margin-top:14px;min-height:52px;font-size:18px;padding-inline:22px}#fmsg{color:var(--mute);margin:18px 2px 0}#fmsg:empty{display:none}#fby{color:var(--mute);font-size:14px;margin:22px 2px 0}
+#symsg{scroll-margin-bottom:90px;font-weight:700}#symsg:empty{display:none}#sykey{width:100%;margin-block:10px}#fq{width:100%;margin-top:14px;min-height:52px;font-size:18px;padding-inline:22px}#fmsg{color:var(--mute);margin:18px 2px 0}#fmsg:empty,#fend:empty{min-height:1px;margin:0}#fend{text-align:center;color:var(--mute);margin:22px 0 0}#fby{color:var(--mute);font-size:14px;margin:22px 2px 0}
 #fres{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:14px;margin-top:18px}
 .fr{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;padding:14px;border-radius:22px;background:var(--soft)}.fr .cover{border-radius:10px;align-self:start}.fr h3{font-size:18px;line-height:1.25;margin:0;overflow-wrap:anywhere}.fr p{margin:4px 0 0;font-size:14px;color:var(--mute)}.fr p.sy{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.fr button{margin-top:12px;min-height:44px}.fr button:not(.main){background:var(--line)}.fr button+button{margin-left:8px}#fown{margin-top:16px;overflow-wrap:anywhere;height:auto}
 #find{padding-bottom:60px}@media(max-width:940px){#find{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}#nav button{min-width:76px;padding-inline:8px}}
@@ -904,22 +904,33 @@ document.addEventListener('keydown',e=>{const g=e.target.closest?.('.grab');if(!
 
 /* finding manga. Kitsu is asked by name; only text is kept, so the shelf never depends on it */
 const KIT='https://kitsu.app/api/edge/manga?',KST={current:'Ongoing',finished:'Finished',tba:'Announced',unreleased:'Not out yet',upcoming:'Upcoming'};
-async function kitsu(q,signal){
-  const u=new URLSearchParams({'page[limit]':q?'16':'12',include:'categories,staff.person'});q?u.set('filter[text]',q):u.set('sort','popularityRank');
+async function kitsu(q,signal,from=0){
+  const u=new URLSearchParams({'page[limit]':'20','page[offset]':from,include:'categories,staff.person'});q?u.set('filter[text]',q):u.set('sort','popularityRank');
   const x=await fetch(KIT+u,{signal,headers:{Accept:'application/vnd.api+json'}});if(!x.ok)throw Error('busy');const d=await x.json(),inc={};for(const i of d.included||[])inc[i.type+i.id]=i;
-  return(d.data||[]).filter(m=>m.attributes.subtype!=='novel'&&m.attributes.ageRating!=='R18').map(m=>{const a=m.attributes,rel=k=>(m.relationships?.[k]?.data||[]).map(y=>inc[y.type+y.id]).filter(Boolean),t=a.titles||{},by=[...new Set(rel('staff').concat(rel('mangaStaff')).filter(y=>/story|art|author|creator/i.test(y.attributes?.role||'')).map(y=>inc['people'+y.relationships?.person?.data?.id]?.attributes?.name).filter(Boolean))].slice(0,2);
+  const out=(d.data||[]).filter(m=>m.attributes.subtype!=='novel'&&m.attributes.ageRating!=='R18').map(m=>{const a=m.attributes,rel=k=>(m.relationships?.[k]?.data||[]).map(y=>inc[y.type+y.id]).filter(Boolean),t=a.titles||{},by=[...new Set(rel('staff').concat(rel('mangaStaff')).filter(y=>/story|art|author|creator/i.test(y.attributes?.role||'')).map(y=>inc['people'+y.relationships?.person?.data?.id]?.attributes?.name).filter(Boolean))].slice(0,2);
     return{name:t.en_us||t.en||a.canonicalTitle,all:[...new Set([a.canonicalTitle,...Object.values(t),...(a.abbreviatedTitles||[])].filter(Boolean))],img:a.posterImage?.small||a.posterImage?.original||'',info:{img:a.posterImage?.large||a.posterImage?.medium||a.posterImage?.small||a.posterImage?.original||'',k:m.id,by:by.join(' and '),y:(a.startDate||'').slice(0,4),st:KST[a.status]||'',n:a.volumeCount||0,c:a.chapterCount||0,g:rel('categories').map(y=>y.attributes?.title).filter(Boolean).slice(0,4),d:(a.synopsis||'').replace(/\s*[\[(](source|written by)[^\])]*[\])]\s*$/i,'').trim().slice(0,1500)}}});
+  out.next=d.data?.length===20?from+20:0;return out;
 }
 const meta1=i=>[i.by,i.y,i.st,i.n?i.n+(i.n===1?' volume':' volumes'):i.c?i.c+(i.c===1?' chapter':' chapters'):''].filter(Boolean).join(', ');
 let fT,fC,fL=[],fFor=null,fLast=null;
 function drawFind(){if(fLast===null)find('');else showFound()}
 async function find(q){
   fC?.abort();const c=fC=new AbortController(),slow=setTimeout(()=>c.abort('slow'),15e3);fLast=q;$('fmsg').textContent=q?'Searching…':'Loading popular manga…';
-  try{const L=await kitsu(q,c.signal);if(fC!==c)return;fL=L;$('fmsg').textContent=!L.length?`Nothing found for “${q}”. Try another spelling or its Japanese name.`:fFor?`Choose the right one for ${fFor.name}.`:q?'':'Popular right now';showFound()}
-  catch(x){if(fC!==c)return;fL=[];showFound();fLast=null;$('fmsg').textContent=navigator.onLine===false?'You are offline. Search works again once you have internet.':'The search did not answer. Try again in a moment.'}finally{clearTimeout(slow)}
+  try{const L=await kitsu(q,c.signal);if(fC!==c)return;fL=L;fMore=L.next;fBusy=false;$('fend').textContent='';$('fmsg').textContent=!L.length?`Nothing found for “${q}”. Try another spelling or its Japanese name.`:fFor?`Choose the right one for ${fFor.name}.`:q?'':'Popular right now';showFound();if($('fend').getBoundingClientRect().top<innerHeight+900)setTimeout(moreFound,200)}
+  catch(x){if(fC!==c)return;fL=[];fMore=0;$('fend').textContent='';showFound();fLast=null;$('fmsg').textContent=navigator.onLine===false?'You are offline. Search works again once you have internet.':'The search did not answer. Try again in a moment.'}finally{clearTimeout(slow)}
 }
 const onShelf=m=>{for(const n of[m.name,...m.all]){const s=findS(n)||(/part\s*\d/i.test(n)&&partOf(n)?lib.series.find(s=>s.part===partOf(n)):null);if(s)return s}return lib.series.find(s=>s.info?.k===m.info.k)};
-function showFound(){own();$('fres').innerHTML=fL.map((m,i)=>{const s=onShelf(m);return`<article class="fr"><span class="cover">${m.img?`<img src="${esc(m.img)}" alt="" loading="lazy">`:gen({id:m.info.k,art:pick(m.name),cut:0})}</span><div><h3>${esc(m.name)}</h3><p>${esc(meta1(m.info))}</p><p class="sy">${esc(m.info.d)}</p><button data-i="${i}" ${fFor||!s||!inRead(s)&&s.status!=='reading'&&s.status!=='done'?'data-ic="plus" class="main"':'data-ic="check"'}>${fFor?'Use this one':!s||!inRead(s)&&!/^(reading|done)$/.test(s.status)?'Add to Read list':inRead(s)?'On your Read list':'On your shelf'}</button></div></article>`}).join('')}
+const frow=(m,i)=>{const s=onShelf(m);return`<article class="fr"><span class="cover">${m.img?`<img src="${esc(m.img)}" alt="" loading="lazy">`:gen({id:m.info.k,art:pick(m.name),cut:0})}</span><div><h3>${esc(m.name)}</h3><p>${esc(meta1(m.info))}</p><p class="sy">${esc(m.info.d)}</p><button data-i="${i}" ${fFor||!s||!inRead(s)&&s.status!=='reading'&&s.status!=='done'?'data-ic="plus" class="main"':'data-ic="check"'}>${fFor?'Use this one':!s||!inRead(s)&&!/^(reading|done)$/.test(s.status)?'Add to Read list':inRead(s)?'On your Read list':'On your shelf'}</button></div></article>`};
+function showFound(){own();$('fres').innerHTML=fL.map(frow).join('')}
+/* more results come in as the end of the list gets close */
+let fMore=0,fBusy=false;
+async function moreFound(){
+  if(!fMore||fBusy||view!=='find'||cur)return;const c=fC,q=fLast,at=fMore;fBusy=true;$('fend').textContent='Loading more…';
+  try{const L=await kitsu(q,c?.signal,at);if(fC!==c)return;const have=new Set(fL.map(m=>m.info.k)),N=L.filter(m=>!have.has(m.info.k)),n=fL.length;fL.push(...N);fMore=L.next;$('fres').insertAdjacentHTML('beforeend',N.map((m,i)=>frow(m,n+i)).join(''));$('fend').textContent=fMore?'':'That is everything.'}
+  catch{if(fC===c){fMore=0;$('fend').innerHTML='<button id="fagain">Load more</button>';$('fagain').onclick=()=>{fMore=at;moreFound()}}}
+  finally{fBusy=false;if(fMore&&fC===c&&$('fend').getBoundingClientRect().top<innerHeight+900)setTimeout(moreFound,150)}
+}
+new IntersectionObserver(e=>{if(e[0].isIntersecting)moreFound()},{rootMargin:'0px 0px 900px'}).observe($('fend'));
 $('fq').oninput=()=>{clearTimeout(fT);fT=setTimeout(()=>find($('fq').value.trim()),450)};$('fq').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(fT);find($('fq').value.trim());e.target.blur()}};
 /* puts something on the Read list, whether or not its files are here */
 function toRead(s){s.status='want';save();showFound();if(netc(s))keepPic(s.info.img);else learn(s);toast(dname(s)+' is on your Read list')}
@@ -945,7 +956,7 @@ let lrn=0;async function learnAll(){if(lrn)return;lrn=1;try{for(const s of[...li
 addEventListener('online',()=>setTimeout(learnAll,1500));
 function drawInfo(s){const i=s.info;$('info').hidden=!!s.test;$('ifix').textContent=i?'Wrong manga?':'Find info for this manga';if(!i){$('imeta').textContent=$('itext').textContent='';$('imore').hidden=true;return}$('imeta').textContent=[meta1({...i,by:'',y:''}),(i.g||[]).join(', ')].filter(Boolean).join('. ');$('itext').textContent=i.d||'';$('info').classList.remove('all');$('imore').textContent='More';$('imore').hidden=(i.d||'').length<220}
 $('imore').onclick=()=>{$('imore').textContent=$('info').classList.toggle('all')?'Less':'More'};
-$('ifix').onclick=()=>{const s=cur;insaga=false;fFor=s;fL=[];$('fq').value=s.name;find(s.name);glide(()=>{cur=null;view='find';draw();scrollTo(0,0)})};
+$('ifix').onclick=()=>{const s=cur;insaga=false;fFor=s;fL=[];fMore=0;$('fq').value=s.name;find(s.name);glide(()=>{cur=null;view='find';draw();scrollTo(0,0)})};
 
 /* adding files */
 let todo=[],into=null;
