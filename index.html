@@ -687,7 +687,7 @@ const vname=v=>v.num==null?v.name:(v.kind==='ch'?'Chapter ':v.ed?ED[v.ed]+' volu
 const bare=n=>!/(^|[\s\-.,_])(volumes?|vol|v)[\s._]*\d/i.test(n);
 const loose=(name,num,s,skip)=>{const n=lib.vols.filter(v=>v.sid===s?.id&&v!==skip&&v.kind!=='ch'&&v.num!=null&&!bare(v.name)).map(v=>v.num);return num!=null&&n.length>0&&bare(name)&&num>Math.max(...n)+50};
 /* a series with nothing read any more goes back to the Read list */
-const unread=s=>{if(!s||s.test||!/^(reading|done)$/.test(s.status))return;const a=volsOf(s);if(a.length&&a.every(v=>!v.done&&!(v.page>0))){s.status='want';s.last=0;for(const v of a)v.last=0}};
+const unread=s=>{if(!s||s.test||!/^(reading|done)$/.test(s.status))return;const a=volsOf(s);if(a.length&&a.every(v=>!v.done&&!(v.page>0))){s.status=s.nl?'':'want';s.last=0;for(const v of a)v.last=0}};
 /* after marking by hand, the status follows what was read */
 function follow1(s){const a=volsOf(s);if(!s||s.test||!a.length)return;if(whole(s)){if(s.status!=='done'){party(s);toast(s.name+' complete!')}}else if(a.some(v=>v.done||v.page>0)){if(!s.status||/^(want|done)$/.test(s.status))s.status='reading'}else unread(s)}
 function sortLoose(){if(!lib.un){lib.un=1;for(const s of lib.series)if(s.last)unread(s);save()}let k=0;for(const v of lib.vols){if(v.type==='test'||v.slot||v.ck)continue;if(v.kind==='vol'&&!v.ed&&loose(v.name,v.num,lib.series.find(x=>x.id===v.sid),v)){v.kind='ch';k++}v.ck=1}if(k)save()}
@@ -868,7 +868,7 @@ let ybB=null;$('recap').onclick=async()=>{try{ybB=await yearPic();if($('ybi').sr
 $('ybx').onclick=()=>$('yb').close();$('ybs').onclick=async()=>{const f=new File([ybB],`Manga ${new Date().getFullYear()}.png`,{type:'image/png'});if(navigator.canShare?.({files:[f]}))try{return await navigator.share({files:[f]})}catch(x){if(x.name==='AbortError')return}const a=document.createElement('a');a.href=$('ybi').src;a.download=f.name;a.click()};
 $('topl').onclick=e=>{const b=e.target.closest('[data-s]');if(b)openS(b.dataset.s)};
 /* the next unread volume of each series, the one read most recently first */
-const nextUp=()=>lib.series.filter(s=>!s.test&&!/^(hold|done)$/.test(s.status)).map(s=>({s,v:nextOf(s)})).filter(x=>x.v&&!x.v.done&&!x.v.lost&&!x.v.page).sort((a,b)=>b.s.last-a.s.last||b.v.added-a.v.added);
+const nextUp=()=>lib.series.filter(s=>!s.test&&!/^(hold|done)$/.test(s.status)&&!(s.nl&&!s.status)).map(s=>({s,v:nextOf(s)})).filter(x=>x.v&&!x.v.done&&!x.v.lost&&!x.v.page).sort((a,b)=>b.s.last-a.s.last||b.v.added-a.v.added);
 const tile=(s,v,small)=>`<button class="card" ${v?`data-v="${esc(v.id)}"`:`data-s="${esc(s.id)}"`}><span class="cs"><span class="cover">${v?cov(v,s):scov(0,s)}</span></span><b>${esc(dname(s))}</b><small>${esc(small)}</small></button>`;
 /* Home: what you are reading, a ring of what comes next, and one shelf with tabs */
 function drawHome(){
@@ -922,7 +922,9 @@ function drawNow(){
   else{$('nowlabel').hidden=$('nowtext').hidden=false;const has=lib.vols.some(real);$('nowlabel').textContent=has?'Ready when you are':'Your shelf is ready';$('nowtitle').textContent=has?'Pick a volume and start':'Add your first volume';$('nowtext').textContent='CBZ, CBR, CB7, CBT, EPUB, PDF, ZIP or page images. Files are sorted into series for you and stay on this device.';const f=lib.vols.find(real),fs=f&&lib.series.find(x=>x.id===f.sid);setC('nowcover',fs?cov(f,fs):art2('storm','shelf'))}
 }
 /* the Read list: what was put on it, and everything uploaded that is not finished or on hold */
-const inRead=s=>!s.test&&(s.status==='want'||hasF(s)&&!/^(done|hold)$/.test(s.status));
+const inRead=s=>!s.test&&(s.status==='want'||!s.nl&&hasF(s)&&!/^(done|hold)$/.test(s.status));
+/* nl: taken off the list by hand. It comes back only when put on the list again */
+const offList=s=>{const was=[s.status,s.pr,s.nl];s.nl=1;if(s.status==='want')s.status='';delete s.pr;return()=>{const[a,q,n]=was;s.status=a;q==null?delete s.pr:s.pr=q;n?s.nl=n:delete s.nl}};
 const inTab=(s,k)=>k==='test'?!!s.test:s.test?false:k==='all'||(k==='fav'?!!s.fav:k==='want'?inRead(s):s.status===k);
 const bars=s=>{const q=prog(s);return`<span class="pbs">${sbar('Series',q)}${pbar(short(q.n),q.vol,1)}</span>`};
 /* the folder in the library, and the page inside it */
@@ -965,7 +967,7 @@ function drawS(){
   $('vols').innerHTML=a.map(v=>v.list?ucard(v,s):vcard(v,s)).join('');
 }
 $('ostatus').innerHTML='<option value="">Not set</option>'+Object.entries(STAT).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
-for(const[i,k]of[['ostatus','status'],['odir','dir'],['oorder','order']])$(i).onchange=e=>{cur[k]=e.target.value;save();draw()};
+for(const[i,k]of[['ostatus','status'],['odir','dir'],['oorder','order']])$(i).onchange=e=>{cur[k]=e.target.value;if(cur.status==='want')delete cur.nl;save();draw()};
 $('q').oninput=$('sort').onchange=drawL;
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){const x=$('tabs').scrollLeft;glide(()=>{tab=b.dataset.k;drawL();$('tabs').scrollLeft=x})}};
 $('lay').onclick=()=>{lib.list=!lib.list;save();glide(drawL)};
@@ -993,7 +995,7 @@ function quick(el,x,y){
   m.onclick=e=>{const b=e.target.closest('button');if(!b)return;cmEnd();const c=b.dataset.c;
     if(c==='read')return read(n);if(c==='editv')return editV(v);
     if(c==='fav'){s.fav=!s.fav;toast(s.fav?s.name+' is a favorite':s.name+' is no longer a favorite')}
-    if(c==='st'){const was=s.status;s.status=b.dataset.k;toast(`${s.name}: ${STAT[s.status]}`,()=>{s.status=was})}
+    if(c==='st'){const was=s.status,nl=s.nl;s.status=b.dataset.k;if(s.status==='want')delete s.nl;toast(`${s.name}: ${STAT[s.status]}`,()=>{s.status=was;if(nl)s.nl=nl})}
     if(c==='mark'||c==='upto'){const a=volsOf(s),L=c==='mark'?[v]:a.slice(0,a.indexOf(v)+1),was=L.map(x=>[x,x.done,x.page]),st=s.status,to=c==='upto'||!v.done;for(const x of L){x.done=to;x.page=0}toast(c==='upto'?`Read up to ${vname(v).toLowerCase()}`:`${vname(v)} marked ${to?'read':'unread'}`,()=>{for(const[x,d,p]of was){x.done=d;x.page=p}s.status=st});follow1(s)}
     save();glide(draw)}}
 document.addEventListener('pointerdown',e=>{lpOn=false;if(!$('cm').hidden&&!e.target.closest('#cm')){cmEnd();eat=performance.now();return}const el=e.target.closest?.(cmFor);if(!el||e.button||!e.isPrimary)return lpOff();const x=e.clientX,y=e.clientY;lpOff();lpE=el;lpE.x0=x;lpE.y0=y;lpT=setTimeout(()=>{if(!lpE)return;const q=lpE;lpOff();lpOn=true;quick(q,x,y)},460);setTimeout(()=>lpE===el&&el.classList.add('press'),140)});
@@ -1005,7 +1007,7 @@ document.addEventListener('click',e=>{if(lpOn&&!e.target.closest('#cm')){e.stopP
 const hasF=s=>lib.vols.some(v=>v.sid===s.id&&real(v)&&!v.slot),inOrder=(L,k)=>[...L].sort((a,b)=>(a[k]??1e9)-(b[k]??1e9)||a.added-b.added);
 const dots=(n,k,name)=>`<span class="rate ${k}" role="group" aria-label="${k==='hype'?'How much you want to read':'Your rating of'} ${esc(name)}">${[1,2,3,4,5].map(i=>`<button data-rate="${k}" data-n="${i}" aria-label="${i} of 5" aria-pressed="${i<=(n||0)}"></button>`).join('')}</span>`;
 function plist(el,L,k,fixed){
-  el.innerHTML=L.map((s,i)=>{const a=unitsOf(s),d=a.filter(v=>v.done).length;return`<div class="prow" data-id="${esc(s.id)}"><b class="no1">${i+1}</b><button class="open" data-open="1"><span class="cover">${scov(0,s)}</span><span><b>${esc(dname(s))}</b><small>${esc([s.info?.by,hasF(s)?`${d} of ${a.length} read`:s.info?.n?s.info.n+' volumes':'No files yet'].filter(Boolean).join(', '))}</small></span></button>${dots(s.hype,'hype',s.name)}<button class="up" aria-label="Move ${esc(s.name)} to the top" ${fixed?'hidden':''}>Top</button>${!hasF(s)?`<button class="off" data-ic="x" aria-label="Take ${esc(s.name)} off the Read list"></button>`:'<i></i>'}<button class="grab" aria-label="Drag ${esc(s.name)} to a new place, or use the up and down keys" ${fixed?'hidden':''}><i></i></button></div>`}).join('');
+  el.innerHTML=L.map((s,i)=>{const a=unitsOf(s),d=a.filter(v=>v.done).length;return`<div class="prow" data-id="${esc(s.id)}"><b class="no1">${i+1}</b><button class="open" data-open="1"><span class="cover">${scov(0,s)}</span><span><b>${esc(dname(s))}</b><small>${esc([s.info?.by,hasF(s)?`${d} of ${a.length} read`:s.info?.n?s.info.n+' volumes':'No files yet'].filter(Boolean).join(', '))}</small></span></button>${dots(s.hype,'hype',s.name)}<button class="up" aria-label="Move ${esc(s.name)} to the top" ${fixed?'hidden':''}>Top</button><button class="off" data-ic="x" aria-label="Take ${esc(s.name)} off the Read list"></button><button class="grab" aria-label="Drag ${esc(s.name)} to a new place, or use the up and down keys" ${fixed?'hidden':''}><i></i></button></div>`}).join('');
 }
 const readL=()=>inOrder(lib.series.filter(inRead),'pr');
 function keepOrder(el){const k=el.dataset.k;[...el.querySelectorAll('.prow')].forEach((x,i)=>{lib.series.find(s=>s.id===x.dataset.id)[k]=i;x.querySelector('.no1').textContent=i+1});save()}
@@ -1030,7 +1032,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.undo){delete drafts[s.id];return drawRK()}
   if(b.dataset.del)return askFor(`Delete your rating of ${s.name}?`,'This removes its stars and your note. The manga itself stays on your shelf.','Delete',()=>{const a=s.rate,q=s.note;delete drafts[s.id];s.rate=0;s.note='';save();toast('Rating deleted',()=>{s.rate=a;s.note=q});glide(draw)});
   if(b.dataset.rate){const st=b.dataset.rate!=='hype',o=st?draftOf(s):s,k=st?'rate':'hype',n=+b.dataset.n===(o[k]||0)?0:+b.dataset.n;o[k]=n;if(st)showSave(s,row);else save();for(const x of b.parentElement.children)x.setAttribute('aria-pressed',+x.dataset.n<=n);return}
-  if(b.classList.contains('off')){const a=s.status,q=s.pr;s.status='';delete s.pr;save();toast(s.name+' is off the Read list',()=>{s.status=a;s.pr=q});return glide(draw)}
+  if(b.classList.contains('off')){const undo=offList(s);save();toast(s.name+' is off the Read list',undo);return glide(draw)}
   if(b.classList.contains('up')){const el=row.parentElement;return glide(()=>{el.prepend(row);keepOrder(el)})}
 });
 /* dragging: the held row stays put in the page and its neighbors step around it, so the touch is never lost */
@@ -1063,7 +1065,7 @@ async function find(q){
   catch(x){if(fC!==c)return;fL=[];fMore=0;$('fend').textContent='';showFound();fLast=null;$('fmsg').textContent=navigator.onLine===false?'You are offline. Search works again once you have internet.':'The search did not answer. Try again in a moment.'}finally{clearTimeout(slow)}
 }
 const onShelf=m=>{for(const n of[m.name,...m.all]){const s=findS(n)||(/part\s*\d/i.test(n)&&partOf(n)?lib.series.find(s=>s.part===partOf(n)):null);if(s)return s}return lib.series.find(s=>s.info?.k===m.info.k)};
-const frow=(m,i)=>{const s=onShelf(m);return`<article class="fr"><span class="cover">${m.img?`<img src="${esc(m.img)}" alt="" loading="lazy">`:gen({id:m.info.k,art:pick(m.name),cut:0})}</span><div><h3>${esc(m.name)}</h3><p>${esc(meta1(m.info))}</p><p class="sy">${esc(m.info.d)}</p><button data-i="${i}" ${fFor||!s||!inRead(s)&&!/^(reading|done|hold)$/.test(s.status)?'data-ic="plus" class="main"':'data-ic="check"'}>${fFor?'Use this one':!s||!inRead(s)&&!/^(reading|done|hold)$/.test(s.status)?'Add to Read list':inRead(s)?'On your Read list':s.status==='hold'?'On hold':'On your shelf'}</button>${!fFor&&s&&inRead(s)&&!hasF(s)?`<button class="trash" data-off="${i}" aria-label="Take ${esc(m.name)} off your Read list"></button>`:''}</div></article>`};
+const frow=(m,i)=>{const s=onShelf(m);return`<article class="fr"><span class="cover">${m.img?`<img src="${esc(m.img)}" alt="" loading="lazy">`:gen({id:m.info.k,art:pick(m.name),cut:0})}</span><div><h3>${esc(m.name)}</h3><p>${esc(meta1(m.info))}</p><p class="sy">${esc(m.info.d)}</p><button data-i="${i}" ${fFor||!s||!inRead(s)&&!/^(reading|done|hold)$/.test(s.status)?'data-ic="plus" class="main"':'data-ic="check"'}>${fFor?'Use this one':!s||!inRead(s)&&!/^(reading|done|hold)$/.test(s.status)?'Add to Read list':inRead(s)?'On your Read list':s.status==='hold'?'On hold':'On your shelf'}</button>${!fFor&&s&&inRead(s)?`<button class="trash" data-off="${i}" aria-label="Take ${esc(m.name)} off your Read list"></button>`:''}</div></article>`};
 function showFound(){own();$('fres').innerHTML=fL.map(frow).join('')}
 /* more results come in as the end of the list gets close */
 let fMore=0,fBusy=false;
@@ -1076,11 +1078,11 @@ async function moreFound(){
 new IntersectionObserver(e=>{if(e[0].isIntersecting)moreFound()},{rootMargin:'0px 0px 900px'}).observe($('fend'));
 $('fq').oninput=()=>{clearTimeout(fT);fT=setTimeout(()=>find($('fq').value.trim()),450)};$('fq').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(fT);find($('fq').value.trim());e.target.blur()}};
 /* puts something on the Read list, whether or not its files are here */
-function toRead(s){s.status='want';save();showFound();if(netc(s))keepPic(s.info.img);else learn(s);toast(dname(s)+' is on your Read list')}
+function toRead(s){s.status='want';delete s.nl;save();showFound();if(netc(s))keepPic(s.info.img);else learn(s);toast(dname(s)+' is on your Read list')}
 $('fown').onclick=()=>{const n=$('fq').value.trim();if(!n)return;toRead(findS(n)||makeS(n,''))};
 const own=()=>{const q=$('fq').value.trim(),s=q&&findS(q);$('fown').hidden=!q||!!fFor||!!s&&inRead(s)||fL.some(m=>[m.name,...m.all].some(n=>key(n)===key(q)));$('fown').textContent=`Add “${q}” to Read list by name`};
 /* undoes an add. A series that holds nothing else goes away completely; anything rated, noted or uploaded stays on the shelf */
-async function takeOff(s){const own=volsOf(s).length||s.rate||s.note||s.hype||s.fav||s.saga||covers['s'+s.id],a=s.status,q=s.pr;s.status='';delete s.pr;if(!own)await dropS(s);save();toast(s.name+' is off your Read list',()=>{s.status=a;if(q!=null)s.pr=q;if(!lib.series.includes(s))lib.series.push(s)})}
+async function takeOff(s){const own=volsOf(s).length||s.rate||s.note||s.hype||s.fav||s.saga||covers['s'+s.id],undo=offList(s);if(!own)await dropS(s);save();toast(s.name+' is off your Read list',()=>{undo();if(!lib.series.includes(s))lib.series.push(s)})}
 $('fres').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.off!=null){const s=onShelf(fL[b.dataset.off]);if(s)await takeOff(s);return showFound()}const m=fL[b.dataset.i],s=onShelf(m);
   if(fFor){const f=fFor;fFor=null;f.info=m.info;keepPic(m.info.img);save();return openS(f.id)}
   if(s){s.info??=m.info;if(!inRead(s)&&!/^(reading|done|hold)$/.test(s.status))return toRead(s);save();return openS(s.id)}
@@ -1261,7 +1263,7 @@ const dropS=async s=>{delete covers['s'+s.id];await del('covers','s'+s.id).catch
 $('sedit').onclick=()=>{const s=cur;let joinOk='';sheet('Edit series',`<label>Name<input id="esn" value="${esc(s.name)}"></label><div class="row" style="margin-block:12px;flex-wrap:nowrap"><label style="flex:1;min-width:0">Status<select id="ess">${[["","Not set"],...Object.entries(STAT)].map(([k,n])=>`<option value="${k}" ${k===(s.status||"")?"selected":""}>${n}</option>`).join("")}</select></label><label style="flex:1;min-width:0">Volumes in the series<input id="evt" type="number" min="0" max="300" inputmode="numeric" placeholder="Optional" value="${s.total||''}"></label></div>${coverUI(s)}${volsOf(s).some(v=>!v.slot)?`<div style="margin-top:18px"><b style="font-size:14px">Volume covers</b><p style="margin:2px 0 0;font-size:14px;color:var(--mute)">Tap one to crop or change it.</p><div id="evc">${volsOf(s).filter(v=>!v.slot).map(v=>`<button type="button" data-v="${esc(v.id)}" aria-label="Change the cover of ${esc(vname(v))}"><span class="cs"><span class="cover">${cov(v,s)}</span></span><small>${esc(short(v))}</small></button>`).join('')}</div></div>`:''}<label style="margin-top:12px">Rating</label><input type="hidden" id="esr" value="${s.rate||0}"><div id="stars" role="group" aria-label="Rating">${[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" data-ic="${n<=(s.rate||0)?"starf":"star"}" aria-label="${n} of 5"></button>`).join("")}</div><label style="margin-top:12px">Notes<textarea id="est2" rows="3">${esc(s.note||"")}</textarea></label><label style="margin-top:12px">All volumes<select id="esp"><option value="">Leave as is</option><option value="1">Mark all read</option><option value="0">Mark all unread</option></select></label><p style="margin-top:12px">Using the name of another series merges the two. Deleting removes this series and its files from the shelf, not from your Files app.</p>`,
   async()=>{const n=$('esn').value.trim(),o=n&&findS(n),p=$('esp').value;
     if(o&&o!==s&&joinOk!==o.id){askFor(`Merge into ${o.name}?`,`${o.name} is already on your shelf. Everything in ${s.name} moves into it, and this cannot be undone.`,'Merge',()=>{joinOk=o.id;$('edok').click()});return false}
-    if(+$('evt').value!==(s.total||0))fill(s,$('evt').value);s.status=$('ess').value;s.rate=+$('esr').value||0;s.note=$('est2').value.trim();await done();if(p){volsOf(s).forEach(v=>{v.done=p==='1';v.page=0});follow1(s)}if(o&&o!==s){for(const k of['rate','note','hype','fav','info'])if(!o[k]&&s[k])o[k]=s[k];volsOf(s).forEach(v=>v.sid=o.id);await dropS(s);cur=o}else if(n)s.name=n},
+    if(+$('evt').value!==(s.total||0))fill(s,$('evt').value);s.status=$('ess').value;if(s.status==='want')delete s.nl;s.rate=+$('esr').value||0;s.note=$('est2').value.trim();await done();if(p){volsOf(s).forEach(v=>{v.done=p==='1';v.page=0});follow1(s)}if(o&&o!==s){for(const k of['rate','note','hype','fav','info'])if(!o[k]&&s[k])o[k]=s[k];volsOf(s).forEach(v=>v.sid=o.id);await dropS(s);cur=o}else if(n)s.name=n},
   async()=>{for(const v of volsOf(s))await drop(v);await dropS(s);cur=null});const done=coverPick(s);
   if($('evc'))$('evc').onclick=async e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=lib.vols.find(v=>v.id===b.dataset.v),q=await cropIt(await blobOf(covers[v.id]),vname(v)+' cover',v);if(!q)return;
     /* saved at once, so nothing is lost when Edit is closed without Save */
@@ -1282,7 +1284,7 @@ const newByHand=()=>{const s={id:uid(),name:'',art:pick(''),cut:0};
 const GH='https://api.github.com/gists',GF='manga-shelf-sync.json';
 let sy=null,syT=0,syBusy=null,syAgain=false,sySeen='';
 const vkey=v=>typ(v)+':'+(v.num??v.name);
-const recS=s=>({nm:s.name,st:s.status,fv:s.fav?1:0,rt:s.rate||0,nt:s.note||'',hy:s.hype||0,pr:s.pr??null,dr:s.dir,sf:s.shift?1:0,od:s.order,tt:s.total||0,l:s.last||0});
+const recS=s=>({nm:s.name,st:s.status,fv:s.fav?1:0,rt:s.rate||0,nt:s.note||'',hy:s.hype||0,pr:s.pr??null,dr:s.dir,sf:s.shift?1:0,od:s.order,tt:s.total||0,l:s.last||0,...(s.nl?{nl:1}:{})});
 const recV=v=>({n:v.name,pg:v.page||0,dn:v.done?1:0,mk:[...(v.marks||[])].sort((a,b)=>a-b),p:v.pages||0,c:v.cvr?1:0,ty:v.type,sl:v.slot?1:0,l:v.last||0,...(v.vm?{vs:v.vs}:{}),...(v.vn?{vn:v.vn}:{})});
 const sig=o=>{const{l,t,v,p,c,ty,n,sl,...x}=o;return JSON.stringify(x)};
 /* notes the time of every change made since last time, including what was removed */
@@ -1303,7 +1305,7 @@ function apply(d,joining){
   if(joining)for(const s of[...lib.series])if(!s.test&&!d.s[s.k]&&!volsOf(s).length&&!B['s|'+s.k]?.t){lib.series=lib.series.filter(x=>x!==s);delete B['s|'+s.k]}
   for(const k in d.s){const o=d.s[k];let s=lib.series.find(x=>!x.test&&x.k===k)||(!o.x&&lib.series.find(x=>!x.test&&key(x.name)===key(o.nm)&&!d.s[x.k]));
     if(o.x){if(s&&!lib.vols.some(v=>v.sid===s.id&&!v.lost)){lib.vols=lib.vols.filter(v=>v.sid!==s.id);lib.series=lib.series.filter(x=>x!==s);n++}else if(s)continue;B['s|'+k]={x:1,t:o.t};continue}
-    if(!s){s=makeS(o.nm,o.st);n++}s.k=k;bySer[k]=s;const b=B['s|'+k];if(!b||b.x||o.t>=b.t||joining){const was=sig(recS(s));s.name=o.nm;s.status=o.st;s.fav=!!o.fv;s.rate=o.rt;s.note=o.nt;s.hype=o.hy;s.dir=o.dr;s.shift=!!o.sf;s.order=o.od;s.total=o.tt;o.pr==null?delete s.pr:s.pr=o.pr;s.last=Math.max(s.last||0,o.l||0);if(o.st==='want'&&!o.l)s.last=0;const g=sig(recS(s));if(g!==was)n++;B['s|'+k]={g,t:o.t}}}
+    if(!s){s=makeS(o.nm,o.st);n++}s.k=k;bySer[k]=s;const b=B['s|'+k];if(!b||b.x||o.t>=b.t||joining){const was=sig(recS(s));s.name=o.nm;s.status=o.st;s.fav=!!o.fv;s.rate=o.rt;s.note=o.nt;s.hype=o.hy;s.dir=o.dr;s.shift=!!o.sf;s.order=o.od;s.total=o.tt;o.nl?s.nl=1:delete s.nl;o.pr==null?delete s.pr:s.pr=o.pr;s.last=Math.max(s.last||0,o.l||0);if(o.st==='want'&&!o.l)s.last=0;const g=sig(recS(s));if(g!==was)n++;B['s|'+k]={g,t:o.t}}}
   for(const k in d.v){const o=d.v[k],i=k.indexOf('|'),s=bySer[k.slice(0,i)]||lib.series.find(x=>x.k===k.slice(0,i)&&!x.test),vk=k.slice(i+1);if(!s)continue;let v=volsOf(s).find(x=>vkey(x)===vk);
     if(o.x){if(v&&v.lost){lib.vols=lib.vols.filter(x=>x!==v);n++}else if(v)continue;B['v|'+k]={x:1,t:o.t};continue}
     if(!v){const c=vk.indexOf(':'),ty=vk.slice(0,c),q=vk.slice(c+1);v={id:uid(),sid:s.id,name:o.n,type:o.ty==='pdf'?'pdf':'zip',num:q===o.n||q===''||isNaN(+q)?null:+q,kind:'vol',pages:o.p,cvr:o.c,size:0,page:0,done:false,marks:[],added:0,last:0,lost:true,slot:!!o.sl,ck:1};setTyp(v,ty);lib.vols.push(v);n++}
@@ -1346,7 +1348,7 @@ $('bkno').onclick=()=>$('bk').close();
 $('bkcp').onclick=async()=>{const t=JSON.stringify(lib);$('bkt').value=t;try{await navigator.clipboard.writeText(t);toast('Backup copied. Paste it into Notes.')}catch{$('bkt').select();toast('Copy the selected text to keep it')}};
 $('bkin').onclick=()=>{try{
   const d=JSON.parse($('bkt').value);if(!Array.isArray(d.series)||!Array.isArray(d.vols))throw 0;const map={};
-  for(const s of d.series){if(s.test)continue;const n=String(s.name),x=findS(n)||makeS(n);map[s.id]=x;if(STAT[s.status]||s.status==='')x.status=s.status;if(s.hype)x.hype=+s.hype||0;if(s.pr!=null)x.pr=+s.pr||0;else if(d.series.some(q=>q.pr!=null))delete x.pr;if(s.order==='down')x.order='down';x.shift=!!s.shift;if(!x.info&&s.info?.k)x.info=s.info;x.fav=!!s.fav;x.total=+s.total||0;x.rate=+s.rate||0;if(s.note)x.note=String(s.note);x.dir=s.dir==='ltr'?'ltr':'rtl';x.last=Math.max(x.last,+s.last||0)}
+  for(const s of d.series){if(s.test)continue;const n=String(s.name),x=findS(n)||makeS(n);map[s.id]=x;if(STAT[s.status]||s.status==='')x.status=s.status;if(s.hype)x.hype=+s.hype||0;if(s.pr!=null)x.pr=+s.pr||0;else if(d.series.some(q=>q.pr!=null))delete x.pr;if(s.order==='down')x.order='down';x.shift=!!s.shift;s.nl?x.nl=1:delete x.nl;if(!x.info&&s.info?.k)x.info=s.info;x.fav=!!s.fav;x.total=+s.total||0;x.rate=+s.rate||0;if(s.note)x.note=String(s.note);x.dir=s.dir==='ltr'?'ltr':'rtl';x.last=Math.max(x.last,+s.last||0)}
   for(const k in d.log||{})if(/^\d{4}-\d\d-\d\d$/.test(k))(lib.log??={})[k]=Math.max(lib.log[k]||0,+d.log[k]||0);
   for(const v of d.vols){const s=map[v.sid];if(!s)continue;const num=v.num==null?null:+v.num,kind=v.kind==='ch'?'ch':'vol',ed=ED[v.ed]?v.ed:'',o=lib.vols.find(x=>x.sid===s.id&&typ(x)===(kind==='ch'?'ch':ed||'vol')&&(num==null?x.name===v.name:x.num===num));
     const p={page:+v.page||0,done:!!v.done,last:+v.last||0,marks:(Array.isArray(v.marks)?v.marks:[]).map(Number)};if(Array.isArray(v.rd)&&v.rd.length%2===0&&v.rd.every(n=>n>=0))p.rd=v.rd.map(Number);
