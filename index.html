@@ -106,7 +106,7 @@ button{transition:background-color .15s,color .15s}
 .empty{padding:36px 0 60px;color:var(--mute);grid-column:1/-1}
 @media(max-width:600px){#hero .top h1{font-size:19px}#hero .top .row{flex:none;flex-wrap:nowrap}#hero .top button{padding-inline:12px}#tools{grid-template-columns:minmax(0,1fr) 48px auto}#stats{grid-template-columns:1fr 1fr!important}#week{grid-column:1/-1}#tools input{grid-column:1/-1}#grid,#vols{grid-template-columns:repeat(2,minmax(0,1fr))}#now{grid-template-columns:minmax(0,1fr) 34%;gap:16px}}
 </style>
-<nav id="nav" aria-label="Main"><button data-go="home" data-ic="home">Home</button><button data-go="lib" data-ic="lib">Library</button><button data-go="find" data-ic="find">Search</button><button data-go="rank" data-ic="star">Ranking</button><button data-go="you" data-ic="you">You</button></nav>
+<nav id="nav" aria-label="Main"><button data-go="find" data-ic="find" class="fbtn" aria-label="Search"></button><div class="pill"><button data-go="home" data-ic="home">Home</button><button data-go="lib" data-ic="lib">Library</button><button data-go="rank" data-ic="star">Ranking</button><button data-go="you" data-ic="you">You</button></div></nav>
 <main class="wrap" id="home">
 <section id="going" hidden aria-labelledby="goh"><h2 id="goh">Continue reading</h2><div id="goingrow"></div></section>
 <div id="rows"></div>
@@ -115,7 +115,7 @@ button{transition:background-color .15s,color .15s}
 <main class="wrap" id="rank" hidden><div class="vh"><h2>Ranking</h2></div><p class="lead">Your stars and notes, best first. They are the same ones as on each manga's page.</p><div id="rk"></div></main>
 <main class="wrap" id="find" hidden><div class="vh"><h2>Find manga</h2></div><input id="fq" type="search" placeholder="Search any manga by name" aria-label="Search any manga by name" autocomplete="off" enterkeyhint="search"><p id="fmsg" role="status"></p><button id="fown" data-ic="plus" hidden></button><div id="fres"></div><p id="fby">Manga info from Kitsu. Searching needs internet, and your shelf works without it.</p></main>
 <main class="wrap" id="you" hidden><div class="vh"><h2>Your reading</h2></div><div class="two"><section id="stats" aria-label="Your reading"><div id="goal"><div id="ring"></div><div><b id="s1"></b><span id="s1t"></span></div></div><div><b id="s2"></b><span>pages in 7 days</span></div><div><b id="s3"></b><span>day streak</span></div><div><b id="s4"></b><span>volumes and chapters read</span></div><div id="week" role="img"></div><div id="heatbox"><span>Last 18 weeks</span><div id="heat" role="img"></div></div></section>
-<section aria-labelledby="moreh"><h3 id="moreh">Tools and settings</h3><div id="mlist"><button id="guide" data-ic="book">How to read<span>A six-page practice manga that shows the controls</span></button><button id="surprise" data-ic="shuffle">Pick something for me<span>Opens an unread volume from your shelf</span></button><button id="topanels" data-ic="send">Send to Panels<span>Save your sorted shelf as a folder for the Panels app</span></button><button id="prefs" data-ic="tune">Daily goal and color<span>Set how much you want to read, and change the look</span></button><button id="more" data-ic="safe">Backup and storage<span>Copy or restore your progress, and see space used</span></button><button class="fs" data-ic="full" hidden>Full screen</button></div></section></div></main>
+<section aria-labelledby="moreh"><h3 id="moreh">Tools and settings</h3><div id="mlist"><button id="guide" data-ic="book">How to read<span>A six-page practice manga that shows the controls</span></button><button id="surprise" data-ic="shuffle">Pick something for me<span>Opens an unread volume from your shelf</span></button><button id="topanels" data-ic="send">Send to Panels<span>Save your sorted shelf as a folder for the Panels app</span></button><button id="prefs" data-ic="tune">Daily goal and color<span>Set how much you want to read, and change the look</span></button><button id="more" data-ic="safe">Backup and storage<span>Copy or restore your progress, and see space used</span></button><button id="syncb" data-ic="undo">Sync my devices<span id="syncs">Keep progress and lists the same on iPhone and iPad</span></button><button class="fs" data-ic="full" hidden>Full screen</button></div></section></div></main>
 <main class="wrap" id="library" hidden>
 <div class="vh"><h2>Library</h2><button id="news" data-ic="plus" class="main">New series</button></div>
 <div id="tools"><input id="q" type="search" placeholder="Search series" aria-label="Search series"><select id="sort" aria-label="Sort series"><option value="last">Recently read</option><option value="name">Name</option><option value="added">Recently added</option><option value="left">Most left to read</option></select><button id="lay" aria-label="Show as list"></button></div>
@@ -165,6 +165,7 @@ dialog .foot{margin-top:18px;justify-content:flex-end}
 </style>
 <dialog id="review" aria-labelledby="rvh"><h2 id="rvh" tabindex="-1" autofocus>Check before adding</h2><p id="rvs" role="status"></p><div id="rvp" hidden><div><span id="rvn"></span><span id="rvc"></span></div><i><i id="rvb"></i></i></div><p id="rvw" class="bad" hidden></p><label id="rvd" hidden>Volumes already on your shelf<select id="rvall"><option value="">Choose for each one</option><option value="skip">Skip all of them</option><option value="replace">Replace all, keep progress</option></select></label><datalist id="names"></datalist><div id="items"></div><div class="row foot"><button id="rvno" data-ic="x">Cancel</button><button id="rvok" data-ic="check" class="main">Add to shelf</button></div></dialog>
 <dialog id="edit" aria-labelledby="edh"><h2 id="edh" tabindex="-1" autofocus></h2><div id="edb"></div><div class="row foot"><button id="eddel" data-ic="trash">Delete</button><button id="edno" data-ic="x">Cancel</button><button id="edok" data-ic="check" class="main">Save</button></div></dialog>
+<dialog id="sy" aria-labelledby="syh"><h2 id="syh" tabindex="-1" autofocus>Sync my devices</h2><div id="syoff"><p>Keeps progress, bookmarks, ratings, notes and list order the same on every device, using a small file in your own GitHub account. Books are too big to sync, so add their ZIPs once on each device.</p><ol><li><a id="sylink" href="https://github.com/settings/tokens/new?scopes=gist&description=Manga%20shelf%20sync" target="_blank" rel="noopener">Make a key on GitHub</a>. Only “gist” should be ticked. Choose how long it lasts, then press Generate token.</li><li>Copy the key and paste it here. Start with the device that has your progress.</li><li>Paste the same key on your other device.</li></ol><input id="sykey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the key" aria-label="GitHub key"><p>The key stays on this device and is only sent to GitHub. The file is unlisted, but anyone who had its exact link could read it.</p></div><p id="symsg" role="status"></p><div class="row foot"><button id="syoffb" hidden>Turn off</button><button id="syno" data-ic="x">Close</button><button id="syok" data-ic="check" class="main">Connect</button></div></dialog>
 <dialog id="bk" aria-labelledby="bkh"><h2 id="bkh" tabindex="-1" autofocus>Back up your progress</h2><p>Your shelf lives in this browser on this device, and deleting the app or clearing Safari's website data erases it. Keep your original files in the Files app. This backup holds series, progress and bookmarks, not the files.</p><p id="use" style="margin-block:10px;font-weight:700"></p><textarea id="bkt" rows="5" aria-label="Backup text" placeholder="Paste a backup here to restore it"></textarea><div class="row foot"><button id="bkno" data-ic="x">Close</button><button id="bkin" data-ic="undo">Restore</button><button id="bkcp" data-ic="copy" class="main">Copy backup</button></div></dialog>
 <dialog id="px" aria-labelledby="pxh"><h2 id="pxh" tabindex="-1" autofocus>Send to Panels</h2><p>This saves one ZIP holding a Manga folder, with a folder for each series and volumes named in reading order.</p><label style="margin-block:14px">What to send<select id="pxs"></select></label><ol style="padding-left:22px;margin:0;display:grid;gap:8px"><li>Press Save folder, then save the ZIP to the Files app.</li><li>In Files, tap the ZIP once to unpack it. A Manga folder appears beside it.</li><li>In Panels, tap Choose library and pick that Manga folder. If Panels already has a library folder, move the series folders into it.</li></ol><p id="pxm" role="status" style="margin-top:12px;font-weight:700"></p><div class="row foot"><button id="pxno" data-ic="x">Close</button><button id="pxok" data-ic="send" class="main">Save folder</button></div></dialog>
 <canvas id="conf" hidden aria-hidden="true"></canvas>
@@ -328,7 +329,8 @@ dialog{padding:20px;border-radius:26px}dialog .foot{bottom:-20px;margin:16px -20
 /* three places, one floating switcher */
 :root{--i-home:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--i-lib:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 4v16M9.500 4v16M13.500 5l4.200 15M5 4h4.500v16H5z' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--i-you:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 20v-6M12 20V5M19 20v-10' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--g:max(16px,3vw,env(safe-area-inset-left,0px))}
 [data-ic=list]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 6h11M10 12h11M10 18h11M4 5l1.500-1v5M3.500 14.500h3L3.500 19h3'/%3E%3C/svg%3E")}[data-ic=find]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M16.5 16.500L21 21'/%3E%3C/svg%3E")}[data-ic=home]{--i:var(--i-home)}[data-ic=lib]{--i:var(--i-lib)}[data-ic=you]{--i:var(--i-you)}
-#nav{position:fixed;z-index:20;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top,0px));display:flex;gap:2px;padding:4px;border-radius:99px;background:light-dark(#ffffffd9,#2a2628d9);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 0 0 1px light-dark(#0000000f,#ffffff14),0 12px 30px -10px #0007;view-transition-name:nav}
+#nav{position:fixed;z-index:20;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top,0px));display:flex;gap:8px;align-items:center;view-transition-name:nav}
+#nav .pill{display:flex;gap:2px;padding:4px;border-radius:99px}#nav .pill,#nav .fbtn{background:light-dark(#ffffffd9,#2a2628d9);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 0 0 1px light-dark(#0000000f,#ffffff14),0 12px 30px -10px #0007}
 #nav button{min-height:42px;padding:6px 18px;background:none;color:var(--mute)}#nav button[aria-current=page]{background:light-dark(#00000012,#ffffff21);color:var(--ink)}
 .det #nav{top:calc(30px + env(safe-area-inset-top,0px))}
 #hero .top{min-height:78px}
@@ -351,7 +353,7 @@ dialog{padding:20px;border-radius:26px}dialog .foot{bottom:-20px;margin:16px -20
 </style>
 
 <style>
-#fq{width:100%;margin-top:14px;min-height:52px;font-size:18px;padding-inline:22px}#fmsg{color:var(--mute);margin:18px 2px 0}#fmsg:empty{display:none}#fby{color:var(--mute);font-size:14px;margin:22px 2px 0}
+#symsg{scroll-margin-bottom:90px;font-weight:700}#symsg:empty{display:none}#sykey{width:100%;margin-block:10px}#fq{width:100%;margin-top:14px;min-height:52px;font-size:18px;padding-inline:22px}#fmsg{color:var(--mute);margin:18px 2px 0}#fmsg:empty{display:none}#fby{color:var(--mute);font-size:14px;margin:22px 2px 0}
 #fres{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:14px;margin-top:18px}
 .fr{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;padding:14px;border-radius:22px;background:var(--soft)}.fr .cover{border-radius:10px;align-self:start}.fr h3{font-size:18px;line-height:1.25;margin:0;overflow-wrap:anywhere}.fr p{margin:4px 0 0;font-size:14px;color:var(--mute)}.fr p.sy{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.fr button{margin-top:12px;min-height:44px}.fr button:not(.main){background:var(--line)}.fr button+button{margin-left:8px}#fown{margin-top:16px;overflow-wrap:anywhere;height:auto}
 #find{padding-bottom:60px}@media(max-width:940px){#find{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}#nav button{min-width:76px;padding-inline:8px}}
@@ -371,6 +373,15 @@ dialog{padding:20px;border-radius:26px}dialog .foot{bottom:-20px;margin:16px -20
 .rks{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:18px}.rrow{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:22px;background:var(--soft)}.rrow .no1{min-width:44px;align-self:center;font-size:34px;font-weight:800}.rrow .open{flex:none;width:84px;padding:0;background:none;min-height:0;border-radius:8px}.rrow>div{flex:1;min-width:0}.rrow h3{margin:2px 0 0;font-size:19px;line-height:1.25;overflow-wrap:anywhere}.rrow textarea{width:100%;margin-top:4px;resize:none;overflow:hidden;min-height:44px;font-size:16px}.rkh{margin:30px 2px 0}
 @media(max-width:700px){#wantbar{flex-wrap:wrap;gap:10px}.prow{grid-template-columns:26px minmax(0,1fr) auto 48px;padding-left:8px}.prow .off{grid-column:3;grid-row:1/3}.prow .rate{grid-column:2;grid-row:2}.prow .up{display:none}.prow .grab{grid-column:4;grid-row:1/3}}
 .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:30px 20px;padding-block:20px 110px;align-items:start}#group .vh{margin-top:14px}.card .fold{display:block}@media(max-width:600px){.ggrid{gap:24px 16px;grid-template-columns:repeat(2,minmax(0,1fr))}}#group button#gback{background:var(--soft)}
+/* search is a circle of its own, beside the tabs */
+#nav .fbtn{flex:none;width:50px;height:50px;min-width:50px;min-height:50px;padding:0;border-radius:50%;color:var(--ink)}#nav .fbtn::before{width:21px;height:21px;display:block}#nav .fbtn[aria-current=page]{background:var(--ink);color:var(--bg)}
+@media(max-width:940px){#nav .fbtn{width:58px;height:58px;min-width:58px}}@media(max-width:600px){#nav .pill{flex:1;justify-content:space-between}}
+/* a phone held sideways: tabs go to the top and everything is a little shorter */
+@media(max-height:500px) and (orientation:landscape){
+#nav,.det #nav{top:calc(10px + env(safe-area-inset-top,0px));bottom:auto;width:auto;padding:3px}#nav .pill{padding:3px;flex:none}#nav button{flex-direction:row;min-height:38px;min-width:0;flex:none;padding:4px 13px;font-size:15px}#nav .pill button::before{display:none}
+#hero .top{min-height:58px;padding-block:8px}#hero .top h1{font-size:0;gap:0}#home,#library,#you,#detail,#find,#rank,#group{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+#now h2{font-size:30px}#now{padding-block:14px}#band .row:first-child{padding-top:10px!important}#sname{font-size:30px}#rsets{right:max(12px,env(safe-area-inset-right,0px))}dialog{max-height:94dvh;padding:18px}}
+@media(max-height:500px) and (orientation:landscape){#nav .fbtn{width:44px;height:44px;min-width:44px;min-height:44px}#group .row:first-child{padding-top:0!important}}
 /* the unfinished volume looks like a small stack of chapters */
 .fold .cs{position:relative;isolation:isolate}.fold .cs::before,.fold .cs::after{content:"";position:absolute;inset:0;border-radius:12px;background:var(--line);z-index:-1;transform:rotate(2.4deg) translate(4px,-3px)}.fold .cs::after{background:var(--soft);z-index:-2;transform:rotate(4.6deg) translate(8px,-5px)}
 .infold #opts,.infold #sedit,.infold #fav{display:none}
@@ -416,7 +427,7 @@ const put=async(s,k,v)=>{if(!db){mem[s+k]=v;return}if(s==='files')return putFile
 const get=(s,k)=>!db?Promise.resolve(mem[s+k]):s==='files'?getFile(k):tx(s,'readonly',o=>o.get(k));
 const del=async(s,k)=>{if(!db){delete mem[s+k];return}const h=s==='files'?await tx(s,'readonly',o=>o.get(k)):0;await tx(s,'readwrite',o=>o.delete(k));await tidy(h)};
 /* nothing is written until the saved shelf has been read, so a page closed while opening cannot overwrite it */
-let st,loaded=false;const flush=()=>{clearTimeout(st);if(!loaded)return;return put('kv','lib',JSON.stringify(lib)).catch(()=>toast('Could not save. This device may be out of space.'))};
+let st,loaded=false;const flush=()=>{clearTimeout(st);if(!loaded)return;if(sy)soon();return put('kv','lib',JSON.stringify(lib)).catch(()=>toast('Could not save. This device may be out of space.'))};
 const save=()=>{clearTimeout(st);st=setTimeout(flush,250)};
 addEventListener('pagehide',flush);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
@@ -745,7 +756,7 @@ let view='home';
 function draw(){
   if(insaga&&!lib.series.some(s=>s.saga))insaga=false;const inn=insaga&&!cur;
   $('hero').hidden=!!cur;$('group').hidden=!inn;$('now').hidden=!!cur||inn||view!=='home';for(const[id,k]of[['home','home'],['library','lib'],['find','find'],['rank','rank'],['you','you']])$(id).hidden=!!cur||inn||view!==k;$('detail').hidden=!cur;
-  document.body.classList.toggle('det',!!cur);for(const b of $('nav').children)b.setAttribute('aria-current',(cur?'lib':view)===b.dataset.go?'page':'false');
+  document.body.classList.toggle('det',!!cur);for(const b of $('nav').querySelectorAll('button'))b.setAttribute('aria-current',(cur?'lib':view)===b.dataset.go?'page':'false');
   drawNow();cur?drawS():inn?drawG():view==='lib'?drawL():view==='you'?drawStats():view==='find'?drawFind():view==='rank'?drawRK():drawHome();$('nowbg').innerHTML=$('resume').hidden?'':$('nowcover').innerHTML.replace(/<span.*$/,'')}
 function drawStats(){
   const g=lib.log??={},W=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return[d.toLocaleDateString('en',{weekday:'short'}),g[day(6-i)]||0]}),mx=Math.max(1,...W.map(x=>x[1]));let k=g[day()]?0:1,n=0;while(g[day(k)]){k++;n++}
@@ -833,7 +844,7 @@ $('sread').onclick=()=>read(fold?nextOf(cur,unfOf(cur).list):nextOf(cur));
 $('vols').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fold)return glide(()=>{foldY=scrollY;fold=true;draw();scrollTo(0,0)});const v=lib.vols.find(x=>x.id===(b.dataset.v||b.dataset.e));b.dataset.v?read(v):editV(v)};
 
 /* the Read list, in your own order. pr is the place in it, hype how much you want to read it */
-const hasF=s=>lib.vols.some(v=>v.sid===s.id&&real(v)&&!v.lost&&!v.slot),inOrder=(L,k)=>[...L].sort((a,b)=>(a[k]??1e9)-(b[k]??1e9)||a.added-b.added);
+const hasF=s=>lib.vols.some(v=>v.sid===s.id&&real(v)&&!v.slot),inOrder=(L,k)=>[...L].sort((a,b)=>(a[k]??1e9)-(b[k]??1e9)||a.added-b.added);
 const dots=(n,k,name)=>`<span class="rate ${k}" role="group" aria-label="${k==='hype'?'How much you want to read':'Your rating of'} ${esc(name)}">${[1,2,3,4,5].map(i=>`<button data-rate="${k}" data-n="${i}" aria-label="${i} of 5" aria-pressed="${i<=(n||0)}"></button>`).join('')}</span>`;
 function plist(el,L,k,fixed){
   el.innerHTML=L.map((s,i)=>{const a=unitsOf(s),d=a.filter(v=>v.done).length;return`<div class="prow" data-id="${esc(s.id)}"><b class="no1">${i+1}</b><button class="open" data-open="1"><span class="cover">${scov(0,s)}</span><span><b>${esc(dname(s))}</b><small>${esc([s.info?.by,hasF(s)?`${d} of ${a.length} read`:s.info?.n?s.info.n+' volumes':'No files yet'].filter(Boolean).join(', '))}</small></span></button>${dots(s.hype,'hype',s.name)}<button class="up" aria-label="Move ${esc(s.name)} to the top" ${fixed?'hidden':''}>Top</button>${!hasF(s)?`<button class="off" data-ic="x" aria-label="Take ${esc(s.name)} off the Read list"></button>`:'<i></i>'}<button class="grab" aria-label="Drag ${esc(s.name)} to a new place, or use the up and down keys" ${fixed?'hidden':''}><i></i></button></div>`}).join('');
@@ -1036,6 +1047,69 @@ $('news').onclick=()=>{const s={id:uid(),name:'',art:pick(''),cut:0};
   async()=>{const n=$('esn').value.trim();if(!n){toast('Give the series a name');$('esn').focus();return false}const o=findS(n);if(o){cur=o;toast('That series is already on your shelf');return}
     const x=makeS(n,$('est').value);x.id=s.id;if(+$('evt').value)fill(x,$('evt').value);await done();tab='all';$('q').value='';cur=x});const done=coverPick(s)};
 
+/* sync. One JSON file in the reader's own GitHub gists. Series are matched by name and volumes by type and number,
+   and for each of them the newest change wins. Files and covers never leave the device, and nothing here deletes a file */
+const GH='https://api.github.com/gists',GF='manga-shelf-sync.json';
+let sy=null,syT=0,syBusy=null,syAgain=false,sySeen='';
+const vkey=v=>typ(v)+':'+(v.num??v.name);
+const recS=s=>({nm:s.name,st:s.status,fv:s.fav?1:0,rt:s.rate||0,nt:s.note||'',hy:s.hype||0,pr:s.pr??null,dr:s.dir,sf:s.shift?1:0,od:s.order,tt:s.total||0,l:s.last||0});
+const recV=v=>({n:v.name,pg:v.page||0,dn:v.done?1:0,mk:[...(v.marks||[])].sort((a,b)=>a-b),p:v.pages||0,c:v.cvr?1:0,ty:v.type,sl:v.slot?1:0,l:v.last||0});
+const sig=o=>{const{l,t,v,p,c,ty,n,sl,...x}=o;return JSON.stringify(x)};
+/* notes the time of every change made since last time, including what was removed */
+function stamp(){
+  const now=Date.now(),B=sy.base,seen={},first=!sy.on;
+  for(const s of lib.series){if(s.test)continue;s.k??=key(s.name);const k='s|'+s.k,r=recS(s),g=sig(r),b=B[k];seen[k]=1;
+    if(!b||b.x)B[k]={g,t:first?(s.last||(s.rate||s.note||s.hype||s.pr!=null||s.fav||!/^(want|)$/.test(s.status)?1:0)):now};else if(b.g!==g)B[k]={g,t:now};
+    for(const v of volsOf(s)){const k2='v|'+s.k+'|'+vkey(v),g2=sig(recV(v)),c=B[k2];seen[k2]=1;if(!c||c.x)B[k2]={g:g2,t:first?v.last||(v.done||v.page?1:0):v.done||v.page||v.marks?.length?now:0};else if(c.g!==g2)B[k2]={g:g2,t:now}}}
+  for(const k in B)if(!seen[k]&&!B[k].x)B[k]={x:1,t:now};
+}
+/* everything on this device, in the shared form */
+function mine(){const d={s:{},v:{}};for(const s of lib.series){if(s.test)continue;d.s[s.k]={...recS(s),t:sy.base['s|'+s.k].t};for(const v of volsOf(s)){const k=s.k+'|'+vkey(v);d.v[k]={...recV(v),t:sy.base['v|'+k].t}}}
+  for(const k in sy.base)if(sy.base[k].x)(k[0]==='s'?d.s:d.v)[k.slice(2)]={x:1,t:sy.base[k].t};return d}
+function merge(a,b){const o={s:{...b.s},v:{...b.v}};for(const p of['s','v'])for(const k in a[p])if(!o[p][k]||a[p][k].t>o[p][k].t)o[p][k]=a[p][k];return o}
+/* brings the shared state onto this shelf */
+function apply(d,joining){
+  const B=sy.base,bySer={};let n=0;
+  if(joining)for(const s of[...lib.series])if(!s.test&&!d.s[s.k]&&!volsOf(s).length&&!B['s|'+s.k]?.t){lib.series=lib.series.filter(x=>x!==s);delete B['s|'+s.k]}
+  for(const k in d.s){const o=d.s[k];let s=lib.series.find(x=>!x.test&&x.k===k)||(!o.x&&lib.series.find(x=>!x.test&&key(x.name)===key(o.nm)&&!d.s[x.k]));
+    if(o.x){if(s&&!lib.vols.some(v=>v.sid===s.id&&!v.lost)){lib.vols=lib.vols.filter(v=>v.sid!==s.id);lib.series=lib.series.filter(x=>x!==s);n++}else if(s)continue;B['s|'+k]={x:1,t:o.t};continue}
+    if(!s){s=makeS(o.nm,o.st);n++}s.k=k;bySer[k]=s;const b=B['s|'+k];if(!b||b.x||o.t>=b.t||joining){const was=sig(recS(s));s.name=o.nm;s.status=o.st;s.fav=!!o.fv;s.rate=o.rt;s.note=o.nt;s.hype=o.hy;s.dir=o.dr;s.shift=!!o.sf;s.order=o.od;s.total=o.tt;o.pr==null?delete s.pr:s.pr=o.pr;s.last=Math.max(s.last||0,o.l||0);if(o.st==='want'&&!o.l)s.last=0;const g=sig(recS(s));if(g!==was)n++;B['s|'+k]={g,t:o.t}}}
+  for(const k in d.v){const o=d.v[k],i=k.indexOf('|'),s=bySer[k.slice(0,i)]||lib.series.find(x=>x.k===k.slice(0,i)&&!x.test),vk=k.slice(i+1);if(!s)continue;let v=volsOf(s).find(x=>vkey(x)===vk);
+    if(o.x){if(v&&v.lost){lib.vols=lib.vols.filter(x=>x!==v);n++}else if(v)continue;B['v|'+k]={x:1,t:o.t};continue}
+    if(!v){const c=vk.indexOf(':'),ty=vk.slice(0,c),q=vk.slice(c+1);v={id:uid(),sid:s.id,name:o.n,type:o.ty==='pdf'?'pdf':'zip',num:q===o.n||q===''||isNaN(+q)?null:+q,kind:'vol',pages:o.p,cvr:o.c,size:0,page:0,done:false,marks:[],added:0,last:0,lost:true,slot:!!o.sl,ck:1};setTyp(v,ty);lib.vols.push(v);n++}
+    if(v.lost){v.pages=o.p||v.pages;v.cvr=o.c;v.slot=!!o.sl&&v.slot!==false}
+    const b=B['v|'+k];if(!b||b.x||o.t>=b.t||joining){const was=sig(recV(v)),f=(v.cvr?1:0)-(o.c||0),fix=x=>Math.max(0,v.pages?Math.min(v.pages+(v.cvr||0)-1,x+f):x);v.page=o.pg>0?fix(o.pg):0;v.done=!!o.dn;v.marks=(o.mk||[]).map(fix);v.last=o.l||0;const g=sig(recV(v));if(g!==was)n++;B['v|'+k]={g,t:o.t}}}
+  return n;
+}
+const canon=d=>JSON.stringify([d.s,d.v].map(o=>Object.keys(o).sort().map(k=>[k,Object.keys(o[k]).sort().map(q=>[q,o[k][q]])])));
+async function gh(u,o={}){const c=new AbortController(),w=setTimeout(()=>c.abort(),20000),x=await fetch(u,{cache:'no-store',signal:c.signal,...o,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+sy.key,...(o.body?{'Content-Type':'application/json'}:{})}}).catch(()=>{throw Error('Could not reach GitHub. It will try again later.')}).finally(()=>clearTimeout(w));if(x.status===401)throw Error('GitHub no longer accepts this key. It may have expired, so make a new one.');if(x.status===404||x.status===403&&!/rate limit/i.test(await x.clone().text()))throw Object.assign(Error('This key cannot use the sync file. Make one with “gist” ticked.'),{s:x.status});if(!x.ok)throw Error('GitHub did not answer. It will try again later.');return x.json()}
+async function pull(){const g=await gh(GH+'/'+sy.id),f=g.files?.[GF];if(!f)return null;const t=f.truncated?await(await fetch(f.raw_url,{cache:'no-store'})).text():f.content;const d=JSON.parse(t);if(!d.s||!d.v)throw Error('The sync file is damaged.');return d}
+const keepSy=()=>put('kv','sync',JSON.stringify(sy)).catch(()=>{});
+function sync(){if(!sy||!loaded)return Promise.resolve();if(syBusy){syAgain=true;return syBusy}clearTimeout(syT);return syBusy=sync1().finally(()=>{syBusy=null;if(syAgain){syAgain=false;soon(1500)}})}
+async function sync1(){
+  if(navigator.onLine===false){sy.err='';return say()}
+  try{
+    const joining=!sy.on;stamp();
+    if(!sy.id){for(let p=1;p<=10&&!sy.id;p++){const L=await gh(`${GH}?per_page=100&page=${p}`);sy.id=L.find(g=>g.files?.[GF])?.id;if(L.length<100)break}}
+    const there=sy.id?await pull().catch(x=>{if(x.s===404){sy.id='';return null}throw x}):null;stamp();
+    const local=mine();if(joining&&there)for(const p of['s','v'])for(const k in local[p])if(there[p][k]&&local[p][k].t<=1)local[p][k].t=-1;
+    if(joining&&there)for(const k in local.s)if(!there.s[k]&&!local.s[k].t)delete local.s[k];
+    const all=there?merge(local,there):local;
+    /* the book on screen is left alone until it is closed */
+    if(there&&$('reader').hidden&&!document.querySelector('dialog[open]:not(#sy)')&&!H){const n=apply(all,joining);sy.on=1;await flush();if(n&&!/^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName))draw()}else if(there&&joining){sy.on=0;soon(3000);return}
+    const out=there?canon(all):'';if(!there||out!==canon(there)){const files={[GF]:{content:JSON.stringify(all)}};if(sy.id)await gh(GH+'/'+sy.id,{method:'PATCH',body:JSON.stringify({files})});else sy.id=(await gh(GH,{method:'POST',body:JSON.stringify({description:'Manga shelf sync',public:false,files})})).id}
+    sy.on=1;sy.at=Date.now();sy.err='';
+  }catch(x){sy.err=/fetch|load failed|network/i.test(x.message)?'Could not reach GitHub. It will try again later.':x.message}
+  await keepSy();say();
+}
+const soon=(ms=6000)=>{if(!sy)return;clearTimeout(syT);syT=setTimeout(sync,ms)};
+function say(){const t=!sy?'':sy.err||(sy.at?'Synced '+new Date(sy.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Connecting…');$('syncs').textContent=t||'Keep progress and lists the same on iPhone and iPad';$('symsg').textContent=t;$('syoff').hidden=!!sy&&!/key/.test(sy.err||'');$('syoffb').hidden=!sy;$('syok').textContent=sy&&!/key/.test(sy.err||'')?'Sync now':'Connect'}
+$('syncb').onclick=()=>{say();$('sykey').value='';$('sy').showModal()};$('syno').onclick=()=>$('sy').close();
+$('syok').onclick=async()=>{const k=$('sykey').value.trim();if(!$('syoff').hidden){if(!k){$('symsg').textContent='Paste the key first.';return}const old=sy;sy={base:{},...(old||{}),key:k,err:''};$('sykey').value=''}$('syok').disabled=true;$('symsg').textContent='Syncing…';$('symsg').scrollIntoView({block:'nearest'});await sync();$('syok').disabled=false;if(!sy.on&&sy.err&&!sy.at){const e=sy.err;sy=null;await del('kv','sync');say();$('symsg').textContent=e.replace(' It will try again later.',' Check your internet and press Connect again.')}$('symsg').scrollIntoView({block:'nearest'})};
+$('syoffb').onclick=async()=>{clearTimeout(syT);await syBusy;sy=null;await del('kv','sync');say();toast('Sync is off on this device. Nothing was deleted.')};
+async function startSync(){try{const t=await get('kv','sync');if(t){sy=JSON.parse(t);say();sync()}}catch{}}
+document.addEventListener('visibilitychange',()=>{if(sy)document.hidden?sync():soon(300)});addEventListener('online',()=>soon(500));setInterval(()=>{if(sy&&!document.hidden&&$('reader').hidden)soon(0)},60000);
+
 /* backup */
 $('more').onclick=async()=>{$('bkt').value='';$('bk').showModal();const b=lib.vols.reduce((n,v)=>n+(v.lost?0:v.size||0),0);$('use').textContent=`${lib.vols.filter(v=>real(v)&&!v.lost).length} files on the shelf, ${gb(b)}`;const free=await room(),k=await keep();$('use').textContent+=(free!=null?`. About ${gb(free)} left for the app`:'')+(k===true?'. Protected from automatic cleanup.':k===false?'. This device has not promised to keep it, so copy a backup now and then.':'.')};
 $('bkno').onclick=()=>$('bk').close();
@@ -1109,7 +1183,7 @@ async function images(g,r=R){
 if(r.s.dir==='rtl')im.reverse();return im}
 async function read(v){
   if(v.slot)return slotSheet(v);
-  if(v.lost){toast('Add this file again to read it');return}
+  if(v.lost){toast('This one is not on this device yet. Add its file here to read it.');return}
   const s=lib.series.find(x=>x.id===v.sid);$('wait').hidden=false;$('wait').textContent='Opening…';show();
   try{if(db&&real(v)&&v.type==='zip'&&!v.sv){$('wait').textContent='Repairing this volume. Keep the app open.';if(!await mend(v))throw Error('This volume was not saved correctly. Add its ZIP again and choose Replace to keep your place.')}
     const f=await fileOf(v);if(!f)throw Error('The browser no longer has this file. Add it again.');const src=await source(v.type,f);if(real(v)&&v.type==='zip'&&src.n!==v.pages+(v.cvr||0))throw Error('This volume was not saved correctly. Add its ZIP again and choose Replace to keep your place.');if($('reader').hidden)return src.close?.();start(v,s,src)}
@@ -1117,7 +1191,7 @@ async function read(v){
 }
 function shut(){if(!R)return;clearTimeout(W1?.t);W1=null;R.io?.disconnect();trim(R,1,0);R.src.close?.();F?.el.remove();F=null}
 function show(){$('spread').replaceChildren();$('end').hidden=true;$('reader').hidden=false;$('reader').className='';document.body.style.overflow='hidden'}
-function hide(){if(R&&!R.v.demo&&R.src.n>1&&mode()!=='scroll'&&group().at(-1)===R.src.n-1){R.v.done=true;save();if(!R.cheer){const s=R.s;toast(party(s)?s.name+' complete!':vname(R.v)+' finished')}}wl?.release?.().catch(()=>{});wl=null;clearTimeout(at);auto=0;pgClose();sets(false);shut();R=null;tint('');$('reader').hidden=true;document.body.style.overflow='';draw()}
+function hide(){if(R&&!R.v.demo&&R.src.n>1&&mode()!=='scroll'&&group().at(-1)===R.src.n-1){R.v.done=true;save();if(!R.cheer){const s=R.s;toast(party(s)?s.name+' complete!':vname(R.v)+' finished')}}wl?.release?.().catch(()=>{});wl=null;clearTimeout(at);auto=0;pgClose();sets(false);shut();R=null;tint('');$('reader').hidden=true;document.body.style.overflow='';draw();if(sy)soon(800)}
 function start(v,s,src){
   shut();R={v,s,src,c:src.cvr||0,urls:{},wide:{},g:null,nb:{},seen:new Set(),page:Math.max(0,Math.min(v.done?0:v.page||0,src.n-1)),tick:0};if(v.done&&!v.demo){v.done=false;v.page=0}
   if(!v.demo){if(!s.status||s.status==='want'||s.status==='done')s.status='reading';v.last=s.last=Date.now();save();if(!lib.hint){lib.hint=1;hint()}}
@@ -1354,7 +1428,7 @@ navigator.serviceWorker?.register('sw.js').catch(()=>{});
   if(d)lib=good(d);else{for(const n of['JoJolion','Homunculus','Goodnight Punpun','Monster','Vagabond','The Climber','Berserk'])makeS(n,n==='Berserk'?'reading':'want');lib.series.forEach((s,i)=>s.added+=i)}
   for(const s of lib.series)s.art??=pick(s.name);
   if(d)await Promise.all([...lib.vols.map(v=>v.id),...lib.series.map(s=>'s'+s.id)].map(async k=>{const c=await get('covers',k).catch(()=>'');if(c)covers[k]=typeof c==='string'?c:URL.createObjectURL(c)}));
-  loaded=true;lib.size??='wide';addTest();sagaIn();oneList();sortLoose();paintColor();draw();repair();if(!db)toast('This browser will not save files here, so they last only until you close the page');
+  loaded=true;lib.size??='wide';addTest();sagaIn();oneList();sortLoose();paintColor();draw();repair();startSync();if(!db)toast('This browser will not save files here, so they last only until you close the page');
 })();
 }
 </script>
