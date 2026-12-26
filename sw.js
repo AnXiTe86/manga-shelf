@@ -5,6 +5,8 @@ self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.al
 self.addEventListener('activate',e=>e.waitUntil(caches.open(C).then(async c=>{for(const k of await c.keys())if(k.url.startsWith(location.origin)&&new URL(k.url).search)await c.delete(k)}).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url),own=u.origin===location.origin;
+  /* covers borrowed from the search, once saved, come from the device */
+  if(u.hostname==='media.kitsu.app'&&e.request.method==='GET'){e.respondWith(caches.open('manga-shelf-covers').then(c=>c.match(e.request.url)).then(r=>r||fetch(e.request)));return}
   if(e.request.method!=='GET'||!(own||/(fonts\.(googleapis|gstatic)|cdnjs\.cloudflare)\.com$/.test(u.hostname)))return;
   const key=own?u.origin+u.pathname:e.request;
   e.respondWith(caches.open(C).then(async c=>{

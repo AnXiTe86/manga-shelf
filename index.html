@@ -588,7 +588,7 @@ async function mendAll(){
   for(const v of L){const was=v.sv;let slow=setTimeout(()=>{if($('reader').hidden)toast(`Repairing ${vname(v).toLowerCase()}. Keep the app open.`)},700);const ok=await mend(v).catch(()=>false);clearTimeout(slow);ok?n++:bad++}
   if(bad)toast(`${bad} ${bad===1?'volume needs':'volumes need'} its ZIP added again. Choose Replace to keep your place.`);
 }
-let recov;document.addEventListener('error',e=>{const m=e.target;if(m.tagName!=='IMG'||!m.closest?.('.cover')||recov||!db)return;recov=setTimeout(async()=>{try{await Promise.all(Object.keys(covers).map(async k=>{const c=await get('covers',k);if(c instanceof Blob)covers[k]=URL.createObjectURL(c)}));if($('reader').hidden&&!document.querySelector('dialog[open]'))draw()}catch{}setTimeout(()=>recov=0,5000)},300)},true);
+let recov;document.addEventListener('error',e=>{const m=e.target;if(m.tagName!=='IMG'||m.dataset.s1||!m.closest?.('.cover')||m.closest('.fr')||recov||!db)return;recov=setTimeout(async()=>{try{await Promise.all(Object.keys(covers).map(async k=>{const c=await get('covers',k);if(c instanceof Blob)covers[k]=URL.createObjectURL(c)}));if($('reader').hidden&&!document.querySelector('dialog[open]'))draw()}catch{}setTimeout(()=>recov=0,5000)},300)},true);
 async function trimOld(){for(const[id,o,k]of[...lib.vols.map(v=>[v.id,v,'ar']),...lib.series.map(x=>['s'+x.id,x,'par'])]){if(!covers[id]||o.tr||!o[k])continue;try{if(o[k]<.62||o[k]>.72){const c=await coverOf(await(await fetch(covers[id])).blob());if(c&&Math.abs(c.ar-o[k])>.01){const t={};await setCover(id,t,c);o[k]=t.ar;if($('reader').hidden&&!document.querySelector('dialog[open]'))draw()}}o.tr=1;save()}catch{}}}
 async function repair(){await mendAll();await trimOld();for(const v of[...lib.vols]){if(v.lost||v.cu||covers[v.id]&&v.cv===2)continue;let src;try{const f=await fileOf(v);if(!f)continue;src=await source(v.type,f);
   if(src.cvr&&!v.cvr&&real(v)&&v.pages===src.n){v.cvr=1;v.pages=src.n-1}
@@ -692,7 +692,12 @@ const cov=(v,s)=>v&&covers[v.id]?pic(v.id):v?art2(artOf(s),s.id+(s.cut||0)+'v'+v
 const nowOf=s=>{const a=volsOf(s);return a.length&&a.every(v=>v.done)?a.at(-1):nextOf(s)};
 /* a series shows its first volume, unless told to follow the reader, use one volume, or use a picture */
 const coverVol=(s,m=s.cm)=>{const a=volsOf(s);return m==='now'?nowOf(s):a.find(v=>v.id===m)||a.find(v=>covers[v.id])||a[0]};
-const scov=(v,s)=>covers['s'+s.id]?pic('s'+s.id):cov(coverVol(s),s);
+/* a series with no files here borrows the cover from the search. Anything uploaded always shows its own */
+const netc=s=>s.info?.img&&!lib.vols.some(v=>v.sid===s.id&&!v.lost&&!v.slot)?`<img class="pic net" data-s1="${esc(s.id)}" src="${esc(s.info.img)}" alt="">`:'';
+const base1=(v,s)=>v&&covers[v.id]?pic(v.id):netc(s)||cov(v,s),scov=(v,s)=>covers['s'+s.id]?pic('s'+s.id):base1(coverVol(s),s);
+/* kept on the device, so it also shows without internet */
+const keepPic=async u=>{try{const c=await caches.open('manga-shelf-covers');if(u&&!await c.match(u))await c.put(u,await fetch(u,{mode:'no-cors'}))}catch{}};
+document.addEventListener('error',e=>{const m=e.target,s=m.dataset?.s1&&lib.series.find(x=>x.id===m.dataset.s1);if(s){const t=document.createElement('span');t.innerHTML=gen(s);m.replaceWith(...t.childNodes)}},true);
 const setC=(id,h)=>{$(id).innerHTML=h};
 
 /* The Mountain Letter: a short original manga, drawn by code, for trying the reader */
@@ -791,7 +796,7 @@ const inTab=(s,k)=>k==='test'?!!s.test:s.test?false:k==='all'||(k==='fav'?!!s.fa
 const bars=s=>{const q=prog(s);return`<span class="pbs">${sbar('Series',q)}${pbar(short(q.n),q.vol,1)}</span>`};
 /* the folder in the library, and the page inside it */
 let insaga=false,sagaY=0;
-const gcov=()=>{const P=sagaOf(),s=P.find(s=>covers['s'+s.id]||volsOf(s).some(v=>covers[v.id]))||P[0];return scov(0,s)};
+const gcov=()=>{const P=sagaOf(),s=P.find(s=>covers['s'+s.id]||volsOf(s).some(v=>covers[v.id]))||P.find(s=>s.status&&netc(s))||P.find(netc)||P[0];return scov(0,s)};
 function gcard(){const P=sagaOf(),a=P.flatMap(unitsOf),d=a.filter(v=>v.done).length;return`<button class="card" data-saga="1"><span class="fold"><span class="cs"><span class="cover">${gcov()}${a.length&&d<a.length?`<span class="tag">${a.length-d} left</span>`:''}</span></span></span><span><b>${esc(SAGA.name)}</b><small>${P.length} parts${a.length?`, ${d} of ${a.length} read`:''}</small></span></button>`}
 function drawG(){const P=sagaOf(),a=P.flatMap(unitsOf);$('gname').textContent=SAGA.name;$('ginfo').textContent=a.length?`${a.filter(v=>v.done).length} of ${a.length} read. Files sort themselves into the right part by name.`:'Open a part to add its files, or add them from anywhere. They sort themselves into the right part by name.';
   $('ggrid').innerHTML=P.map(s=>{const a=unitsOf(s),d=a.filter(v=>v.done).length;return`<button class="card" data-s="${esc(s.id)}"><span class="cs"><span class="cover">${scov(0,s)}${a.length&&d<a.length?`<span class="tag">${a.length-d} left</span>`:''}</span></span><span><b>${esc(s.name)}</b><small>${s.part?'Part '+s.part:'Extra'}, ${a.length?`${d} of ${a.length} read`:'no files yet'}</small></span>${a.length?bars(s):''}</button>`}).join('')}
@@ -886,7 +891,7 @@ async function kitsu(q,signal){
   const u=new URLSearchParams({'page[limit]':q?'16':'12',include:'categories,staff.person'});q?u.set('filter[text]',q):u.set('sort','popularityRank');
   const x=await fetch(KIT+u,{signal,headers:{Accept:'application/vnd.api+json'}});if(!x.ok)throw Error('busy');const d=await x.json(),inc={};for(const i of d.included||[])inc[i.type+i.id]=i;
   return(d.data||[]).filter(m=>m.attributes.subtype!=='novel'&&m.attributes.ageRating!=='R18').map(m=>{const a=m.attributes,rel=k=>(m.relationships?.[k]?.data||[]).map(y=>inc[y.type+y.id]).filter(Boolean),t=a.titles||{},by=[...new Set(rel('staff').concat(rel('mangaStaff')).filter(y=>/story|art|author|creator/i.test(y.attributes?.role||'')).map(y=>inc['people'+y.relationships?.person?.data?.id]?.attributes?.name).filter(Boolean))].slice(0,2);
-    return{name:t.en_us||t.en||a.canonicalTitle,all:[...new Set([a.canonicalTitle,...Object.values(t),...(a.abbreviatedTitles||[])].filter(Boolean))],img:a.posterImage?.small||'',info:{k:m.id,by:by.join(' and '),y:(a.startDate||'').slice(0,4),st:KST[a.status]||'',n:a.volumeCount||0,c:a.chapterCount||0,g:rel('categories').map(y=>y.attributes?.title).filter(Boolean).slice(0,4),d:(a.synopsis||'').replace(/\s*[\[(](source|written by)[^\])]*[\])]\s*$/i,'').trim().slice(0,1500)}}});
+    return{name:t.en_us||t.en||a.canonicalTitle,all:[...new Set([a.canonicalTitle,...Object.values(t),...(a.abbreviatedTitles||[])].filter(Boolean))],img:a.posterImage?.small||a.posterImage?.original||'',info:{img:a.posterImage?.large||a.posterImage?.medium||a.posterImage?.small||a.posterImage?.original||'',k:m.id,by:by.join(' and '),y:(a.startDate||'').slice(0,4),st:KST[a.status]||'',n:a.volumeCount||0,c:a.chapterCount||0,g:rel('categories').map(y=>y.attributes?.title).filter(Boolean).slice(0,4),d:(a.synopsis||'').replace(/\s*[\[(](source|written by)[^\])]*[\])]\s*$/i,'').trim().slice(0,1500)}}});
 }
 const meta1=i=>[i.by,i.y,i.st,i.n?i.n+(i.n===1?' volume':' volumes'):i.c?i.c+(i.c===1?' chapter':' chapters'):''].filter(Boolean).join(', ');
 let fT,fC,fL=[],fFor=null,fLast=null;
@@ -900,19 +905,27 @@ const onShelf=m=>{for(const n of[m.name,...m.all]){const s=findS(n)||(/part\s*\d
 function showFound(){own();$('fres').innerHTML=fL.map((m,i)=>{const s=onShelf(m);return`<article class="fr"><span class="cover">${m.img?`<img src="${esc(m.img)}" alt="" loading="lazy">`:gen({id:m.info.k,art:pick(m.name),cut:0})}</span><div><h3>${esc(m.name)}</h3><p>${esc(meta1(m.info))}</p><p class="sy">${esc(m.info.d)}</p><button data-i="${i}" ${fFor||!s||!inRead(s)&&s.status!=='reading'&&s.status!=='done'?'data-ic="plus" class="main"':'data-ic="check"'}>${fFor?'Use this one':!s||!inRead(s)&&!/^(reading|done)$/.test(s.status)?'Add to Read list':inRead(s)?'On your Read list':'On your shelf'}</button></div></article>`}).join('')}
 $('fq').oninput=()=>{clearTimeout(fT);fT=setTimeout(()=>find($('fq').value.trim()),450)};$('fq').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(fT);find($('fq').value.trim());e.target.blur()}};
 /* puts something on the Read list, whether or not its files are here */
-function toRead(s){s.status='want';save();showFound();toast(dname(s)+' is on your Read list')}
+function toRead(s){s.status='want';save();showFound();if(netc(s))keepPic(s.info.img);else learn(s);toast(dname(s)+' is on your Read list')}
 $('fown').onclick=()=>{const n=$('fq').value.trim();if(!n)return;toRead(findS(n)||makeS(n,''))};
 const own=()=>{const q=$('fq').value.trim(),s=q&&findS(q);$('fown').hidden=!q||!!fFor||!!s&&inRead(s)||fL.some(m=>[m.name,...m.all].some(n=>key(n)===key(q)));$('fown').textContent=`Add “${q}” to Read list by name`};
 $('fres').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=fL[b.dataset.i],s=onShelf(m);
-  if(fFor){const f=fFor;fFor=null;f.info=m.info;save();return openS(f.id)}
+  if(fFor){const f=fFor;fFor=null;f.info=m.info;keepPic(m.info.img);save();return openS(f.id)}
   if(s){s.info??=m.info;if(!inRead(s)&&!/^(reading|done)$/.test(s.status))return toRead(s);save();return openS(s.id)}
   const n=makeS(m.name,'want');n.info=m.info;toRead(n)};
 /* fills in a series by its name, and only when the name matches exactly */
-const asked={};
+const asked={},matches=(s,m)=>s.info?.k?m.info.k===s.info.k:s.part?[m.name,...m.all].some(n=>/part\s*\d/i.test(n)&&partOf(n)===s.part):[m.name,...m.all].some(n=>key(n)===key(s.name));
+const inTitle=(s,m)=>[m.name,...m.all].some(n=>/[:–~]| - /.test(n)&&n.split(/[:–~]| - /).slice(1).some(x=>key(x.replace(/^\s*part \d+\s*[-–:]?\s*/i,''))===key(s.name)));
+const lacks=s=>!s.test&&(!s.info||s.info.img==null)&&!/^(unsorted|my scans)$/i.test(s.name)&&!(s.nof>Date.now()-6048e5);
 async function learn(s){
-  if(s.test||s.info||asked[s.id]||navigator.onLine===false||/^(unsorted|my scans)$/i.test(s.name))return;asked[s.id]=1;
-  try{const L=await kitsu(s.part?SAGA.name+' '+s.name:s.name),k=key(s.name),m=s.part?L.find(m=>[m.name,...m.all].some(n=>/part\s*\d/i.test(n)&&partOf(n)===s.part)):L.find(m=>[m.name,...m.all].some(n=>key(n)===k))||L.find(m=>[m.name,...m.all].some(n=>/[:–~]| - /.test(n)&&n.split(/[:–~]| - /).slice(1).some(x=>key(x.replace(/^\s*part \d+\s*[-–:]?\s*/i,''))===k)));if(!m||!lib.series.includes(s))return;s.info=m.info;save();if(cur===s&&$('reader').hidden&&!document.querySelector('dialog[open]'))drawInfo(s)}catch{delete asked[s.id]}
+  if(!lacks(s)||asked[s.id]||navigator.onLine===false)return;asked[s.id]=1;
+  try{const L=await kitsu(s.part?SAGA.name+' '+s.name:s.name),m=L.find(m=>matches(s,m))||!s.info&&!s.part&&L.find(m=>inTitle(s,m));if(!lib.series.includes(s))return;
+    if(m){s.info=m.info;delete s.nof}else if(s.info)s.info.img='';else s.nof=Date.now();save();
+    if(netc(s))keepPic(s.info.img);if($('reader').hidden&&!document.querySelector('dialog[open]')&&!H&&view!=='find'&&!/^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName))cur===s&&!netc(s)?drawInfo(s):draw()}
+  catch{delete asked[s.id]}
 }
+/* goes through the shelf by itself, one series at a time */
+let lrn=0;async function learnAll(){if(lrn)return;lrn=1;try{for(const s of[...lib.series].sort((a,b)=>(b.status!=='')-(a.status!=='')))if(lacks(s)&&!asked[s.id]){if(navigator.onLine===false)break;await learn(s);await new Promise(r=>setTimeout(r,500))}for(const s of lib.series)if(netc(s))await keepPic(s.info.img)}finally{lrn=0}}
+addEventListener('online',()=>setTimeout(learnAll,1500));
 function drawInfo(s){const i=s.info;$('info').hidden=!!s.test;$('ifix').textContent=i?'Wrong manga?':'Find info for this manga';if(!i){$('imeta').textContent=$('itext').textContent='';$('imore').hidden=true;return}$('imeta').textContent=[meta1(i),(i.g||[]).join(', ')].filter(Boolean).join('. ');$('itext').textContent=i.d||'';$('info').classList.remove('all');$('imore').textContent='More';$('imore').hidden=(i.d||'').length<220}
 $('imore').onclick=()=>{$('imore').textContent=$('info').classList.toggle('all')?'Less':'More'};
 $('ifix').onclick=()=>{const s=cur;insaga=false;fFor=s;fL=[];$('fq').value=s.name;find(s.name);glide(()=>{cur=null;view='find';draw();scrollTo(0,0)})};
@@ -993,7 +1006,7 @@ $('rvok').onclick=async()=>{
   }
   saving=false;$('items').inert=false;lock?.release?.().catch(()=>{});draw();const left=rows.length-ok-fails.length;
   if(fails.length){$('rvp').hidden=true;$('rvno').textContent='Close';$('items').innerHTML='';$('rvs').textContent=`Added ${ok} of ${rows.length}. These did not save, and nothing else was changed:`;$('rvw').hidden=false;$('rvw').textContent=fails.join('. ')+'.';todo=[];return}
-  const fresh=lib.series.filter(x=>!had.has(x)&&!x.test);fresh.forEach(learn);if(fresh.length===1&&!cur&&ok)openS(fresh[0].id);
+  const fresh=lib.series.filter(x=>!had.has(x)&&!x.test);learnAll();if(fresh.length===1&&!cur&&ok)openS(fresh[0].id);
   todo=[];$('review').close();toast(stop?`Stopped. ${ok} added, ${left} left out.`:`Added ${ok} to your shelf`+(db?'':'. They will be gone when you close this page.'));
 };
 
@@ -1028,13 +1041,13 @@ const coverUI=s=>`<div style="display:grid;grid-template-columns:120px minmax(0,
 /* cover choices are held here until Save */
 function coverPick(s){
   /* pic: null keeps the current picture, '' removes it, otherwise a new one */
-  const k='s'+s.id,c={art:s.art,cut:s.cut||0,pic:null,art1:false,cm:s.cm||'first'},has=()=>c.pic===null?!!covers[k]:!!c.pic,show=()=>{const v=coverVol(s,c.cm);if(c.pic)setC('ecv',picH(URL.createObjectURL(c.pic.b),c.pic.ar));else if(c.pic===null&&covers[k])setC('ecv',pic(k));else if(c.art1||!v)setC('ecv',gen({id:s.id,...c}));else setC('ecv',cov(v,s));$('eauto').hidden=!has()&&!c.art1};show();
+  const k='s'+s.id,c={art:s.art,cut:s.cut||0,pic:null,art1:false,cm:s.cm||'first'},has=()=>c.pic===null?!!covers[k]:!!c.pic,show=()=>{const v=coverVol(s,c.cm);if(c.pic)setC('ecv',picH(URL.createObjectURL(c.pic.b),c.pic.ar));else if(c.pic===null&&covers[k])setC('ecv',pic(k));else if(c.art1||!v&&!netc(s))setC('ecv',gen({id:s.id,...c}));else setC('ecv',base1(v,s));$('eauto').hidden=!has()&&!c.art1};show();
   if($('ecm'))$('ecm').onchange=e=>{c.cm=e.target.value;c.pic='';c.art1=false;show()};
   $('eart').onclick=()=>{c.pic='';c.art1=true;c.cut++;c.art=KEYS[(KEYS.indexOf(c.art)+1)%KEYS.length];show()};
   $('eauto').onclick=()=>{c.pic='';c.art1=false;$('epic').value='';show()};
   $('epic').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await coverOf(f);if(t){c.pic=t;c.art1=false;show()}else toast('That picture could not be opened')};
   return async()=>{s.art=c.art;s.cut=c.cut;if(c.cm==='first')delete s.cm;else s.cm=c.cm;
-    if(c.art1&&volsOf(s).some(v=>covers[v.id])){const t=await raster(scene(artOf(s),s.id+(s.cut||0)));if(t)c.pic={b:await(await fetch(t)).blob(),ar:0}}
+    if(c.art1&&(volsOf(s).some(v=>covers[v.id])||netc(s))){const t=await raster(scene(artOf(s),s.id+(s.cut||0)));if(t)c.pic={b:await(await fetch(t)).blob(),ar:0}}
     try{if(c.pic){const o={};await setCover(k,o,c.pic);s.par=o.ar;s.tr=1}else if(c.pic===''&&covers[k]){await noCover(k,{});delete s.par}}catch{toast('The cover could not be saved')}};
 }
 const raster=(svg,ok)=>thumb(new Blob([ok?svg:svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" ')],{type:'image/svg+xml'}));
@@ -1096,7 +1109,7 @@ async function sync1(){
     if(joining&&there)for(const k in local.s)if(!there.s[k]&&!local.s[k].t)delete local.s[k];
     const all=there?merge(local,there):local;
     /* the book on screen is left alone until it is closed */
-    if(there&&$('reader').hidden&&!document.querySelector('dialog[open]:not(#sy)')&&!H){const n=apply(all,joining);sy.on=1;await flush();if(n&&!/^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName))draw()}else if(there&&joining){sy.on=0;soon(3000);return}
+    if(there&&$('reader').hidden&&!document.querySelector('dialog[open]:not(#sy)')&&!H){const n=apply(all,joining);sy.on=1;await flush();if(n)learnAll();if(n&&!/^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName))draw()}else if(there&&joining){sy.on=0;soon(3000);return}
     const out=there?canon(all):'';if(!there||out!==canon(there)){const files={[GF]:{content:JSON.stringify(all)}};if(sy.id)await gh(GH+'/'+sy.id,{method:'PATCH',body:JSON.stringify({files})});else sy.id=(await gh(GH,{method:'POST',body:JSON.stringify({description:'Manga shelf sync',public:false,files})})).id}
     sy.on=1;sy.at=Date.now();sy.err='';
   }catch(x){sy.err=/fetch|load failed|network/i.test(x.message)?'Could not reach GitHub. It will try again later.':x.message}
@@ -1428,7 +1441,7 @@ navigator.serviceWorker?.register('sw.js').catch(()=>{});
   if(d)lib=good(d);else{for(const n of['JoJolion','Homunculus','Goodnight Punpun','Monster','Vagabond','The Climber','Berserk'])makeS(n,n==='Berserk'?'reading':'want');lib.series.forEach((s,i)=>s.added+=i)}
   for(const s of lib.series)s.art??=pick(s.name);
   if(d)await Promise.all([...lib.vols.map(v=>v.id),...lib.series.map(s=>'s'+s.id)].map(async k=>{const c=await get('covers',k).catch(()=>'');if(c)covers[k]=typeof c==='string'?c:URL.createObjectURL(c)}));
-  loaded=true;lib.size??='wide';addTest();sagaIn();oneList();sortLoose();paintColor();draw();repair();startSync();if(!db)toast('This browser will not save files here, so they last only until you close the page');
+  loaded=true;lib.size??='wide';addTest();sagaIn();oneList();sortLoose();paintColor();draw();repair();startSync();setTimeout(learnAll,2500);if(!db)toast('This browser will not save files here, so they last only until you close the page');
 })();
 }
 </script>
