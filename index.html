@@ -1058,16 +1058,24 @@ function nowTo(i,d){
   el.addEventListener('click',e=>{if(moved&&e.detail){e.stopPropagation();e.preventDefault()}moved=false},true);
   el.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY)||e.target.closest('#nlrow')||nowAll().length<2)return;e.preventDefault();clearTimeout(wt);wt=setTimeout(()=>{wx=0;wl=0},180);wx+=e.deltaX;if(!wl&&Math.abs(wx)>40){wl=1;const d=Math.sign(wx);nowTo(at()+d,d)}},{passive:false});
   $('nowdots').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const i=+b.dataset.n,a=at();if(i!==a)nowTo(i,i>a?1:-1)}}
-/* no Scribble in here. iPadOS has no switch for it on a web page, but it lets go of a Pencil stroke whose movement the box takes for itself.
-   Only the Pencil, only on boxes for typing. A tap still puts the cursor in, and a drag still scrolls the page */
-{const F='input:not([type=range]):not([type=checkbox]):not([type=file]):not([type=hidden]),textarea',seen=new WeakSet();let k=null;
-  const pen=e=>[...e.touches,...e.changedTouches].find(t=>t.touchType==='stylus'),box=n=>{for(let p=n.parentElement;p;p=p.parentElement){if(p.scrollHeight>p.clientHeight+1&&/auto|scroll/.test(getComputedStyle(p).overflowY))return p}return document.scrollingElement};
-  const own=n=>{if(seen.has(n))return;seen.add(n);
-    n.addEventListener('touchstart',e=>{const t=e.touches.length===1&&pen(e);k=t?{n,x:t.clientX,y:t.clientY,l:t.clientY,far:false,b:null}:null},{passive:true});
-    n.addEventListener('touchmove',e=>{const t=pen(e);if(!t||!k)return;if(e.cancelable)e.preventDefault();if(!k.far&&Math.hypot(t.clientX-k.x,t.clientY-k.y)>8){k.far=true;k.b=box(n)}if(k.far){k.b.scrollBy(0,k.l-t.clientY);k.l=t.clientY}},{passive:false});
-    n.addEventListener('touchend',e=>{if(!k)return;const q=k;k=null;if(q.far){if(e.cancelable)e.preventDefault()}else if(document.activeElement!==n)n.focus({preventScroll:true})},{passive:false});
-    n.addEventListener('touchcancel',()=>{k=null})};
-  const all=r=>{if(r.matches?.(F))own(r);r.querySelectorAll?.(F).forEach(own)};all(document);new MutationObserver(L=>{for(const m of L)for(const n of m.addedNodes)if(n.nodeType===1)all(n)}).observe(document.documentElement,{childList:true,subtree:true})}
+/* no Scribble in here. Safari offers it on any box that can be typed in at that moment and passes over the ones that are read-only, so once a Pencil
+   has been used here every box stays read-only until a finger, the trackpad or the keyboard asks for it, and is locked again after */
+{const F='input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),textarea';let pen=false,by='',busy=false,said=false,t0=null;
+  try{pen=localStorage.getItem('pen')==='1'}catch{}
+  const fld=n=>n?.matches?.(F)?n:null,lockAll=r=>{if(fld(r)&&r!==document.activeElement)r.readOnly=true;r.querySelectorAll?.(F).forEach(n=>{if(n!==document.activeElement||by==='pen')n.readOnly=true})};
+  const open=n=>{if(!n.readOnly||busy)return;busy=true;n.readOnly=false;if(document.activeElement===n)n.blur();n.focus({preventScroll:true});busy=false};
+  const isPen=()=>{by='pen';const a=fld(document.activeElement);if(a&&!a.readOnly)a.blur();if(!pen){pen=true;try{localStorage.setItem('pen','1')}catch{}lockAll(document)}};
+  document.addEventListener('pointerover',e=>{if(e.pointerType==='pen')isPen()},true);
+  document.addEventListener('pointerdown',e=>{if(e.pointerType==='pen')isPen();else by=e.pointerType},true);
+  document.addEventListener('touchstart',e=>{const t=e.touches[0];if(t?.touchType==='stylus')isPen();t0=t&&e.touches.length===1?{x:t.clientX,y:t.clientY}:null},{capture:true,passive:true});
+  const tap=(e,x,y)=>{const n=fld(e.target);if(!pen||!n||!t0||Math.hypot(x-t0.x,y-t0.y)>10)return;if(by!=='pen')open(n);else if(n.readOnly&&!said){said=true;toast('Tap with a finger to type')}};
+  document.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(t){if(t.touchType==='stylus')by='pen';tap(e,t.clientX,t.clientY)}},{capture:true,passive:true});
+  document.addEventListener('mousedown',e=>{if(by==='mouse')t0={x:e.clientX,y:e.clientY}},true);document.addEventListener('mouseup',e=>{if(by==='mouse')tap(e,e.clientX,e.clientY)},true);
+  document.addEventListener('click',e=>{const n=fld(e.target.closest?.('label')?.control);if(pen&&n&&by!=='pen')open(n)},true);
+  document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||/^(Shift|Meta|Control|Alt|Escape|CapsLock)$/.test(e.key))return;by='key';const n=fld(document.activeElement);if(pen&&n)open(n)},true);
+  document.addEventListener('focusin',e=>{const n=fld(e.target);if(pen&&n&&by==='key')open(n)});
+  document.addEventListener('focusout',e=>{const n=fld(e.target);if(pen&&n&&!busy)n.readOnly=true});
+  if(pen)lockAll(document);new MutationObserver(L=>{if(pen)for(const m of L)for(const n of m.addedNodes)if(n.nodeType===1)lockAll(n)}).observe(document.documentElement,{childList:true,subtree:true})}
 function drawNow(){
   if(lib.pin&&lib.series.find(s=>s.id===lib.pin)?.status!=='reading')delete lib.pin;
   const a=nowVol(),s=a&&lib.series.find(x=>x.id===a.sid),v=a;
