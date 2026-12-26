@@ -134,7 +134,7 @@ button{transition:background-color .15s,color .15s}
 <main class="wrap" id="group" hidden><div class="row" style="padding-top:18px"><button id="gback" data-ic="back">Back</button></div><div class="vh"><h2 id="gname"></h2></div><p class="lead" id="ginfo"></p><div id="ggrid" class="ggrid"></div></main>
 <main class="wrap" id="rank" hidden><div class="vh"><h2>Ranking</h2></div><p class="lead">Your stars and notes, best first.</p><div id="rk"></div></main>
 <main class="wrap" id="find" hidden><div class="vh"><h2>Find manga</h2></div><input id="fq" type="search" placeholder="Search any manga by name" aria-label="Search any manga by name" autocomplete="off" enterkeyhint="search"><p id="fmsg" role="status"></p><button id="fown" data-ic="plus" hidden></button><div id="fres"></div><p id="fend" role="status"></p><p id="fby">Manga info from Kitsu. Searching needs internet, and your shelf works without it.</p></main>
-<main class="wrap" id="you" hidden><div class="vh"><h2>Your reading</h2></div><div class="two"><section id="stats" aria-label="Your reading"><div id="goal"><div id="ring"></div><div><b id="s1"></b><span id="s1t"></span></div><p id="pace" hidden></p></div><div><b id="s2"></b><span>pages in 7 days</span></div><div><b id="s3"></b><span>day streak</span></div><div><b id="s4"></b><span>volumes read</span></div><div><b id="s5"></b><span>pages in all</span></div><div><b id="s6"></b><span>longest streak</span></div><div><b id="s7"></b><span>most in one day</span></div><button id="recap" hidden><span><b></b><small>Tap to see it, and save it as a picture</small></span></button><div id="week" role="img"></div><div id="heatbox"><span>Last 18 weeks</span><div id="heat" role="img"></div><div id="heatm" aria-hidden="true"></div></div><div id="topbox" hidden><span>Most read</span><div id="topl"></div></div><div id="milebox"><span>Milestones</span><div id="miles"></div></div></section>
+<main class="wrap" id="you" hidden><div class="vh"><h2>Your reading</h2></div><div class="two"><section id="stats" aria-label="Your reading"><div id="goal"><div id="goalbg" aria-hidden="true"></div><div id="ring"></div><div><b id="s1"></b><span id="s1t"></span></div><p id="pace" hidden></p></div><div><b id="s2"></b><span>pages in 7 days</span></div><div><b id="s3"></b><span>day streak</span></div><div><b id="s4"></b><span>volumes read</span></div><div><b id="s5"></b><span>pages in all</span></div><div><b id="s6"></b><span>longest streak</span></div><div><b id="s7"></b><span>most in one day</span></div><button id="recap" hidden><span><b></b><small>Tap to see it, and save it as a picture</small></span></button><div id="weekbox"><div id="week" role="group" aria-label="Pages per day"></div><div id="wkd" aria-live="polite"></div></div><div id="heatbox"><span>Last 18 weeks</span><div id="heat" role="img"></div><div id="heatm" aria-hidden="true"></div></div><div id="topbox" hidden><span>Most read</span><div id="topl"></div></div><div id="milebox"><span>Milestones</span><div id="miles"></div></div></section>
 <section aria-labelledby="moreh"><h3 id="moreh">Tools and settings</h3><div id="mlist"><button id="guide" data-ic="book">How to read<span>A six-page practice manga that shows the controls</span></button><button id="surprise" data-ic="shuffle">Pick something for me<span>Spins your shelf and stops on something to read</span></button><button id="topanels" data-ic="send">Send to Panels<span>Save your sorted shelf as a folder for the Panels app</span></button><button id="prefs" data-ic="tune">Goal and look<span>Pages a day, dark or light, and color</span></button><button id="more" data-ic="safe">Backup and storage<span>Copy or restore your progress, and see space used</span></button><button id="syncb" data-ic="undo">Sync my devices<span id="syncs">Keep progress and lists the same on iPhone and iPad</span></button><button class="fs" data-ic="full" hidden>Full screen</button></div></section></div></main>
 <main class="wrap" id="library" hidden>
 <div class="vh"><h2>Library</h2></div>
@@ -188,6 +188,7 @@ dialog .foot{margin-top:18px;justify-content:flex-end}
 <dialog id="sy" aria-labelledby="syh"><h2 id="syh" tabindex="-1" autofocus>Sync my devices</h2><div id="syoff"><p>Keeps progress, bookmarks, ratings, notes and list order the same on every device, using a small file in your own GitHub account. Books are too big to sync, so add their ZIPs once on each device.</p><ol><li><a id="sylink" href="https://github.com/settings/tokens/new?scopes=gist&description=Manga%20shelf%20sync" target="_blank" rel="noopener">Make a key on GitHub</a>. Only “gist” should be ticked. Choose how long it lasts, then press Generate token.</li><li>Copy the key and paste it here. Start with the device that has your progress.</li><li>Paste the same key on your other device.</li></ol><input id="sykey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the key" aria-label="GitHub key"><p>The key stays on this device and is only sent to GitHub. The file is unlisted, but anyone who had its exact link could read it.</p></div><p id="symsg" role="status"></p><div class="row foot"><button id="syoffb" hidden>Turn off</button><button id="syno" data-ic="x">Close</button><button id="syok" data-ic="check" class="main">Connect</button></div></dialog>
 <div id="cm" class="menu" role="menu" aria-label="Quick choices" hidden></div>
 <div id="nsm" role="menu" aria-label="New series" hidden><button role="menuitem" id="nsfind" data-ic="find">Search for a series</button><button role="menuitem" id="nshand" data-ic="edit">Add a series by hand</button></div>
+<dialog id="pv" aria-labelledby="pvt"><div id="pvbg" aria-hidden="true"></div><button id="pvx" data-ic="x" aria-label="Close"></button><div id="pvm"><div class="cover" id="pvc"></div><div><h2 id="pvt" tabindex="-1" autofocus></h2><p id="pvi"></p><p id="pvw"></p><div id="pvp"></div></div></div><p id="pvd"></p><div class="row foot"><button id="pv2"></button><button id="pv1" class="main"></button></div></dialog>
 <dialog id="yb" aria-label="Your year in manga"><img id="ybi" alt=""><div class="row foot"><button id="ybx" data-ic="x">Close</button><button id="ybs" data-ic="send" class="main">Save or share</button></div></dialog>
 <dialog id="cr" aria-labelledby="crh"><h2 id="crh" tabindex="-1" autofocus></h2><div id="crb"><div id="crs"><img id="cri" alt="" draggable="false"><p id="crn" hidden>No picture yet. Upload one or choose a page.</p></div><div id="crt"><p>Drag the picture to place it. Pinch or use the slider to zoom.</p><input id="crz" type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><label class="filebtn">Upload a picture<input id="crf" type="file" accept="image/*" aria-label="Upload a cover picture"></label><button id="crp" data-ic="image">Choose a page</button><button id="cra" data-ic="undo">Automatic cover</button></div></div><div id="crg" hidden></div><div class="row foot"><button id="crx" data-ic="x">Cancel</button><button id="cro" data-ic="check" class="main">Use this</button></div></dialog>
 <dialog id="spin" aria-labelledby="spt"><div id="spg" aria-hidden="true"></div><div id="spw" aria-hidden="true"></div><div id="spc" hidden><small id="spl"></small><h2 id="spt" tabindex="-1"></h2><p id="spm"></p><div class="row"><button id="spno">Not now</button><button id="spgo" data-ic="play" class="main"></button></div><button id="spalt" hidden></button></div></dialog>
@@ -402,6 +403,16 @@ dialog{padding:20px;border-radius:26px}dialog .foot{bottom:-20px;margin:16px -20
 #cub{flex:none;width:54px;min-width:54px;height:32px;min-height:32px;padding:0;border-radius:99px;position:relative;background:light-dark(#0000002b,#ffffff2b);transition:background .2s}#cub::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0005;transition:transform .2s cubic-bezier(.3,1.3,.4,1)}#cub[aria-checked=true]{background:#34c759}#cub[aria-checked=true]::after{transform:translateX(22px)}
 #fresh{display:grid;gap:10px;margin-top:22px}#fresh[hidden]{display:none}#fresh>div{display:flex;align-items:center;gap:8px;padding:10px;border-radius:22px;background:light-dark(#e3f6e8,#17331f)}#fresh button{background:none;color:var(--ink)}#fresh [data-s]{flex:1;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;text-align:left;padding:0;border-radius:14px}#fresh .cover{border-radius:7px}#fresh b{display:block;font-size:17px}#fresh small{color:var(--mute);font-weight:500;font-size:15px}#fresh [data-x]{width:44px;min-width:44px;padding:0}
 .tag.new{background:#2fae52;color:#fff}
+#stats>div#weekbox{display:block;grid-column:1/-1;padding:18px 20px 16px}#week{gap:8px;min-height:0;height:150px;align-items:stretch}#week button{flex:1;min-width:0;min-height:0;padding:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:0;background:none;border-radius:10px;color:var(--mute);font-size:14px;font-weight:500;text-align:center}#week small{height:18px;line-height:18px;margin:0 0 3px}#week button>span{flex:1;min-height:0;display:flex;align-items:flex-end;margin-bottom:7px}#week i{flex:1;margin:0;min-height:4px;border-radius:7px;opacity:.28;transition:opacity .2s}#week button[aria-pressed=true]{color:var(--ink);font-weight:700}#week button[aria-pressed=true] i{opacity:1}
+#wkd{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;margin-top:14px;min-height:44px;font-size:15px;color:var(--mute)}#stats #wkd b{font:700 15px/1.4 'Zen Kaku Gothic New',system-ui,sans-serif;color:var(--ink)}#wkd>span{display:inline-flex;align-items:center;gap:9px}#wkd .cover{width:28px;border-radius:4px}#wkd small{color:var(--ink);font-weight:700;font-size:15px}
+#stats>#goal{position:relative;overflow:hidden;isolation:isolate}#goalbg{position:absolute;inset:-40px;z-index:-1;filter:blur(34px) saturate(1.25);opacity:.38}#goalbg>*{width:100%;height:100%;object-fit:cover}#goalbg:empty{display:none}#goalbg::after{content:'';position:absolute;inset:0;background:light-dark(#efe9ebb8,#0000)}
+@media(min-width:700px){#stats #heatbox{display:grid;grid-template-columns:minmax(0,1fr)}#heat{gap:5px}#heat i{aspect-ratio:auto!important;width:100%;height:22px}}
+@media(max-width:940px){#wantbar{flex-wrap:wrap;gap:12px}#wantbar .row{flex-wrap:wrap}}
+.evr{flex-wrap:nowrap}.evr label{min-width:0}@media(max-width:600px){.evr{flex-wrap:wrap}.evr label:first-child{flex:1 1 55%!important}.evr label:last-child{flex:1 1 100%!important}.fr>div>button.main,.fr>div>button[data-i]{padding-inline:14px}.fr>div>button.trash{margin-left:2px}}
+@media(min-width:1000px){#rk .rks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rks:first-child .rrow:nth-child(1) .no1{color:light-dark(#b88a00,#ffd23f)}.rks:first-child .rrow:nth-child(2) .no1{color:light-dark(#7a818a,#c9d0d8)}.rks:first-child .rrow:nth-child(3) .no1{color:light-dark(#a5673a,#dc9a68)}
+#pv{width:min(600px,calc(100vw - 24px));isolation:isolate}#pvbg{position:absolute;inset:0 0 auto;height:260px;z-index:-1;overflow:hidden;opacity:.5;-webkit-mask:linear-gradient(#000,#0000);mask:linear-gradient(#000,#0000)}#pvbg>*{width:100%;height:100%;object-fit:cover;filter:blur(30px) saturate(1.3);transform:scale(1.3)}#pvm{display:grid;grid-template-columns:172px minmax(0,1fr);gap:22px;align-items:end}#pvm .cover{box-shadow:0 18px 36px -10px #000a}#pv h2{margin:0 0 8px;font-size:30px;line-height:1.12;overflow-wrap:anywhere;padding-right:34px;outline:none}#pvi{margin:0;white-space:pre-line;font-size:15px;line-height:1.5;color:color-mix(in srgb,var(--ink) 78%,transparent)}#pvw{margin:10px 0 0;font-weight:700;font-size:15px}#pvp:empty{display:none}#pvp{margin-top:10px}#pvd{margin:20px 0 0;font-size:16px;line-height:1.6;white-space:pre-line}#pvx{position:absolute;top:16px;right:16px;width:44px;min-width:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;z-index:3}
+@media(max-width:600px){#pvm{grid-template-columns:118px minmax(0,1fr);gap:16px}#pv h2{font-size:23px}#pv .foot button{flex:1 1 auto}}
 #nuno{margin-top:14px;padding:26px 24px;border-radius:24px;background:var(--soft);text-align:center}#nuno[hidden],#wheel[hidden],#nuall[hidden]{display:none}#nuno p{margin:0 auto 16px;max-width:46ch;color:var(--mute)}#nuno .row{justify-content:center}
 /* adding files is a plain plus on every screen */
 #hero .top button#add2,#shead #sadd{flex:none;font-size:0;gap:0;padding:0;width:50px;min-width:50px;height:50px;min-height:50px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}#hero .top button#add2::before,#shead #sadd::before{width:25px;height:25px;margin:0}@media(max-width:940px){#shead #sadd{width:46px;min-width:46px;height:46px;min-height:46px}}
@@ -729,11 +740,11 @@ const vname=v=>v.num==null?v.name:(v.kind==='ch'?'Chapter ':v.ed?ED[v.ed]+' volu
 const bare=n=>!/(^|[\s\-.,_])(volumes?|vol|v)[\s._]*\d/i.test(n);
 const loose=(name,num,s,skip)=>{const n=lib.vols.filter(v=>v.sid===s?.id&&v!==skip&&v.kind!=='ch'&&v.num!=null&&!bare(v.name)).map(v=>v.num);return num!=null&&n.length>0&&bare(name)&&num>Math.max(...n)+50};
 /* a series with nothing read any more goes back to the Read list */
-const unread=s=>{if(!s||s.test||!/^(reading|done)$/.test(s.status))return;const a=volsOf(s);if(a.length&&a.every(v=>!v.done&&!(v.page>0))){s.status=s.nl?'':'want';s.last=0;for(const v of a)v.last=0}};
+const unread=s=>{if(!s||s.test||!/^(reading|done)$/.test(s.status))return;const a=volsOf(s);if(a.length&&a.every(v=>!v.done&&!(v.page>0))){s.status=s.nl||s.fs?'':'want';delete s.fs;s.last=0;for(const v of a)v.last=0}};
 /* after marking by hand, the status follows what was read */
 /* a series still coming out cannot be complete, only caught up with */
 const goingOn=s=>s?.info?.st==='Ongoing',stName=(s,k)=>k==='done'&&goingOn(s)?'Caught up':STAT[k],allDone=s=>goingOn(s)?`Caught up on ${s.name}!`:s.name+' complete!';
-function follow1(s){const a=volsOf(s);if(!s||s.test||!a.length)return;if(whole(s)){if(s.status!=='done'){party(s);toast(allDone(s))}}else if(a.some(v=>v.done||v.page>0)){if(!s.status||/^(want|done)$/.test(s.status))s.status='reading'}else unread(s)}
+function follow1(s){const a=volsOf(s);if(!s||s.test||!a.length)return;if(whole(s)){if(s.status!=='done'){party(s);toast(allDone(s))}}else if(a.some(v=>v.done||v.page>0)){if(!s.status)s.fs=1;if(!s.status||/^(want|done)$/.test(s.status))s.status='reading'}else unread(s)}
 function sortLoose(){if(!lib.un){lib.un=1;for(const s of lib.series)if(s.last)unread(s);save()}let k=0;for(const v of lib.vols){if(v.type==='test'||v.slot||v.ck)continue;if(v.kind==='vol'&&!v.ed&&loose(v.name,v.num,lib.series.find(x=>x.id===v.sid),v)){v.kind='ch';k++}v.ck=1}if(k)save()}
 /* loose chapters are kept together as the volume after the last finished one, still unfinished */
 const unfOf=s=>{const a=volsOf(s),list=a.filter(v=>v.kind==='ch'),b=a.filter(v=>v.kind!=='ch'),n=b.filter(v=>!v.ed&&v.num!=null),m=(n.length?n:b).reduce((t,v)=>Math.max(t,v.num??0),0);return list.length&&!s.test?{list,num:Math.floor(m)+1,name:'Unfinished volume '+(Math.floor(m)+1),done:list.every(v=>v.done)}:null};
@@ -868,12 +879,16 @@ function draw(){
   $('hero').hidden=!!cur;$('group').hidden=!inn;$('now').hidden=!!cur||inn||view!=='home';for(const[id,k]of[['home','home'],['library','lib'],['find','find'],['rank','rank'],['you','you']])$(id).hidden=!!cur||inn||view!==k;$('detail').hidden=!cur;
   document.body.classList.toggle('det',!!cur);for(const b of $('nav').querySelectorAll('button'))b.setAttribute('aria-current',(cur?'lib':view)===b.dataset.go?'page':'false');
   drawNow();cur?drawS():inn?drawG():view==='lib'?drawL():view==='you'?drawStats():view==='find'?drawFind():view==='rank'?drawRK():drawHome();$('nowbg').innerHTML=$('resume').hidden?'':$('nowcover').innerHTML.replace(/<span.*$/,'')}
+let wkI=6;$('week').onclick=e=>{const b=e.target.closest('[data-w]');if(b){wkI=+b.dataset.w;drawStats()}};
 function drawStats(){
   const g=lib.log??={},W=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return[d.toLocaleDateString('en',{weekday:'short'}),g[day(6-i)]||0]}),mx=Math.max(1,...W.map(x=>x[1]));let k=g[day()]?0:1,n=0;while(g[day(k)]){k++;n++}
     const gl=lib.goal||20,td=g[day()]||0;$('s1').textContent=td;$('s1t').textContent=td>=gl?'pages today, goal met':`of ${gl} pages today`;$('ring').style.background=`conic-gradient(${td>=gl?'#34c759':'var(--ink)'} ${Math.min(100,td/gl*100)}%,var(--line) 0)`;$('s2').textContent=W.reduce((t,x)=>t+x[1],0).toLocaleString();$('s3').textContent=n;$('s4').textContent=lib.vols.filter(v=>v.done&&real(v)).length;
-  $('week').innerHTML=W.map(x=>`<div>${x[1]?`<small>${x[1]}</small>`:''}<i style="height:${x[1]/mx*100}%"></i>${x[0]}</div>`).join('');{const N=18*7,off=new Date().getDay(),tot=N-(6-off);$('heat').innerHTML=Array.from({length:tot},(_,i)=>{const x=g[day(tot-1-i)]||0;return`<i style="--k:${x?Math.min(74,16+x/gl*40):0}%"></i>`}).join('');$('heat').ariaLabel=Object.keys(g).length+' days with reading so far';const w=Math.ceil(tot/7);let m='';$('heatm').innerHTML=Array.from({length:w},(_,c)=>{const d=new Date();d.setDate(d.getDate()-(tot-1-c*7));const t=d.toLocaleDateString('en',{month:'short'}),on=t!==m&&(c||d.getDate()<15);if(on||!c)m=t;return`<i>${on?t:''}</i>`}).join('')}
+  for(const k in lib.by||{})if(k<day(6))delete lib.by[k];
+  wkI=Math.min(6,Math.max(0,wkI));$('week').innerHTML=W.map((x,i)=>`<button data-w="${i}" aria-pressed="${i===wkI}" aria-label="${x[0]}, ${x[1]} pages"><small>${x[1]||''}</small><span><i style="height:${x[1]/mx*100}%"></i></span>${x[0]}</button>`).join('');
+  {const k=day(6-wkI),B=Object.entries(lib.by?.[k]||{}).map(([id,n])=>[lib.series.find(s=>s.id===id),n]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]),t=W[wkI][1],nm=wkI===6?'Today':wkI===5?'Yesterday':new Date(Date.now()-(6-wkI)*864e5).toLocaleDateString('en',{weekday:'long'});$('wkd').innerHTML=`<b>${nm}</b>${t?B.length?B.slice(0,3).map(([s,n])=>`<span><span class="cover">${scov(0,s)}</span>${esc(dname(s))}<small>${n}</small></span>`).join(''):`<span>${t} ${t===1?'page':'pages'}</span>`:'<span>Nothing read</span>'}`}
+  {const v=nowVol(),s=v&&lib.series.find(x=>x.id===v.sid);$('goalbg').innerHTML=s?scov(0,s).replace(/<span[\s\S]*$/,''):''}
+  {const N=18*7,off=new Date().getDay(),tot=N-(6-off);$('heat').innerHTML=Array.from({length:tot},(_,i)=>{const x=g[day(tot-1-i)]||0;return`<i style="--k:${x?Math.min(74,16+x/gl*40):0}%"></i>`}).join('');$('heat').ariaLabel=Object.keys(g).length+' days with reading so far';const w=Math.ceil(tot/7);let m='';$('heatm').innerHTML=Array.from({length:w},(_,c)=>{const d=new Date();d.setDate(d.getDate()-(tot-1-c*7));const t=d.toLocaleDateString('en',{month:'short'}),on=t!==m&&(c||d.getDate()<15);if(on||!c)m=t;return`<i>${on?t:''}</i>`}).join('')}
   drawMore(g,n)
-  $('week').ariaLabel='Pages per day: '+W.map(x=>x.join(' ')).join(', ');
 }
 /* totals, the volume's likely end, favorites by pages, and milestones */
 const seenOf=v=>v.slot||v.kind==='demo'||!v.pages?0:v.done?v.pages:v.page?pno(v):0;
@@ -923,9 +938,9 @@ function drawHome(){
   /* books on the go come first, then the Read list in its own order. Nothing else belongs here */
   for(const s of readL()){const v=canRead(s);add(s,v&&!v.page?v:0,v?vname(v):'No files yet')}
   ring(N.slice(0,14));$('nuall').hidden=!N.length;$('nuno').hidden=!!N.length||!lib.vols.some(real);$('nextup').hidden=!N.length&&$('nuno').hidden;
-  const newest=S.map(s=>[s,Math.max(0,...volsOf(s).filter(v=>!v.lost&&!v.slot).map(v=>v.added))]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),shelf=newest.filter(s=>!inRead(s)&&!/^(done|hold)$/.test(s.status));
-  const T=[['shelf','On your shelf',shelf],['all','Recently added',newest],['fav','Favorites',S.filter(s=>s.fav)],['done','Finished',S.filter(s=>s.status==='done')]].filter(t=>t[2].length),t=T.find(t=>t[0]===lib.hs)||T[0],x=$('rows').querySelector('.strip')?.scrollLeft;
-  $('rows').innerHTML=t?`<section class="shelf"><div class="vh"><div class="htabs" role="group" aria-label="Shelf to show">${T.map(q=>`<button data-hs="${q[0]}" aria-pressed="${q===t}">${q[1]}</button>`).join('')}</div><button data-all="${t[0]==='shelf'?'all':t[0]}">See all</button></div><div class="strip">${t[2].slice(0,14).map(s=>tile(s,0,count(s))).join('')}</div></section>`:'';
+  const newest=S.map(s=>[s,Math.max(0,...volsOf(s).filter(v=>!v.lost&&!v.slot).map(v=>v.added))]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),R1=recs();recFill();
+  const T=[['rec','Recommended',R1],['all','Recently added',newest],['fav','Favorites',S.filter(s=>s.fav)],['done','Finished',S.filter(s=>s.status==='done')]].filter(t=>t[2].length),t=T.find(t=>t[0]===lib.ht)||T[0],x=$('rows').querySelector('.strip')?.scrollLeft;
+  $('rows').innerHTML=t?`<section class="shelf"><div class="vh"><div class="htabs" role="group" aria-label="Shelf to show">${T.map(q=>`<button data-hs="${q[0]}" aria-pressed="${q===t}">${q[1]}</button>`).join('')}</div><button data-all="${t[0]}">${t[0]==='rec'?'Find more':'See all'}</button></div><div class="strip">${t[0]==='rec'?t[2].slice(0,12).map(m=>`<button class="card" data-rec="${esc(m.rk)}"><span class="cs"><span class="cover"><img class="pic" src="${esc(m.img)}" alt=""></span></span><b>${esc(m.name)}</b><small>${m.why?'Like '+esc(m.why):esc(m.info.by||'')}</small></button>`).join(''):t[2].slice(0,14).map(s=>tile(s,0,count(s))).join('')}</div></section>`:'';
   if(x&&$('rows').dataset.k===t?.[0])$('rows').querySelector('.strip').scrollLeft=x;$('rows').dataset.k=t?.[0]||'';
 }
 /* the ring turns without an end. at = the place in the middle, to = where it is heading */
@@ -948,13 +963,75 @@ const ringBy=k=>{if(rg.n>1){rg.to=Math.round(rg.to)+k;ringGo()}};
   el.onpointermove=e=>{const g=rg.drag;if(!g||g.id!==e.pointerId)return;const dx=e.clientX-g.x;if(!moved){if(Math.abs(dx)<7)return;moved=true;try{el.setPointerCapture(e.pointerId)}catch{}}const dt=Math.max(1,e.timeStamp-g.lt);g.v=g.v*.6+(e.clientX-g.lx)/dt*.4;g.lx=e.clientX;g.lt=e.timeStamp;rg.at=g.at-dx/g.w;ringAt()};
   const up=e=>{const g=rg.drag;if(!g||g.id!==e.pointerId)return;rg.drag=null;rg.used=performance.now();const v=e.timeStamp-g.lt>90?0:g.v;rg.to=Math.round(moved?rg.at-Math.max(-1.4,Math.min(1.4,v*170/g.w)):rg.to);ringGo()};
   el.onpointerup=el.onpointercancel=up;el.ondragstart=e=>e.preventDefault();
-  el.onclick=e=>{const seen=moved&&e.detail;moved=false;if(seen)return;let b=e.target.closest('[data-i]');if(!b)return;const n=rg.n;let d=((+b.dataset.i-rg.to)%n+n)%n;if(d>n/2)d-=n;if(d)return ringBy(d);b.dataset.v?read(lib.vols.find(v=>v.id===b.dataset.v)):openS(b.dataset.s)};
+  el.onclick=e=>{const seen=moved&&e.detail;moved=false;if(seen)return;let b=e.target.closest('[data-i]');if(!b)return;const n=rg.n;let d=((+b.dataset.i-rg.to)%n+n)%n;if(d>n/2)d-=n;if(d)return ringBy(d);peekS(b.dataset.v?lib.series.find(s=>s.id===lib.vols.find(v=>v.id===b.dataset.v)?.sid):lib.series.find(s=>s.id===b.dataset.s),lib.vols.find(v=>v.id===b.dataset.v))};
   el.onkeydown=e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(!k)return;e.preventDefault();e.stopPropagation();rg.used=performance.now();ringBy(k);const i=((rg.to%rg.n)+rg.n)%rg.n;el.children[i]?.focus({preventScroll:true})};
   /* two fingers on a trackpad: one step for each swipe */
   el.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY)||rg.n<2)return;e.preventDefault();rg.used=performance.now();clearTimeout(wt);wt=setTimeout(()=>wh=0,160);const was=Math.trunc(wh/130);wh+=e.deltaX;const k=wh&&!was&&Math.abs(wh)>24&&Math.abs(wh-e.deltaX)<=24?Math.sign(wh):Math.trunc(wh/130)-was;if(k)ringBy(k)},{passive:false});
   /* moves on by itself now and then, but never while it is being used */
   setInterval(()=>{if(view!=='home'||rg.n<2||rg.drag||calm.matches||document.hidden||!$('reader').hidden||document.querySelector('dialog[open]')||performance.now()-rg.used<12e3||el.contains(document.activeElement)&&document.activeElement.matches(':focus-visible'))return;const b=el.getBoundingClientRect();if(b.height&&b.bottom>80&&b.top<innerHeight-80)ringBy(1)},5500);
   addEventListener('resize',()=>rg.n&&ringAt())}
+/* a box about one manga before it is opened. o: cover, title, line under it, why, description, two buttons */
+function box1(o){const d=$('pv');setC('pvc',o.cover);$('pvbg').innerHTML=o.cover.replace(/<span[\s\S]*$/,'');$('pvt').textContent=o.t;$('pvi').textContent=o.i||'';$('pvi').hidden=!o.i;$('pvw').textContent=o.w||'';$('pvw').hidden=!o.w;$('pvp').innerHTML=o.p||'';$('pvd').textContent=o.d||'';$('pvd').hidden=!o.d;
+  for(const[id,[t,ic,f]]of[['pv1',o.a],['pv2',o.b]]){$(id).textContent=t;ic?$(id).dataset.ic=ic:delete $(id).dataset.ic;$(id).onclick=()=>{d.close();f()}}if(!d.open){d.showModal();d.scrollTop=0}}
+$('pvx').onclick=()=>$('pv').close();$('pv').onclick=e=>{if(e.target!==$('pv'))return;const b=$('pv').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('pv').close()};
+let pvS=null;$('pv').addEventListener('close',()=>{pvS=null;if(view==='home'&&!cur&&$('reader').hidden)draw();if(sy)soon(800)});
+async function peekS(s,v){if(!s)return;v??=canRead(s);pvS=s;const show=()=>box1({cover:v?cov(v,s):scov(0,s),t:dname(s),i:[s.info?meta1(s.info):'',s.info?.g?.join(', ')].filter(Boolean).join('\n'),w:v?`${vname(v)}, ${v.page>0?`page ${pno(v)} of ${v.pages}`:v.pages+' pages'}`:'No files on this device yet',p:v&&v.page>0?sbar('Series',prog(s)):'',d:s.info?.d,
+    a:v?[(v.page>0?'Continue ':'Read ')+vname(v).toLowerCase(),'play',()=>read(v,1)]:['Add its files','plus',()=>{slotFor=null;into=s;$('picker').click();openS(s.id)}],b:['See all volumes','lib',()=>openS(s.id)]});
+  show();if(lacks(s)){await learn(s);if(pvS===s&&$('pv').open)show()}}
+/* manga to add, chosen by what is on the shelf. Each has the ones it goes well with, then its kinds. The names are only looked up in the same search as Search */
+const RECS=`Vinland Saga|berserk vagabond kingdom blade of the immortal|historical action seinen
+Kingdom|vagabond vinland saga berserk|historical action war
+Blade of the Immortal|vagabond berserk rurouni kenshin|samurai action historical
+Claymore|berserk attack on titan|fantasy demon action horror
+Dorohedoro|berserk chainsaw man akira|fantasy horror action
+Gantz|berserk parasyte akira|horror action science fiction
+Parasyte|monster gantz tokyo ghoul|horror science fiction psychological
+20th Century Boys|monster pluto akira|mystery thriller psychological
+Pluto|monster 20th century boys astro boy|science fiction mystery thriller
+Oyasumi Punpun|monster homunculus solanin|psychological drama slice of life
+Homunculus|monster oyasumi punpun goodnight punpun|psychological horror
+Akira|ghost in the shell dorohedoro jojos bizarre adventure|science fiction action cyberpunk
+Real|vagabond slam dunk|sports drama
+Slam Dunk|vagabond real haikyuu|sports comedy
+Kokou no Hito|vagabond real|sports drama
+Uzumaki|berserk homunculus|horror supernatural psychological
+Hokuto no Ken|jojos bizarre adventure berserk|martial arts action
+Baki the Grappler|jojos bizarre adventure hokuto no ken|martial arts action
+Hunter x Hunter|jojos bizarre adventure yu yu hakusho naruto one piece|adventure action shounen
+Yu Yu Hakusho|jojos bizarre adventure hunter x hunter|supernatural action martial arts
+Chainsaw Man|jojos bizarre adventure dorohedoro berserk|demon action horror
+Fire Punch|chainsaw man berserk|action drama psychological
+Trigun|cowboy bebop akira|science fiction action western
+Fullmetal Alchemist|attack on titan hunter x hunter|fantasy adventure military drama
+Shingeki no Kyojin|berserk vinland saga fullmetal alchemist|military drama horror action
+Tokyo Ghoul|parasyte chainsaw man|horror supernatural psychological
+Death Note|monster 20th century boys|mystery psychological thriller supernatural
+Golden Kamuy|vagabond vinland saga|historical adventure action comedy
+Dungeon Meshi|fullmetal alchemist|fantasy comedy adventure
+Sousou no Frieren|dungeon meshi|fantasy adventure drama
+Jigokuraku|vagabond jujutsu kaisen|samurai supernatural action
+Jujutsu Kaisen|hunter x hunter bleach chainsaw man|supernatural demon action
+One Punch Man|baki the grappler mob psycho 100|comedy action super power
+Mob Psycho 100|one punch man|comedy supernatural action
+Blame!|akira berserk|science fiction cyberpunk action
+Innocent|vagabond berserk|historical drama
+Banana Fish|monster|thriller drama crime
+Dragon Ball|one piece naruto hunter x hunter|martial arts adventure shounen
+One Piece|hunter x hunter naruto|adventure comedy fantasy shounen
+Blue Period|real oyasumi punpun|drama slice of life school
+Blue Lock|slam dunk haikyuu|sports shounen
+Haikyuu!!|slam dunk blue lock|sports comedy school`.split('\n').map(l=>l.split('|')).map(([n,k,g])=>({n,k,g}));
+const recRank=()=>{const S=lib.series.filter(s=>!s.test&&(s.status||hasF(s)||s.fav||s.rate)).map(s=>({s,k:/^jojo/.test(key(s.name))||s.saga?key('jojos bizarre adventure'):key(s.name),w:(s.rate>=4||s.fav?2:0)+(s.status==='reading'?3:s.status==='done'?2:1)+(hasF(s)?1:0)-(s.rate&&s.rate<2.5?4:0),g:(s.info?.g||[]).map(x=>x.toLowerCase())})),no=new Set(lib.recno||[]);
+  return RECS.filter(r=>!findS(r.n)&&!no.has(key(r.n))).map((r,i)=>{const L=key(r.k);let t=0,b=null,bw=0;for(const x of S){const w=x.w*((x.k.length>3&&L.includes(x.k)?3:0)+x.g.filter(g=>r.g.includes(g)).length*.5);t+=w;if(w>bw){bw=w;b=x.s}}return{r,t,i,b}}).sort((a,b)=>b.t-a.t||a.i-b.i)};
+const recs=()=>(lib.rec?.L||[]).filter(m=>!onShelf(m)&&!(lib.recno||[]).includes(m.rk));
+const whyN=b=>b?b.saga?'JoJo':dname(b):'';let recB=0;async function recFill(){
+  if(recB||navigator.onLine===false||view!=='home')return;const old=recs(),stale=!lib.rec||Date.now()-lib.rec.t>6048e5;if(!stale&&(old.length>=8||Date.now()-(lib.rec.a||0)<36e5))return;recB=1;
+  try{const L=stale?[]:[...old],have=new Set(L.map(m=>m.rk));let tries=0,got=0;for(const{r,b}of recRank()){const k=key(r.n);if(L.length>=12||tries>=18)break;if(have.has(k))continue;const kept=old.find(m=>m.rk===k);if(kept){L.push({...kept,why:whyN(b)});continue}tries++;
+      const m=(await kitsu(r.n)).find(m=>[m.name,...m.all].some(n=>key(n)===k));if(m&&m.img&&!onShelf(m)){L.push({...m,rk:k,why:whyN(b)});got++}await new Promise(f=>setTimeout(f,350))}
+    if(L.length){lib.rec={t:stale?Date.now():lib.rec.t,a:Date.now(),L};save();if(view==='home'&&!cur&&$('reader').hidden&&!document.querySelector('dialog[open]'))drawHome();for(const m of L)await keepPic(m.img)}}
+  catch{setTimeout(()=>recB=0,6e4);return}recB=0}
+function peekR(m){box1({cover:`<img class="pic" src="${esc(m.info.img||m.img)}" alt="">`,t:m.name,i:[meta1(m.info),m.info.g?.join(', ')].filter(Boolean).join('\n'),w:m.why?'Goes well with '+m.why:'',d:m.info.d,
+  a:['Add to Read list','plus',()=>{const s=onShelf(m)||makeS(m.name,'want');s.info??=m.info;toRead(s);draw();recFill()}],b:['Not for me','x',()=>{(lib.recno??=[]).push(m.rk);save();draw();toast(m.name+' will not be suggested again',()=>{lib.recno=lib.recno.filter(k=>k!==m.rk)});recFill()}]})}
 const /* only what is marked Reading leads Home, so taking a manga off Reading brings back the one before it */
 held=v=>lib.series.find(s=>s.id===v.sid)?.status!=='reading',nowVol=()=>lib.vols.filter(v=>v.page>0&&!v.done&&real(v)&&!held(v)).sort((x,y)=>y.last-x.last)[0]||nextUp()[0]?.v;
 function nowLeft(v,s){
@@ -1023,7 +1100,7 @@ const vt=(el,on)=>{if(el)el.style.viewTransitionName=on?'book':''},morph=(from,f
 const seenEl=e=>{if(!e?.offsetParent)return null;const b=e.getBoundingClientRect();return b.bottom>0&&b.top<innerHeight?e:null};
 const openS=(id,then)=>{const from=seenEl(document.querySelector(`main:not([hidden]) [data-s="${id}"] .cover`)||document.querySelector(`main:not([hidden]) [data-id="${id}"] .cover`));morph(from,()=>{fold=false;shelfY=scrollY;then?.();cur=lib.series.find(s=>s.id===id);draw();scrollTo(0,0)},()=>from?$('scover'):null)};
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!cur&&!insaga&&view===b.dataset.go)return scrollTo({top:0,behavior:'smooth'});glide(()=>{fold=false;insaga=false;if(fFor){fFor=null;fLast=null;$('fq').value=''}cur=null;view=b.dataset.go;draw();scrollTo(0,0)})};
-$('rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.hs){lib.hs=b.dataset.hs;save();glide(drawHome)}else if(b.dataset.all)glide(()=>{view='lib';tab=b.dataset.all;$('q').value='';draw();scrollTo(0,0)});else b.dataset.v?read(lib.vols.find(v=>v.id===b.dataset.v)):openS(b.dataset.s)};
+$('rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.hs){lib.ht=b.dataset.hs;save();glide(drawHome)}else if(b.dataset.rec){const m=recs().find(m=>m.rk===b.dataset.rec);if(m)peekR(m)}else if(b.dataset.all==='rec')glide(()=>{view='find';$('fq').value='';fLast=null;draw();scrollTo(0,0)});else if(b.dataset.all)glide(()=>{view='lib';tab=b.dataset.all;$('q').value='';draw();scrollTo(0,0)});else b.dataset.v?read(lib.vols.find(v=>v.id===b.dataset.v)):openS(b.dataset.s)};
 $('grid').onclick=e=>{if(e.target.closest('[data-new]')){e.stopPropagation();return newMenu(e.target.closest('[data-new]').querySelector('.cover'))}if(e.target.closest('[data-saga]'))return glide(()=>{shelfY=scrollY;insaga=true;draw();scrollTo(0,0)});const b=e.target.closest('[data-s]');if(b)openS(b.dataset.s)};
 let shelfY=0;$('back').onclick=()=>{if(fold)return glide(()=>{fold=false;draw();scrollTo(0,foldY)});const id=cur?.id,from=seenEl($('scover'));let to=null;morph(from,()=>{cur=null;draw();scrollTo(0,insaga?sagaY:shelfY);to=from&&seenEl(document.querySelector(`main:not([hidden]) [data-s="${id}"] .cover`))},()=>to)};
 /* Escape goes back, for a keyboard */
@@ -1070,7 +1147,7 @@ function drawRK(){
   const L=lib.series.filter(s=>!s.test),A=L.filter(s=>s.rate).sort((a,b)=>b.rate-a.rate||b.last-a.last||nat.compare(a.name,b.name)),B=L.filter(s=>!s.rate&&(s.note||hasF(s)||changed(s))).sort((a,b)=>b.last-a.last);
   const row=(s,i)=>{const d=dr(s);return`<article class="rrow" data-id="${esc(s.id)}">${i==null?'':`<b class="no1">${i+1}</b>`}<button class="open" data-open="1" aria-label="Open ${esc(s.name)}"><span class="cover">${scov(0,s)}</span></button><div><h3>${esc(dname(s))}</h3>${starsI(d.rate,s.name)}<textarea rows="1" placeholder="Add a note" aria-label="Your notes on ${esc(s.name)}">${esc(d.note)}</textarea><div class="row rsave" ${changed(s)?'':'hidden'}><button class="main" data-ic="check" data-save="1">Save</button><button data-undo="1">Cancel</button></div></div>${s.rate||s.note?`<button class="rdel" data-ic="x" data-del="1" aria-label="Delete your rating and note for ${esc(s.name)}"></button>`:''}</article>`};
   $('rk').innerHTML=(A.length?`<div class="rks">${A.map(row).join('')}</div>`:'')+(B.length?`<h3 class="rkh">Not rated yet</h3><div class="rks">${B.map(s=>row(s)).join('')}</div>`:'')||'<p class="empty">Nothing to rank yet. Rate a manga from its page with Edit, or add some files first.</p>';
-  for(const t of $('rk').querySelectorAll('textarea'))grow(t);paintS($('rk'));
+  {const T=[...$('rk').querySelectorAll('textarea')].filter(t=>t.value);for(const t of T)t.style.height='auto';const h=T.map(t=>t.scrollHeight);T.forEach((t,i)=>t.style.height=h[i]+2+'px')}paintS($('rk'));
 }
 const askFor=(h,p,yes,f)=>{$('askh').textContent=h;$('askp').textContent=p;$('askok').textContent=yes;$('askok').onclick=()=>{$('ask').close();f()};$('ask').showModal()};$('askno').onclick=()=>$('ask').close();
 const draftOf=(s,row)=>{drafts[s.id]??={rate:s.rate||0,note:s.note||''};return drafts[s.id]},showSave=(s,row)=>{row.querySelector('.rsave').hidden=!changed(s)};
@@ -1263,11 +1340,11 @@ $('eddel').onclick=async()=>{if(!armed){armed=true;$('eddel').textContent='Tap a
 const drop=async v=>{await del('files',v.id).catch(()=>{});await del('covers',v.id).catch(()=>{});delete covers[v.id];lib.vols=lib.vols.filter(x=>x!==v)};
 let slotFor=null;
 function slotSheet(v){const s=lib.series.find(x=>x.id===v.sid);sheet(s.name+', '+vname(v).toLowerCase(),`<div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;align-items:center;margin-top:12px"><div class="cover">${cov(v,s)}</div><div style="display:grid;gap:10px"><button type="button" id="sl1" data-ic="plus" class="main">Add its file</button><button type="button" id="sl2" data-ic="check">${v.done?'Mark unread':'Mark read'}</button><button type="button" id="sl3" data-ic="check">Mark read up to here</button></div></div><p style="margin-top:14px">Reading this one in print or another app? Mark it read here to keep your progress in one place.</p>`,()=>{},null);
-  const end=()=>{s.last=Date.now();if(s.status==='want')s.status='reading';unread(s);save();$('edit').close();draw()};
+  const end=()=>{s.last=Date.now();if(!whole(s)&&volsOf(s).some(x=>x.done||x.page>0)){if(!s.status)s.fs=1;if(s.status!=='hold')s.status='reading'}else unread(s);save();$('edit').close();draw()};
   $('sl1').onclick=()=>{$('edit').close();into=s;slotFor=v;$('picker').click()};
   $('sl2').onclick=()=>{v.done=!v.done;end();if(v.done)toast(party(s)?allDone(s):vname(v)+' finished')};
   $('sl3').onclick=()=>{const a=volsOf(s);a.slice(0,a.indexOf(v)+1).forEach(x=>{x.done=true;x.page=0});end();if(whole(s)){party(s);toast(allDone(s))}}}
-function editV(v){sheet(vname(v),`<label>Series<input id="evs" value="${esc(lib.series.find(s=>s.id===v.sid).name)}"></label><div class="row" style="margin-top:12px;flex-wrap:nowrap"><label style="flex:1">Type<select id="evk">${typeOpts(typ(v))}</select></label><label style="flex:1">Number<input id="evn" type="number" step="any" min="0" value="${v.num??''}"></label><label style="flex:1">Progress<select id="evp"><option value="">Leave as is</option><option value="1">Mark read</option><option value="0">Mark unread</option><option value="up">Mark read up to here</option></select></label></div><div class="cvb"><div class="cover" id="evcv"></div><div><b>Cover</b><p id="evm"></p><label class="filebtn">Upload a picture<input id="evup" type="file" accept="image/*" aria-label="Upload a cover picture"></label>${v.lost?'':'<button type="button" id="evpg" data-ic="image">Choose a page</button>'}<button type="button" id="evcr">Crop</button><button type="button" id="evrs" data-ic="undo">Reset cover</button></div></div><div id="evst" hidden></div>`,
+function editV(v){sheet(vname(v),`<label>Series<input id="evs" value="${esc(lib.series.find(s=>s.id===v.sid).name)}"></label><div class="row evr" style="margin-top:12px"><label style="flex:1">Type<select id="evk">${typeOpts(typ(v))}</select></label><label style="flex:1">Number<input id="evn" type="number" step="any" min="0" value="${v.num??''}"></label><label style="flex:1">Progress<select id="evp"><option value="">Leave as is</option><option value="1">Mark read</option><option value="0">Mark unread</option><option value="up">Mark read up to here</option></select></label></div><div class="cvb"><div class="cover" id="evcv"></div><div><b>Cover</b><p id="evm"></p><label class="filebtn">Upload a picture<input id="evup" type="file" accept="image/*" aria-label="Upload a cover picture"></label>${v.lost?'':'<button type="button" id="evpg" data-ic="image">Choose a page</button>'}<button type="button" id="evcr">Crop</button><button type="button" id="evrs" data-ic="undo">Reset cover</button></div></div><div id="evst" hidden></div>`,
   async()=>{await saveVC(v,want);const n=$('evs').value.trim();if(n)v.sid=(findS(n)||makeS(n,'')).id;setTyp(v,$('evk').value);v.num=$('evn').value===''?null:+$('evn').value;const p=$('evp').value;if(p==='up'){const a=volsOf(lib.series.find(s=>s.id===v.sid));a.slice(0,a.indexOf(v)+1).forEach(x=>{x.done=true;x.page=0})}else if(p){v.done=p==='1';v.page=0}if(p)follow1(lib.series.find(s=>s.id===v.sid))},()=>drop(v));
   const s=lib.series.find(x=>x.id===v.sid);let want=null,src=null,io=null;const urls=[],say=()=>$('evm').textContent=want?want.how==='auto'?'Will go back to the automatic cover.':want.how==='page'?`Will use ${want.label}.`:'Will use your picture.':v.cu?'Your own picture.':v.cp!=null?'A page you chose.':covers[v.id]?'Found automatically in the file.':'Drawn by the app until there is a file or picture.';
   const show=c=>{if(!c)return setC('evcv',cov(v,s));const u=URL.createObjectURL(c.b);urls.push(u);setC('evcv',picH(u,c.ar))};show();say();
@@ -1512,36 +1589,43 @@ if(R===r&&mode()!=='scroll'){const w=S.clientWidth,h=S.clientHeight,slot=im.leng
     for(const m of im){const c=Math.min(slot/m.naturalWidth,h/m.naturalHeight);if(c>1){m.style.width=m.naturalWidth*c+'px';m.style.height=m.naturalHeight*c+'px'}}}
   if(r.s.dir==='rtl')im.reverse();return im}
 let rdN=0;
-async function read(v){
+/* mean: chosen to be read, for example from the spin. Otherwise a book outside Reading and the Read list, or one already finished, is only looked at */
+async function read(v,mean){
   if(v.slot)return slotSheet(v);
   if(v.lost){toast('This one is not on this device yet. Add its file here to read it.');return}
   const k=++rdN,s=lib.series.find(x=>x.id===v.sid);$('wait').hidden=false;$('wait').textContent='Opening…';show();
   try{if(db&&real(v)&&v.type==='zip'&&!v.sv){$('wait').textContent='Repairing this volume. Keep the app open.';if(!await mend(v))throw Error('This volume was not saved correctly. Add its ZIP again and choose Replace to keep your place.')}
-    const f=await fileOf(v);if(!f)throw Error('The browser no longer has this file. Add it again.');const src=await source(v.type,f);if(real(v)&&v.type==='zip'&&src.n!==v.pages+(v.cvr||0))throw Error('This volume was not saved correctly. Add its ZIP again and choose Replace to keep your place.');if($('reader').hidden||k!==rdN)return src.close?.();start(v,s,src)}
+    const f=await fileOf(v);if(!f)throw Error('The browser no longer has this file. Add it again.');const src=await source(v.type,f);if(real(v)&&v.type==='zip'&&src.n!==v.pages+(v.cvr||0))throw Error('This volume was not saved correctly. Add its ZIP again and choose Replace to keep your place.');if($('reader').hidden||k!==rdN)return src.close?.();start(v,s,src,mean)}
   catch(x){if(k!==rdN)return;if(/no longer/.test(x.message)){v.lost=true;save()}hide();toast(x.message||'Could not open this file')}
 }
 function shut(){if(!R)return;clearTimeout(W1?.t);W1=null;R.io?.disconnect();trim(R,1,0);R.src.close?.();F?.el.remove();F=null}
-function show(){$('spread').replaceChildren();$('end').hidden=true;$('reader').hidden=false;$('reader').className='';document.body.style.overflow='hidden'}
+function show(){$('toast').hidden=true;$('spread').replaceChildren();$('end').hidden=true;$('reader').hidden=false;$('reader').className='';document.body.style.overflow='hidden'}
 /* leaving on the last page finishes a book, but not when the slider was only dragged there or it was just a peek */
 const leave=()=>{
-  if(!R||R.v.demo||!R.sn||R.cheer||group()[0]>=Math.max(1,R.c))return;const{v,s,sn}=R;
+  if(!R||R.v.demo||R.look||!R.sn||R.cheer||group()[0]>=Math.max(1,R.c))return;const{v,s,sn}=R;
   /* left on the cover: a book not being read yet goes back to how it was. One being read keeps the furthest page reached */
   if(sn.on)v.page=Math.max(sn.v.page||0,R.far||0);
-  else{s.status=sn.st;s.last=sn.l;Object.assign(v,sn.v);if(!sn.v.rd)delete v.rd;for(const d in R.add){lib.log[d]=Math.max(0,(lib.log[d]||0)-R.add[d]);if(!lib.log[d])delete lib.log[d]}}
+  else putBack(R);
   flush()};
-const ended=()=>{if(R&&!R.v.demo&&!R.jp&&!(R.hold&&R.src.n-R.c>4)&&R.src.n>1&&mode()!=='scroll'&&group().at(-1)===R.src.n-1){const{v,s}=R;v.done=true;save();if(!R.cheer){R.cheer=true;toast(party(s)?allDone(s):vname(v)+' finished')}}};
-function hide(){rdN++;leave();ended();wl?.release?.().catch(()=>{});wl=null;clearTimeout(at);auto=0;pgClose();sets(false);shut();R=null;tint('');$('reader').hidden=true;document.body.style.overflow='';const fin=endedS;endedS=null;if(fin){cur=null;insaga=false;fold=false;view='home'}draw();if(fin){scrollTo(0,0);setTimeout(()=>spinNext(fin),450)}if(sy)soon(800)}
+/* as it was before the book was opened: status, place, and pages counted */
+const putBack=({v,s,sn,add})=>{s.status=sn.st;s.last=sn.l;delete s.fs;Object.assign(v,sn.v);if(!sn.v.rd)delete v.rd;for(const d in add)count(s,-add[d],d)};
+/* pages a day, in all and by series. The second is only kept for the week shown on You */
+const count=(s,n,d=day())=>{lib.log??={};lib.log[d]=Math.max(0,(lib.log[d]||0)+n);if(!lib.log[d])delete lib.log[d];const b=(lib.by??={})[d]??={};b[s.id]=Math.max(0,(b[s.id]||0)+n);if(!b[s.id])delete b[s.id]};
+/* a look that turned out to be reading */
+const mineNow=({v,s,saw,c,src,page,tw})=>{if(!s.status)s.fs=1;if(v.done||allRd(v))v.rd=[];else if(!v.rd){v.rd=[];if(v.page>0)addRd(v,0,Math.max(0,v.page-c))}let k=0;for(const i of saw)if(i>=c&&addRd(v,i-c))k++;if(k)count(s,k);s.status='reading';v.done=page.at(-1)===src.n-1;v.page=v.done?0:page[0];v.tw=tw;v.last=s.last=Date.now();delete v.pk;if(whole(s))s.status='done'};
+const ended=()=>{if(R&&!R.v.demo&&!R.look&&!R.jp&&!(R.hold&&R.src.n-R.c>4)&&R.src.n>1&&mode()!=='scroll'&&group().at(-1)===R.src.n-1){const{v,s}=R;v.done=true;save();if(!R.cheer){R.cheer=true;toast(party(s)?allDone(s):vname(v)+' finished')}}};
+function hide(){rdN++;leave();ended();const q=R&&!R.v.demo&&{...R,page:group(),tw:mode()==='two'?1:0};wl?.release?.().catch(()=>{});wl=null;clearTimeout(at);auto=0;pgClose();sets(false);shut();R=null;tint('');$('reader').hidden=true;document.body.style.overflow='';const fin=endedS;endedS=null;if(fin){cur=null;insaga=false;fold=false;view='home'}draw();if(fin){scrollTo(0,0);setTimeout(()=>spinNext(fin),450)}else if(q&&q.look&&q.saw.size>3)toast('Just looking, so nothing was counted',()=>mineNow(q),'I’m reading it');else if(q&&q.on&&q.sn.st!=='reading'&&q.s.status==='reading'&&!q.v.done)toast(dname(q.s)+' moved to Reading',()=>putBack(q),'Just looking');if(sy)soon(800)}
 /* the pages of a book already counted, as stretches from-to, so none counts twice. Finishing it and starting over begins afresh */
 const inRd=(a,n)=>{for(let i=0;i<a.length;i+=2)if(n>=a[i]&&n<=a[i+1])return true;return false};
 const addRd=(v,n,m=n)=>{const a=v.rd??=[];if(n===m&&inRd(a,n))return false;const L=[[n,m]];for(let i=0;i<a.length;i+=2)L.push([a[i],a[i+1]]);L.sort((x,y)=>x[0]-y[0]);const o=[];for(const[x,y]of L)if(o.length&&x<=o.at(-1)+1)o[o.length-1]=Math.max(o.at(-1),y);else o.push(x,y);v.rd=o;return true};
 const allRd=v=>{let n=0;for(let i=0;i<(v.rd?.length||0);i+=2)n+=v.rd[i+1]-v.rd[i]+1;return n>=v.pages*.95};
-const began=(v,s)=>{R&&(R.on=1);s.status='reading';v.last=s.last=Date.now();save()};
-function start(v,s,src){
-  leave();ended();shut();const sn={st:s.status,l:s.last,on:s.status==='reading'&&!v.done&&v.page>0,v:{page:v.page||0,done:!!v.done,last:v.last||0,tw:v.tw,rd:v.rd&&[...v.rd]}};R={v,s,src,c:src.cvr||0,urls:{},wide:{},g:null,nb:{},page:Math.max(0,Math.min(v.done?0:v.page||0,src.n-1)),tick:0,
+const began=(v,s)=>{R&&(R.on=1);if(!s.status)s.fs=1;s.status='reading';v.last=s.last=Date.now();save()};
+function start(v,s,src,mean){
+  leave();ended();shut();const lk=!v.demo&&real(v)&&!mean&&(v.done||!/^(reading|want)$/.test(s.status));if(!lk&&!v.demo)delete v.pk;const sn={st:s.status,l:s.last,on:s.status==='reading'&&!v.done&&v.page>0,v:{page:v.page||0,done:!!v.done,last:v.last||0,tw:v.tw,rd:v.rd&&[...v.rd]}};R={v,s,src,c:src.cvr||0,urls:{},wide:{},g:null,nb:{},page:Math.max(0,Math.min(lk&&v.pk||(v.done?0:v.page||0),src.n-1)),tick:0,look:lk,saw:new Set(),
     /* a quick look is not reading: a book that is new, or was finished, is left as it was until two turns */
     hold:!v.demo&&(v.done||!(v.page>0)),turns:-1,pre:[],sn,add:{},far:0};
   /* books started before this was kept: everything up to the page they are on was read */
-  if(!v.demo&&!v.rd){v.rd=[];if(!v.done&&v.page>0)addRd(v,0,Math.max(0,v.page-R.c+(mode()==='two'?1:0)))}
+  if(!v.demo&&!lk&&!v.rd){v.rd=[];if(!v.done&&v.page>0)addRd(v,0,Math.max(0,v.page-R.c+(mode()==='two'?1:0)))}
   if(!v.demo){if(!lib.hint){lib.hint=1;save();hint()}}
   const a=v.demo?[]:volsOf(s).filter(x=>!x.lost),i=a.indexOf(v);for(const[id,x]of[['vprev',a[i-1]],['vnext',a[i+1]]]){$(id).hidden=!x;if(x){$(id).textContent=short(x);$(id).ariaLabel=(id==='vnext'?'Next: ':'Previous: ')+vname(x)}$(id).onclick=()=>read(x)}
   $('rn').firstChild.textContent=s.name+(v.demo?'':', '+vname(v).toLowerCase());$('seek').max=src.n;look();segs();layout();awake();const r=R;setTimeout(()=>{if(R===r&&!v.demo)findStarts(r).catch(()=>{})},2500);
@@ -1571,16 +1655,20 @@ function strip(){
 let sq;$('stage').addEventListener('scroll',()=>{if(!R||mode()!=='scroll'||sq)return;sq=requestAnimationFrame(()=>{sq=0;if(!R)return;const y=innerHeight/2,p=[...$('spread').children].find(e=>e.getBoundingClientRect().bottom>y);if(p&&+p.dataset.p!==R.page){R.page=+p.dataset.p;meta([R.page])}})});
 function meta(g){
   const{v,src,s}=R,last=g.at(-1);const c=R.c,tot=Math.max(1,src.n-c),done=Math.max(0,last+1-c)/tot,nums=g.filter(i=>i>=c).map(i=>i+1-c);$('rn').lastChild.textContent=nums.length?`Page ${nums.join('–')} of ${tot}, ${pct(done)}%`:`Cover, ${tot} ${tot===1?'page':'pages'}`;const pg=$('rprog');pg.firstChild.style.transform=`scaleX(${done})`;$('seek').dir=mode()==='scroll'?'ltr':s.dir;pg.firstChild.style.transformOrigin=$('seek').dir==='rtl'?'100% 50%':'0 50%';pg.setAttribute('aria-valuenow',pct(done));$('seek').value=g[0]+1;fillR($('seek'));$('seek').dir=mode()==='scroll'?'ltr':s.dir;
-  if(R.hold){if(R.at!==g[0]){R.at=g[0];R.turns++}if(R.turns<2)R.pre.push(...g);else{R.hold=false;if(v.done||allRd(v))v.rd=[];v.done=false;began(v,s);g=[...g,...R.pre]}}
+  if(R.look){for(const i of g)R.saw.add(i);if(g[0]>=Math.max(1,c))v.pk=g[0];else delete v.pk;$('rn').lastChild.textContent+=', just looking'}
+  else{if(R.hold){if(R.at!==g[0]){R.at=g[0];R.turns++}if(R.turns<2)R.pre.push(...g);else{R.hold=false;if(v.done||allRd(v))v.rd=[];v.done=false;began(v,s);g=[...g,...R.pre]}}
   /* opening a book that was started before is only a look too, until the same two page turns */
   else if(!R.on&&!v.demo&&!v.done){if(R.at!==g[0]){R.at=g[0];R.turns++}if(R.turns>=2)began(v,s)}
   if(!R.hold){if(!R.jp)R.far=Math.max(R.far,g[0]);v.page=g[0];if(!v.demo)v.tw=mode()==='two'?1:0}
-  if(!v.demo&&!R.hold&&real(v)){let c=0;for(const i of g)if(i>=R.c&&addRd(v,i-R.c))c++;if(c){lib.log??={};lib.log[day()]=(lib.log[day()]||0)+c;R.add[day()]=(R.add[day()]||0)+c}}
-  if(mode()==='scroll'&&!R.hold){const at=last===src.n-1&&src.n>1;if(at)v.done=true;else if(!R.cheer)v.done=false;if(at&&!v.demo&&!R.cheer){R.cheer=true;toast(party(s)?allDone(s):vname(v)+' finished')}}if(!v.demo)save();
+  if(!v.demo&&!R.hold&&real(v)){let c=0;for(const i of g)if(i>=R.c&&addRd(v,i-R.c))c++;if(c){count(s,c);R.add[day()]=(R.add[day()]||0)+c}}
+  if(mode()==='scroll'&&!R.hold){const at=last===src.n-1&&src.n>1;if(at)v.done=true;else if(!R.cheer)v.done=false;if(at&&!v.demo&&!R.cheer){R.cheer=true;toast(party(s)?allDone(s):vname(v)+' finished')}}}if(!v.demo){save();pace1(g)}
   const on=v.marks.includes(g[0]);$('rm').setAttribute('aria-pressed',on);$('rm').hidden=!!v.demo;
   $('marks').innerHTML=v.marks.map(m=>{const x=+m/Math.max(1,src.n-1);return`<i style="left:${($('seek').dir==='rtl'?1-x:x)*100}%"></i>`}).join('');
   vdots();const L=$('seek').dir==='rtl';$('scrub').classList.toggle('rtl',L);$('vnext').dataset.ic=L?'back':'next';$('vprev').dataset.ic=L?'next':'back';
 }
+/* how long a page takes this reader, from ordinary turns only. Shown as time left once there is enough to go on */
+function pace1(g){const t=performance.now(),d=(t-(R.tm||t))/1e3,p=R.tg||1;if(R.look){R.tm=0;return}if(R.tm&&!R.jp&&R.tp!==g[0]&&d>2&&d<150){const x=d/p;lib.spp=lib.spp?lib.spp*.94+x*.06:x;lib.spn=(lib.spn||0)+1}if(R.tp!==g[0]){R.tm=t;R.tp=g[0];R.tg=g.length}
+  const n=R.src.n-1-g.at(-1);if(lib.spn>=15&&n>0){const m=Math.round(n*lib.spp/60);$('rn').lastChild.textContent+=`, ${m<1?'under a minute':m<60?m+' min':Math.floor(m/60)+' h'+(m%60?` ${m%60} min`:'')} left`}}
 const easeZ=()=>{const e=$('spread');e.classList.add('ease');clearTimeout(easeZ.t);easeZ.t=setTimeout(()=>e.classList.remove('ease'),320)};
 const jump=p=>{F?.el.remove();F=null;$('spread').style.visibility='';zoom(1);$('end').hidden=true;R.page=snap(p);R.jp=true;R.g=null;mode()==='scroll'?$('spread').children[R.page].scrollIntoView():paint()};
 
@@ -1635,8 +1723,8 @@ async function go(d,swipe){
   const r=R,k=r.tick,t=await target(d);if(R!==r||k!==r.tick)return;if(!t)return d>0?finish():0;R.page=t[0];R.jp=false;R.g=null;return paint();
 }
 function finish(){
-  const{v,s}=R;v.done=true;const a=v.demo?[]:volsOf(s),n=a[a.indexOf(v)+1];if(!v.demo)save();const all=!v.demo&&!R.cheer?party(s):!v.demo&&whole(s);R.cheer=true;
-  $('endh').textContent=v.demo?'That is all there is to it':all?allDone(s):vname(v)+' finished';$('endc').hidden=!!v.demo;if(!v.demo){setC('endc',cov(n||v,s));$('endbg').innerHTML=cov(n||v,s).replace(/<span.*$/,'')}else $('endbg').innerHTML='';$('endr').hidden=!all||!!s.rate;if(all){$('endr').lastChild.innerHTML=dots(s.rate,'star5',s.name);fillS($('endr').querySelector('.star5'),s.rate||0)}$('endnext').hidden=!n;$('endnext').textContent=n?(n.slot?'Up next: ':'Read ')+vname(n).toLowerCase():'';$('endnext').onclick=()=>{if(n.slot||n.lost)hide();read(n)};$('end').hidden=false;hush();
+  const{v,s}=R,lk=R.look;if(lk)delete v.pk;else v.done=true;const a=v.demo?[]:volsOf(s),n=a[a.indexOf(v)+1];if(!v.demo)save();const all=lk?false:!v.demo&&!R.cheer?party(s):!v.demo&&whole(s);if(!lk)R.cheer=true;
+  $('endh').textContent=v.demo?'That is all there is to it':all?allDone(s):lk?'End of '+vname(v).toLowerCase():vname(v)+' finished';$('endc').hidden=!!v.demo;if(!v.demo){setC('endc',cov(n||v,s));$('endbg').innerHTML=cov(n||v,s).replace(/<span.*$/,'')}else $('endbg').innerHTML='';$('endr').hidden=!all||!!s.rate;if(all){$('endr').lastChild.innerHTML=dots(s.rate,'star5',s.name);fillS($('endr').querySelector('.star5'),s.rate||0)}$('endnext').hidden=!n;$('endnext').textContent=n?(n.slot?'Up next: ':'Read ')+vname(n).toLowerCase():'';$('endnext').onclick=()=>{if(n.slot||n.lost)hide();read(n)};$('end').hidden=false;hush();
 }
 $('endr').onclick=e=>{const b=e.target.closest('button');if(!b||!R)return;R.s.rate=+b.dataset.n;save();fillS(b.parentElement,R.s.rate);toast('Saved to your Ranking')};
 const side=x=>R&&go(R.s.dir==='rtl'?-x:x);
@@ -1766,7 +1854,7 @@ async function bigSpin(L,to,label){
   $('spl').textContent=label;$('spt').textContent=v?`Read ${dname(to)}?`:dname(to);$('spm').textContent=v?`${vname(v)}, ${v.page>0?`page ${pno(v)} of ${v.pages}`:v.pages+' pages'}`:[to.info?.by,'No files on this device yet'].filter(Boolean).join('. ');$('spgo').textContent=v?`Read ${vname(v).toLowerCase()}`:'Add its files';$('spgo').dataset.ic=v?'play':'plus';$('spalt').hidden=!alt;if(alt)$('spalt').textContent=`Read ${dname(alt)} instead`;
   const close=()=>new Promise(f=>{over=true;cancelAnimationFrame(raf);removeEventListener('resize',fit);d.classList.add('bye');setTimeout(()=>{d.close();d.classList.remove('bye');el.innerHTML='';if(sy)soon(500);f()},calm.matches?0:240)}),fit=()=>{W=w();put(far)};
   d.oncancel=e=>{e.preventDefault();$('spc').hidden?skip=true:close()};d.onclick=e=>{if($('spc').hidden)skip=true;else if(e.target===d||e.target.closest('#spw'))close()};
-  $('spno').onclick=close;$('spgo').onclick=()=>{if(v)close().then(()=>read(v));else{slotFor=null;into=to;$('picker').click();close().then(()=>openS(to.id))}};$('spalt').onclick=()=>close().then(()=>read(canRead(alt)));
+  $('spno').onclick=close;$('spgo').onclick=()=>{if(v)close().then(()=>read(v,1));else{slotFor=null;into=to;$('picker').click();close().then(()=>openS(to.id))}};$('spalt').onclick=()=>close().then(()=>read(canRead(alt),1));
   const land=()=>{if(over)return;put(far);addEventListener('resize',fit);$('spg').className='on';$('spc').hidden=false;$('spt').focus({preventScroll:true});const t0=performance.now(),g=t=>{if(over)return;const x=Math.min(1,(t-t0)/520);pop=.09*(1-Math.pow(1-x,3))*(1+.7*Math.sin(x*Math.PI));put(far);if(x<1)raf=requestAnimationFrame(g)};raf=requestAnimationFrame(g)};
   if(calm.matches){pop=.09;return land()}
   /* a quick start, then a long slowing down, and a small slide past the last one and back */
