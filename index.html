@@ -347,8 +347,8 @@ dialog{padding:20px;border-radius:26px}dialog .foot{bottom:-20px;margin:16px -20
 </style>
 
 <style>
-/* covers in their own shape, standing on the same line */
-.cs{display:flex;align-items:flex-end;justify-content:center;aspect-ratio:2/3}.cs .cover{flex:none;width:100%}.cover img.pic{object-fit:contain}#goingrow .cover{align-self:end}
+/* covers share one book shape */
+.cs{display:flex;align-items:flex-end;justify-content:center;aspect-ratio:2/3}.cs .cover{flex:none;width:100%}.cover img.odd{object-fit:contain;position:relative}.cover:has(.odd){isolation:isolate}.cover .bd{position:absolute;inset:-12%;z-index:-1;filter:blur(14px) brightness(.6)}#goingrow .cover{align-self:end}
 .cvb{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;align-items:center;margin-top:18px}.cvb>div:last-child{display:grid;gap:8px}.cvb p{font-size:14px;color:var(--mute)}
 .filebtn{position:relative;display:flex!important;align-items:center;justify-content:center;min-height:44px;border-radius:99px;background:var(--soft);font-size:16px!important;cursor:pointer}.filebtn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.filebtn:focus-within{outline:2px solid var(--mute);outline-offset:2px}
 #evst{display:flex;gap:10px;overflow-x:auto;padding:14px 2px;scrollbar-width:none}#evst[hidden]{display:none}#evst button{flex:none;width:92px;height:138px;padding:0;border-radius:10px;overflow:hidden;position:relative;background:var(--soft)}#evst img{width:100%;height:100%;object-fit:contain;display:block}#evst span{position:absolute;right:4px;bottom:4px;background:#161112d9;color:#fff;border-radius:99px;padding:1px 8px;font-size:13px}#evst [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-3px}
@@ -368,10 +368,26 @@ let lib={series:[],vols:[],tint:''},covers={},mem={},db=null,cur=null,tab='all';
 
 /* storage: IndexedDB, or memory when the browser refuses it */
 const openDb=()=>new Promise(r=>{try{const q=indexedDB.open('manga-shelf',1);q.onupgradeneeded=()=>['files','covers','kv'].forEach(s=>q.result.createObjectStore(s));q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
-const tx=(s,m,f)=>new Promise((ok,no)=>{const t=db.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error||Error('Storage failed'))});
-const put=async(s,k,v)=>{if(!db){mem[s+k]=v;return}await tx(s,'readwrite',o=>o.put(v,k))};
-const get=(s,k)=>db?tx(s,'readonly',o=>o.get(k)):Promise.resolve(mem[s+k]);
-const del=(s,k)=>db?tx(s,'readwrite',o=>o.delete(k)):Promise.resolve(delete mem[s+k]);
+const tx1=(s,m,f)=>new Promise((ok,no)=>{const t=db.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error||Error('Storage failed'))});
+/* iPadOS can drop the link to storage after switching apps: connect again and carry on */
+let again;const tx=async(s,m,f)=>{try{return await tx1(s,m,f)}catch(x){if(!/InvalidState|Unknown|Abort/.test(x.name)&&!/connection|lost/i.test(x.message))throw x;again??=openDb().then(d=>{if(d)db=d;again=null});await again;return tx1(s,m,f)}};
+/* Safari saves the whole ZIP when it is handed one volume cut out of it. So volumes are saved as real copies, in 16 MB parts:
+   the record under the volume's id lists its parts, and is written last, so a half-saved volume never counts */
+/* hands memory back at once instead of waiting for the browser to get round to it */
+const free1=u=>{try{u.transfer?u.transfer(0):structuredClone(u,{transfer:[u]})}catch{}};
+const PART=16<<20,tidy=async h=>{if(h?.tag)for(let i=0;i<h.n;i++)await tx('files','readwrite',o=>o.delete(h.tag+'.'+i))};
+async function putFile(k,b){
+  const old=await tx('files','readonly',o=>o.get(k)),h={tag:k+'#'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:0,size:b.size,type:b.type};
+  try{for(let p=0;p<b.size;p+=PART){const u=await b.slice(p,p+PART).arrayBuffer();if(u.byteLength!==Math.min(PART,b.size-p))throw Error('It could not be read completely.');h.n++;const c=new Blob([u]);free1(u);await tx('files','readwrite',o=>o.put(c,h.tag+'.'+(h.n-1)))}await tx('files','readwrite',o=>o.put(h,k))}
+  catch(x){await tidy(h).catch(()=>{});throw x}
+  await tidy(old).catch(()=>{});
+}
+const getFile=async k=>{const h=await tx('files','readonly',o=>o.get(k));if(!h?.tag)return h;const a=[];for(let i=0;i<h.n;i++){const c=await tx('files','readonly',o=>o.get(h.tag+'.'+i));if(!c)return;a.push(c)}return new Blob(a,{type:h.type})};
+/* parts left over from an import that was cut short */
+async function sweep(){const ks=(await tx('files','readonly',o=>o.getAllKeys())).map(String).filter(k=>k.includes('#')),live={};for(const k of ks){const id=k.split('#')[0],tag=k.slice(0,k.lastIndexOf('.'));if(!(id in live))live[id]=(await tx('files','readonly',o=>o.get(id)))?.tag;if(live[id]!==tag)await tx('files','readwrite',o=>o.delete(k))}}
+const put=async(s,k,v)=>{if(!db){mem[s+k]=v;return}if(s==='files')return putFile(k,v);await tx(s,'readwrite',o=>o.put(v,k))};
+const get=(s,k)=>!db?Promise.resolve(mem[s+k]):s==='files'?getFile(k):tx(s,'readonly',o=>o.get(k));
+const del=async(s,k)=>{if(!db){delete mem[s+k];return}const h=s==='files'?await tx(s,'readonly',o=>o.get(k)):0;await tx(s,'readwrite',o=>o.delete(k));await tidy(h)};
 /* nothing is written until the saved shelf has been read, so a page closed while opening cannot overwrite it */
 let st,loaded=false;const flush=()=>{clearTimeout(st);if(!loaded)return;return put('kv','lib',JSON.stringify(lib)).catch(()=>toast('Could not save. This device may be out of space.'))};
 const save=()=>{clearTimeout(st);st=setTimeout(flush,250)};
@@ -384,13 +400,13 @@ let tt;const toast=s=>{$('toast').textContent=s;$('toast').hidden=false;clearTim
 /* file formats */
 const IMG=/\.(jpe?g|jfif|png|webp|gif|avif|bmp|heic|heif|jxl|tiff?)$/i,ARC=/\.(cb[rz7t]|zip|rar|7z|tar|tgz|epub|pdf)$/i,MIME={jfif:'image/jpeg',heic:'image/heic',heif:'image/heif',jxl:'image/jxl',tif:'image/tiff',tiff:'image/tiff',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',avif:'image/avif',bmp:'image/bmp'};
 async function openZip(b){
-  const from=Math.max(0,b.size-65600),t=new DataView(await b.slice(from).arrayBuffer());let e=t.byteLength-22;
+  const from=Math.max(0,b.size-65600),t=new DataView(await b.slice(from,b.size).arrayBuffer());let e=t.byteLength-22;
   while(e>=0&&t.getUint32(e,true)!==0x06054b50)e--;
   if(e<0)throw Error('This file is damaged or incomplete.');
   const size=t.getUint32(e+12,true),off=t.getUint32(e+16,true);
   if(off===0xffffffff)throw Error('This archive is too large. Split it into volumes.');
   const d=new DataView(await b.slice(off,off+size).arrayBuffer()),td=new TextDecoder(),inner=[];let L=[],opf,info,front=-1;
-  for(let p=0;p+46<=d.byteLength&&d.getUint32(p,true)===0x02014b50;){
+  let seen=0;for(let p=0;p+46<=d.byteLength&&d.getUint32(p,true)===0x02014b50;seen++){
     const nl=d.getUint16(p+28,true),name=td.decode(new Uint8Array(d.buffer,p+46,nl));
     if(!/(^|\/)(__MACOSX|\.)/.test(name)){
       const x={name,m:d.getUint16(p+10,true),c:d.getUint32(p+20,true),o:d.getUint32(p+42,true),lock:d.getUint16(p+8,true)&1,k:d.getUint32(p+16,true),u:d.getUint32(p+24,true)};
@@ -399,6 +415,7 @@ async function openZip(b){
     }
     p+=46+nl+d.getUint16(p+30,true)+d.getUint16(p+32,true);
   }
+  if((seen&65535)!==t.getUint16(e+10,true)&&t.getUint16(e+10,true)!==65535)throw Error('This file is damaged or incomplete.');
   const blob=async x=>{
     const h=new DataView(await b.slice(x.o,x.o+30).arrayBuffer()),s=x.o+30+h.getUint16(26,true)+h.getUint16(28,true),raw=b.slice(s,s+x.c),type=MIME[x.name.split('.').pop().toLowerCase()]||'';
     if(x.m===0)return new Blob([raw],{type});
@@ -422,7 +439,7 @@ async function openZip(b){
   /* 000_cover is the designated cover: always first, readable, but not counted as a page */
   const ci=L.findIndex(x=>/^0+[_\- ]?cover\.(jpe?g|png|webp|avif)$/i.test(x.name.split('/').pop())),cvr=ci>=0&&L.length>1?1:0;if(cvr)L.unshift(...L.splice(ci,1));
   /* reads every page once and compares it with the checksum stored in the archive */
-  const verify=async tick=>{const bad=[];for(let i=0;i<L.length;i++){try{const u=new Uint8Array(await(await blob(L[i])).arrayBuffer());if(!u.length||L[i].k&&crc(u)!==L[i].k||!isPic(u))bad.push(i)}catch{bad.push(i)}tick?.((i+1)/L.length)}return bad};
+  const verify=async tick=>{const bad=[];for(let i=0;i<L.length;i++){try{const u=new Uint8Array(await(await blob(L[i])).arrayBuffer());if(!u.length||L[i].k&&crc(u)!==L[i].k||!isPic(u))bad.push(i);free1(u.buffer)}catch{bad.push(i)}tick?.((i+1)/L.length)}return bad};
   return{n:L.length,inner,open:blob,cvr,verify,front:cvr?0:front,name:i=>L[i].name,blob:i=>blob(L[i])};
 }
 
@@ -478,9 +495,19 @@ const source=(type,f)=>type==='test'?Promise.resolve(openTest(f)):type==='pdf'?o
 async function thumb(b,side){const u=URL.createObjectURL(b);try{const m=new Image();m.src=u;await m.decode();const c=document.createElement('canvas');c.width=360;c.height=540;const k=Math.max(360/m.naturalWidth,540/m.naturalHeight),w=m.naturalWidth*k,h=m.naturalHeight*k;c.getContext('2d').drawImage(m,side==='l'?0:side==='r'?360-w:(360-w)/2,(540-h)/2,w,h);return c.toDataURL('image/jpeg',.78)}catch{return''}finally{URL.revokeObjectURL(u)}}
 
 /* covers keep their own shape and stay sharp on an iPad screen */
-async function coverOf(b,max=1080){const u=URL.createObjectURL(b);try{const m=new Image();m.src=u;await m.decode();const w=m.naturalWidth,h=m.naturalHeight,k=Math.min(1,max/h,max*.8/w),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);const o=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));c.width=0;return o&&{b:o,ar:+(w/h).toFixed(4)}}catch{return null}finally{URL.revokeObjectURL(u)}}
+/* a book cover saved on a square or wide canvas has plain bars beside it: find the picture between them.
+   Only the direction that is too long is trimmed, and never past the shape of a book */
+function bars2(m){
+  const W=m.naturalWidth,H=m.naturalHeight,ar=W/H,all={x:0,y:0,w:W,h:H};if(ar>=.62&&ar<=.72)return all;
+  const side=ar>.72,q=Math.min(1,700/Math.max(W,H)),w=Math.max(1,Math.round(W*q)),h=Math.max(1,Math.round(H*q)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(m,0,0,w,h);const d=x.getImageData(0,0,w,h).data,n=side?w:h,o=side?h:w;
+  const at=(i,j)=>(side?j*w+i:i*w+j)*4,plain=(i,ref)=>{let bad=0;for(let j=0;j<o;j++){const a=at(i,j);if(Math.abs(d[a]-d[ref])+Math.abs(d[a+1]-d[ref+1])+Math.abs(d[a+2]-d[ref+2])>36)bad++}return bad<=o*.01};
+  const most=Math.max(0,Math.floor((n-(side?h*.63:w/.71))/2)),run=e=>{const ref=at(e?n-1:0,o>>1);let i=0;while(i<most&&plain(e?n-1-i:i,ref))i++;return i};
+  let a=run(0),b=run(1);if(a+b<n*.02)return all;if(a)a++;if(b)b++;const left=side?(w-a-b)/h:w/(h-a-b);if(left>.8||left<.55)return all; /* not a book between bars, so it is all artwork */
+  return side?{x:a/q,y:0,w:W-(a+b)/q,h:H}:{x:0,y:a/q,w:W,h:H-(a+b)/q};
+}
+async function coverOf(b,max=1080){const u=URL.createObjectURL(b);try{const m=new Image();m.src=u;await m.decode();const t=max<1e3?{x:0,y:0,w:m.naturalWidth,h:m.naturalHeight}:bars2(m),w=t.w,h=t.h,k=Math.min(1,max/h,max*.8/w),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,t.x,t.y,w,h,0,0,c.width,c.height);const o=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));c.width=0;return o&&{b:o,ar:+(w/h).toFixed(4)}}catch{return null}finally{URL.revokeObjectURL(u)}}
 /* o is a volume or a series, id its key in the covers store */
-async function setCover(id,o,c){const was=covers[id];await put('covers',id,c.b);covers[id]=URL.createObjectURL(c.b);o.ar=c.ar;if(was?.startsWith('blob:'))setTimeout(()=>URL.revokeObjectURL(was),4000)}
+async function setCover(id,o,c){const was=covers[id];await put('covers',id,c.b);covers[id]=URL.createObjectURL(c.b);o.ar=c.ar;o.tr=1;if(was?.startsWith('blob:'))setTimeout(()=>URL.revokeObjectURL(was),4000)}
 async function noCover(id,o){delete covers[id];delete o.ar;await del('covers',id).catch(()=>{})}
 /* designated cover, then what the file marks or names as the cover, then the first page that is not blank */
 async function look1(b){const u=URL.createObjectURL(b);try{const m=new Image();m.src=u;await m.decode();const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(m,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let lo=255,hi=0;for(let i=0;i<d.length;i+=4){lo=Math.min(lo,d[i],d[i+1],d[i+2]);hi=Math.max(hi,d[i],d[i+1],d[i+2])}return hi-lo>=10}finally{URL.revokeObjectURL(u)}}
@@ -498,7 +525,34 @@ async function samePage(src,old){
   try{const a=await sig(old);let best=-1,bd=9;for(let i=0;i<Math.min(src.n,40);i++){const u=URL.createObjectURL(await src.blob(i));try{const b=await sig(u);let d=0;for(let j=0;j<a.length;j++)d+=Math.abs(a[j]-b[j]);d/=a.length;if(d<bd){bd=d;best=i}if(d<1.5)break}catch{}finally{URL.revokeObjectURL(u)}}return best}catch{return-1}
 }
 /* makes any cover that is missing, such as after an interrupted save */
-async function repair(){for(const v of[...lib.vols]){if(v.lost||v.cu||covers[v.id]&&v.cv===2)continue;let src;try{const f=await fileOf(v);if(!f)continue;src=await source(v.type,f);
+/* volumes saved before the fix above hold their whole ZIP. Find the volume inside it and save it properly.
+   The recorded size is wrong for these, so the real end is found by trying to read */
+const mending={};
+const mend=v=>mending[v.id]??=(async()=>{
+  if(v.sv||v.type!=='zip')return true;
+  const f=await tx('files','readonly',o=>o.get(v.id));if(!f)return false;
+  const full=v.pages+(v.cvr||0);if(!(v.page>=0)){v.page=0;save()}
+  if(f.tag){v.sv=1;save();return true}
+  try{const z=await openZip(f);if(z.n===full&&!z.inner.length&&isPic(new Uint8Array(await(await z.blob(z.n-1)).arrayBuffer()))&&isPic(new Uint8Array(await(await z.blob(0)).arrayBuffer()))){await putFile(v.id,f);v.sv=1;save();return true}}catch{}
+  const link=URL.createObjectURL(f),rd=async(a,b)=>{try{const u=await f.slice(a,b).arrayBuffer();if(u.byteLength===b-a)return u}catch{}try{const q=await fetch(link,{headers:{Range:`bytes=${a}-${b-1}`}});if(q.status===206){const u=await q.arrayBuffer();if(u.byteLength===b-a)return u}}catch{}return null};
+  try{
+    let lo=0,hi=1<<20;while(hi<2**36&&await rd(hi-1,hi)){lo=hi;hi*=2}while(hi-lo>1){const m=Math.floor((lo+hi)/2);await rd(m-1,m)?lo=m:hi=m}
+    const cut=(a,b)=>({size:b-a,async arrayBuffer(){const u=await rd(a,b);if(!u)throw Error('It could not be read completely.');return u},slice:(c,d=b-a)=>cut(a+c,Math.min(b,a+d))}),whole=cut(0,lo),z=await openZip({size:lo,slice:(a,b=lo)=>cut(a,Math.min(b,lo))});
+    const name=n=>base(n).replace(/\.[a-z0-9]{2,4}$/i,''),x=z.inner.find(x=>x.m===0&&name(x.name)===v.name&&x.u===v.size)||z.inner.find(x=>x.m===0&&x.u===v.size);if(!x)return false;
+    const h=new DataView(await rd(x.o,x.o+30)),at=x.o+30+h.getUint16(26,true)+h.getUint16(28,true),vol=whole.slice(at,at+x.c);
+    const t=await openZip(vol);if(t.n!==full)return false;
+    await putFile(v.id,vol);const back=await openZip(await getFile(v.id));if(back.n!==full)return false;
+    v.sv=1;save();return true;
+  }catch(x){return false}finally{URL.revokeObjectURL(link)}
+})().finally(()=>{delete mending[v.id]});
+async function mendAll(){
+  if(!db)return;await sweep().catch(()=>{});const L=lib.vols.filter(v=>v.type==='zip'&&!v.lost&&!v.sv);let n=0,bad=0;if(!L.length)return;
+  for(const v of L){const was=v.sv;let slow=setTimeout(()=>{if($('reader').hidden)toast(`Repairing ${vname(v).toLowerCase()}. Keep the app open.`)},700);const ok=await mend(v).catch(()=>false);clearTimeout(slow);ok?n++:bad++}
+  if(bad)toast(`${bad} ${bad===1?'volume needs':'volumes need'} its ZIP added again. Choose Replace to keep your place.`);
+}
+let recov;document.addEventListener('error',e=>{const m=e.target;if(m.tagName!=='IMG'||!m.closest?.('.cover')||recov||!db)return;recov=setTimeout(async()=>{try{await Promise.all(Object.keys(covers).map(async k=>{const c=await get('covers',k);if(c instanceof Blob)covers[k]=URL.createObjectURL(c)}));if($('reader').hidden&&!document.querySelector('dialog[open]'))draw()}catch{}setTimeout(()=>recov=0,5000)},300)},true);
+async function trimOld(){for(const[id,o,k]of[...lib.vols.map(v=>[v.id,v,'ar']),...lib.series.map(x=>['s'+x.id,x,'par'])]){if(!covers[id]||o.tr||!o[k])continue;try{if(o[k]<.62||o[k]>.72){const c=await coverOf(await(await fetch(covers[id])).blob());if(c&&Math.abs(c.ar-o[k])>.01){const t={};await setCover(id,t,c);o[k]=t.ar;if($('reader').hidden&&!document.querySelector('dialog[open]'))draw()}}o.tr=1;save()}catch{}}}
+async function repair(){await mendAll();await trimOld();for(const v of[...lib.vols]){if(v.lost||v.cu||covers[v.id]&&v.cv===2)continue;let src;try{const f=await fileOf(v);if(!f)continue;src=await source(v.type,f);
   if(src.cvr&&!v.cvr&&real(v)&&v.pages===src.n){v.cvr=1;v.pages=src.n-1}
   const at=src.cvr||!covers[v.id]?-1:await samePage(src,covers[v.id]),c=at>=0?await coverOf(await src.blob(at)):await front(src);v.cv=2;if(c){await setCover(v.id,v,c);if($('reader').hidden&&!document.querySelector('dialog[open]'))draw()}save()}catch{}finally{src?.close?.()}}}
 
@@ -572,15 +626,16 @@ const art2=(k,seed)=>{const id=k+seed;if(!artC.has(id))artC.set(id,'data:image/s
 /* drawings are turned into small photos in the background, which scroll far more cheaply */
 const artQ=[];let baking=false;async function bake(){if(baking)return;baking=true;while(artQ.length){await new Promise(r=>setTimeout(r,30));if(R)await new Promise(r=>setTimeout(r,600));const id=artQ.shift(),t=await raster(decodeURIComponent(artC.get(id).slice(19)),1);if(!t)continue;artC.set(id,t);for(const i of document.querySelectorAll('img[data-art]'))if(i.dataset.art===id)i.src=t}baking=false}
 const gen=s=>art2(artOf(s),s.id+(s.cut||0));
-const pic=id=>`<img class="pic" src="${esc(covers[id])}" alt="">`;
+/* every cover fills the same book shape. One that is far from it is shown whole, on a blur of itself */
+const picH=(u,a)=>a&&(a<.62||a>.72)?`<img class="pic odd" src="${esc(u)}" alt=""><span class="bd" aria-hidden="true"><img src="${esc(u)}" alt=""></span>`:`<img class="pic" src="${esc(u)}" alt="">`;
+const pic=id=>picH(covers[id],lib.vols.find(v=>v.id===id)?.ar??lib.series.find(x=>'s'+x.id===id)?.par);
 const cov=(v,s)=>v&&covers[v.id]?pic(v.id):v?art2(artOf(s),s.id+(s.cut||0)+'v'+v.num)+(v.num!=null?`<span class="no">${v.num}</span>`:''):gen(s);
 /* the volume being read, else the next unread one, else the last one read */
 const nowOf=s=>{const a=volsOf(s);return a.length&&a.every(v=>v.done)?a.at(-1):nextOf(s)};
 /* a series shows its first volume, unless told to follow the reader, use one volume, or use a picture */
 const coverVol=(s,m=s.cm)=>{const a=volsOf(s);return m==='now'?nowOf(s):a.find(v=>v.id===m)||a.find(v=>covers[v.id])||a[0]};
 const scov=(v,s)=>covers['s'+s.id]?pic('s'+s.id):cov(coverVol(s),s);
-/* the frame takes the shape of the picture, so nothing is cropped or stretched */
-const arV=v=>v&&covers[v.id]&&v.ar||0,arS=s=>covers['s'+s.id]?s.par||0:arV(coverVol(s)),fr=a=>a?` style="aspect-ratio:${a};width:min(100%,${(a*150).toFixed(2)}%)"`:'',setC=(id,h,a)=>{$(id).innerHTML=h;$(id).style.aspectRatio=a||''};
+const setC=(id,h)=>{$(id).innerHTML=h};
 
 /* The Mountain Letter: a short original manga, drawn by code, for trying the reader */
 const BOOK=[
@@ -652,7 +707,7 @@ function drawStats(){
 }
 /* the next unread volume of each series, the one read most recently first */
 const nextUp=()=>lib.series.filter(s=>!s.test).map(s=>({s,v:nextOf(s)})).filter(x=>x.v&&!x.v.done&&!x.v.lost&&!x.v.page).sort((a,b)=>b.s.last-a.s.last||b.v.added-a.v.added);
-const tile=(s,v,small)=>`<button class="card" ${v?`data-v="${esc(v.id)}"`:`data-s="${esc(s.id)}"`}><span class="cs"><span class="cover"${fr(v?arV(v):arS(s))}>${v?cov(v,s):scov(0,s)}</span></span><b>${esc(s.name)}</b><small>${esc(small)}</small></button>`;
+const tile=(s,v,small)=>`<button class="card" ${v?`data-v="${esc(v.id)}"`:`data-s="${esc(s.id)}"`}><span class="cs"><span class="cover">${v?cov(v,s):scov(0,s)}</span></span><b>${esc(s.name)}</b><small>${esc(small)}</small></button>`;
 const shelfRow=(t,k,h)=>h.length?`<section class="shelf"><div class="vh"><h2>${t}</h2>${k?`<button data-all="${k}">See all</button>`:''}</div><div class="strip">${h.slice(0,14).join('')}</div></section>`:'';
 function drawHome(){
   drawGoing();const seen=new Set(lib.vols.filter(v=>v.page>0&&!v.done&&real(v)).map(v=>v.sid)),hero=nowVol(),S=lib.series.filter(s=>!s.test).sort((a,b)=>b.last-a.last||b.added-a.added);if(hero)seen.add(hero.sid);
@@ -663,13 +718,13 @@ function drawHome(){
 const nowVol=()=>lib.vols.filter(v=>v.page>0&&!v.done&&real(v)).sort((x,y)=>y.last-x.last)[0]||nextUp()[0]?.v;
 function drawGoing(){
   const p=lib.vols.filter(v=>v.page>0&&!v.done&&real(v)).sort((a,b)=>b.last-a.last).slice(1,9);$('going').hidden=!p.length;
-  $('goingrow').innerHTML=p.map(v=>{const s=lib.series.find(x=>x.id===v.sid);return`<button data-v="${esc(v.id)}"><span class="cover"${fr(arV(v))}>${cov(v,s)}<span class="prog"><i style="width:${share(v)*100}%"></i></span></span><span><b>${esc(s.name)}</b><small>${esc(vname(v))}, page ${pno(v)} of ${v.pages}</small></span></button>`}).join('');
+  $('goingrow').innerHTML=p.map(v=>{const s=lib.series.find(x=>x.id===v.sid);return`<button data-v="${esc(v.id)}"><span class="cover">${cov(v,s)}<span class="prog"><i style="width:${share(v)*100}%"></i></span></span><span><b>${esc(s.name)}</b><small>${esc(vname(v))}, page ${pno(v)} of ${v.pages}</small></span></button>`}).join('');
 }
 function drawNow(){
   const a=nowVol(),s=a&&lib.series.find(x=>x.id===a.sid),v=a;
   $('resume').hidden=$('nowbars').hidden=!v;$('add').hidden=!!v;
-  if(v){$('nowlabel').textContent=v.page?'Keep reading':'Up next';$('resume').textContent=v.page?'Keep reading':'Start reading';$('nowtitle').textContent=s.name;$('nowtext').textContent=v.page?`${vname(v)}, page ${pno(v)} of ${v.pages}`:`${vname(v)}, ${v.pages} pages`;$('nowbars').innerHTML=sbar('Series',prog(s))+pbar(vname(v),share(v),1);setC('nowcover',cov(v,s),arV(v));$('resume').onclick=()=>read(v)}
-  else{const has=lib.vols.some(real);$('nowlabel').textContent=has?'Ready when you are':'Your shelf is ready';$('nowtitle').textContent=has?'Pick a volume and start':'Add your first volume';$('nowtext').textContent='CBZ, CBR, CB7, CBT, EPUB, PDF, ZIP or page images. Files are sorted into series for you and stay on this device.';const f=lib.vols.find(real),fs=f&&lib.series.find(x=>x.id===f.sid);setC('nowcover',fs?cov(f,fs):art2('storm','shelf'),arV(f))}
+  if(v){$('nowlabel').textContent=v.page?'Keep reading':'Up next';$('resume').textContent=v.page?'Keep reading':'Start reading';$('nowtitle').textContent=s.name;$('nowtext').textContent=v.page?`${vname(v)}, page ${pno(v)} of ${v.pages}`:`${vname(v)}, ${v.pages} pages`;$('nowbars').innerHTML=sbar('Series',prog(s))+pbar(vname(v),share(v),1);setC('nowcover',cov(v,s));$('resume').onclick=()=>read(v)}
+  else{const has=lib.vols.some(real);$('nowlabel').textContent=has?'Ready when you are':'Your shelf is ready';$('nowtitle').textContent=has?'Pick a volume and start':'Add your first volume';$('nowtext').textContent='CBZ, CBR, CB7, CBT, EPUB, PDF, ZIP or page images. Files are sorted into series for you and stay on this device.';const f=lib.vols.find(real),fs=f&&lib.series.find(x=>x.id===f.sid);setC('nowcover',fs?cov(f,fs):art2('storm','shelf'))}
 }
 const inTab=(s,k)=>k==='test'?!!s.test:s.test?false:k==='all'||(k==='fav'?!!s.fav:s.status===k);
 const bars=s=>{const q=prog(s);return`<span class="pbs">${sbar('Series',q)}${pbar(short(q.n),q.vol,1)}</span>`};
@@ -679,18 +734,18 @@ function drawL(){
   $('tabs').innerHTML=[['all','All'],['fav','Favorites'],...Object.entries(STAT)].map(([k,n])=>`<button data-k="${k}" aria-pressed="${tab===k}">${n} <small>${cnt(k)}</small></button>`).join('')+`<button data-k="test" class="faint" aria-pressed="${tab==='test'}">Test</button>`;
   const q=key($('q').value),so=$('sort').value,left=s=>volsOf(s).filter(v=>!v.done).length;
   const L=lib.series.filter(s=>inTab(s,tab)&&key(s.name).includes(q)).sort((a,b)=>!!b.fav-!!a.fav||(so==='name'?nat.compare(a.name,b.name):so==='added'?b.added-a.added:so==='left'?left(b)-left(a):b.last-a.last||(volsOf(b).length>0)-(volsOf(a).length>0)||b.added-a.added));
-  $('grid').innerHTML=L.map(s=>{const a=volsOf(s),d=a.filter(v=>v.done).length;return`<button class="card" data-s="${esc(s.id)}"><span class="cs"><span class="cover"${fr(arS(s))}>${scov(0,s)}${s.fav?`<span class="star">${icon(STAR)}</span>`:''}${a.length&&d<a.length?`<span class="tag">${a.length-d} left</span>`:''}</span></span><span><b>${esc(s.name)}</b><small>${a.length?`${d} of ${a.length} read`:'Tap to set up'}</small></span>${a.length?bars(s):''}</button>`}).join('')||(q||tab!=='all'?`<p class="empty">${q?'No series matches that search.':tab==='test'?'The test manga comes back when you reload the page.':tab==='fav'?'No favorites yet. Open a series and press Favorite to keep it at the top.':'No series with this status yet.'}</p>`:'');
+  $('grid').innerHTML=L.map(s=>{const a=volsOf(s),d=a.filter(v=>v.done).length;return`<button class="card" data-s="${esc(s.id)}"><span class="cs"><span class="cover">${scov(0,s)}${s.fav?`<span class="star">${icon(STAR)}</span>`:''}${a.length&&d<a.length?`<span class="tag">${a.length-d} left</span>`:''}</span></span><span><b>${esc(s.name)}</b><small>${a.length?`${d} of ${a.length} read`:'Tap to set up'}</small></span>${a.length?bars(s):''}</button>`}).join('')||(q||tab!=='all'?`<p class="empty">${q?'No series matches that search.':tab==='test'?'The test manga comes back when you reload the page.':tab==='fav'?'No favorites yet. Open a series and press Favorite to keep it at the top.':'No series with this status yet.'}</p>`:'');
   if(!q&&tab==='all')$('grid').insertAdjacentHTML('beforeend',`<button class="card plus" data-new="1"><span class="cs"><span class="cover">${icon('M12 4v16M4 12h16')}</span></span><b>New series</b></button>`);
 }
 function drawS(){
   const s=cur,a=volsOf(s),d=a.filter(v=>v.done).length,n=nextOf(s);
-  $('library').hidden=true;$('detail').hidden=false;$('sname').textContent=s.name;$('sbar').hidden=!a.length;if(a.length){const q=prog(s);$('sbar').innerHTML=sbar('Series',q)+pbar(vname(q.n)+(q.n.page&&!q.n.done?`, page ${pno(q.n)} of ${q.n.pages}`:''),q.vol,1)}$('back2').innerHTML=scov(nowOf(s),s).replace(/<span.*$/,'');setC('scover',scov(0,s),arS(s));
+  $('library').hidden=true;$('detail').hidden=false;$('sname').textContent=s.name;$('sbar').hidden=!a.length;if(a.length){const q=prog(s);$('sbar').innerHTML=sbar('Series',q)+pbar(vname(q.n)+(q.n.page&&!q.n.done?`, page ${pno(q.n)} of ${q.n.pages}`:''),q.vol,1)}$('back2').innerHTML=scov(nowOf(s),s).replace(/<span.*$/,'');setC('scover',scov(0,s));
   $('sinfo').textContent=a.length?`${d} of ${a.length} read`:'No volumes yet. Add files, or press Edit and enter how many volumes there are.';
   $('fav').setAttribute('aria-pressed',!!s.fav);$('fav').textContent=s.fav?'Favorited':'Favorite';$('note').hidden=!s.note&&!s.rate;$('note').textContent=[s.rate?'★'.repeat(s.rate)+'☆'.repeat(5-s.rate):'',s.note||''].filter(Boolean).join('\n');$('spanels').hidden=!a.length||!!s.test;$('sadd').hidden=!!s.test;$('sread').hidden=!n;if(n)$('sread').textContent=n.slot?'Up next: '+vname(n).toLowerCase():(n.page&&!n.done?'Continue ':'Read ')+vname(n).toLowerCase();
   $('ostatus').value=s.status;$('odir').value=s.dir;$('oorder').value=s.order;
   const g=s.total?'':gaps(s);$('gap').hidden=!g;$('gap').textContent='Missing '+g;
   if(s.order==='down')a.reverse();
-  $('vols').innerHTML=a.map(v=>`<div class="vol ${v.slot?'slot':''}"><button class="card" data-v="${esc(v.id)}"><span class="cs"><span class="cover ${v.done?'got':''}"${fr(arV(v))}>${cov(v,s)}${v.done?'<span class="tag ok" aria-hidden="true"></span>':''}<span class="prog"><i style="width:${share(v)*100}%"></i></span></span></span><b>${esc(vname(v))}</b><small>${v.slot?(v.done?'Finished':'No file yet'):v.lost?'File needed':v.page&&!v.done?`Page ${pno(v)} of ${v.pages}`:v.pages+' pages'}</small></button><button class="ed" data-e="${esc(v.id)}" aria-label="Edit ${esc(vname(v))}">⋯</button></div>`).join('');
+  $('vols').innerHTML=a.map(v=>`<div class="vol ${v.slot?'slot':''}"><button class="card" data-v="${esc(v.id)}"><span class="cs"><span class="cover ${v.done?'got':''}">${cov(v,s)}${v.done?'<span class="tag ok" aria-hidden="true"></span>':''}<span class="prog"><i style="width:${share(v)*100}%"></i></span></span></span><b>${esc(vname(v))}</b><small>${v.slot?(v.done?'Finished':'No file yet'):v.lost?'File needed':v.page&&!v.done?`Page ${pno(v)} of ${v.pages}`:v.pages+' pages'}</small></button><button class="ed" data-e="${esc(v.id)}" aria-label="Edit ${esc(vname(v))}">⋯</button></div>`).join('');
 }
 $('ostatus').innerHTML=Object.entries(STAT).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
 for(const[i,k]of[['ostatus','status'],['odir','dir'],['oorder','order']])$(i).onchange=e=>{cur[k]=e.target.value;save();draw()};
@@ -767,12 +822,12 @@ $('rvok').onclick=async()=>{
   for(let i=0;i<rows.length&&!stop&&!full;i++){
     const{t,name,typ:ty,num,du}=rows[i];bar('Saving to this device. Keep the app open.',t.name,i,rows.length,past/total);await new Promise(r=>setTimeout(r));
     const s=findS(name),o=twin(name,ty,num),has=o&&!o.lost;if(has&&du.value!=='replace'){past+=t.size;continue}
-    const id=o?.id||uid(),title=t.name.replace(/\.[a-z0-9]{2,4}$/i,'');
+    if(o&&mending[o.id])await mending[o.id];const id=o?.id||uid(),title=t.name.replace(/\.[a-z0-9]{2,4}$/i,'');
     try{
       const f=(await expand(await t.get(),t.name,1))[0].f,b=new Blob([f],{type:f.type});await put('files',id,b);const back=await get('files',id);if(!back||back.size!==f.size)throw Error('It did not save completely.');
       const v=o||{id,sid:(s||makeS(name)).id,num,kind:'vol',page:0,done:false,marks:[],added:Date.now(),last:0};if(!o)setTyp(v,ty);
       if(o){const d=t.cvr-(o.cvr||0),fix=x=>Math.max(0,Math.min(t.pages+t.cvr-1,x+d));if(o.page>0)o.page=fix(o.page);o.marks=[...new Set((o.marks||[]).map(fix))];delete o.lost;delete o.slot;delete o.cp;if(!has)o.added=Date.now()}
-      Object.assign(v,{name:title,type:t.type,pages:t.pages,cvr:t.cvr,size:f.size,cv:2});if(!o)lib.vols.push(v);
+      Object.assign(v,{name:title,type:t.type,pages:t.pages,cvr:t.cvr,size:f.size,cv:2,sv:1});if(!o)lib.vols.push(v);
       if(!v.cu)await setCover(id,v,t.cover);
       const S=lib.series.find(x=>x.id===v.sid);if(S.status==='done'&&!v.done)S.status='reading';
       await flush();ok++;
@@ -792,7 +847,7 @@ $('edno').onclick=()=>$('edit').close();$('edok').onclick=async()=>{if(await ons
 $('eddel').onclick=async()=>{if(!armed){armed=true;$('eddel').textContent='Tap again to delete';return}await ondel();flush();$('edit').close();draw()};
 const drop=async v=>{await del('files',v.id).catch(()=>{});await del('covers',v.id).catch(()=>{});delete covers[v.id];lib.vols=lib.vols.filter(x=>x!==v)};
 let slotFor=null;
-function slotSheet(v){const s=lib.series.find(x=>x.id===v.sid);sheet(s.name+', '+vname(v).toLowerCase(),`<div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;align-items:center;margin-top:12px"><div class="cover" style="aspect-ratio:${arV(v)||'2/3'}">${cov(v,s)}</div><div style="display:grid;gap:10px"><button type="button" id="sl1" data-ic="plus" class="main">Add its file</button><button type="button" id="sl2" data-ic="check">${v.done?'Mark unread':'Mark read'}</button><button type="button" id="sl3" data-ic="check">Mark read up to here</button></div></div><p style="margin-top:14px">Reading this one in print or another app? Mark it read here to keep your progress in one place.</p>`,()=>{},null);
+function slotSheet(v){const s=lib.series.find(x=>x.id===v.sid);sheet(s.name+', '+vname(v).toLowerCase(),`<div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;align-items:center;margin-top:12px"><div class="cover">${cov(v,s)}</div><div style="display:grid;gap:10px"><button type="button" id="sl1" data-ic="plus" class="main">Add its file</button><button type="button" id="sl2" data-ic="check">${v.done?'Mark unread':'Mark read'}</button><button type="button" id="sl3" data-ic="check">Mark read up to here</button></div></div><p style="margin-top:14px">Reading this one in print or another app? Mark it read here to keep your progress in one place.</p>`,()=>{},null);
   const end=()=>{s.last=Date.now();if(s.status==='want')s.status='reading';save();$('edit').close();draw()};
   $('sl1').onclick=()=>{$('edit').close();into=s;slotFor=v;$('picker').click()};
   $('sl2').onclick=()=>{v.done=!v.done;end();if(v.done)toast(party(s)?s.name+' complete!':vname(v)+' finished')};
@@ -800,7 +855,7 @@ function slotSheet(v){const s=lib.series.find(x=>x.id===v.sid);sheet(s.name+', '
 function editV(v){sheet(vname(v),`<label>Series<input id="evs" value="${esc(lib.series.find(s=>s.id===v.sid).name)}"></label><div class="row" style="margin-top:12px;flex-wrap:nowrap"><label style="flex:1">Type<select id="evk">${typeOpts(typ(v))}</select></label><label style="flex:1">Number<input id="evn" type="number" step="any" min="0" value="${v.num??''}"></label><label style="flex:1">Progress<select id="evp"><option value="">Leave as is</option><option value="1">Mark read</option><option value="0">Mark unread</option><option value="up">Mark read up to here</option></select></label></div><div class="cvb"><div class="cover" id="evcv"></div><div><b>Cover</b><p id="evm"></p><label class="filebtn">Upload a picture<input id="evup" type="file" accept="image/*" aria-label="Upload a cover picture"></label>${v.lost?'':'<button type="button" id="evpg" data-ic="image">Choose a page</button>'}<button type="button" id="evrs" data-ic="undo">Reset cover</button></div></div><div id="evst" hidden></div>`,
   async()=>{await saveCover();const n=$('evs').value.trim();if(n)v.sid=(findS(n)||makeS(n)).id;setTyp(v,$('evk').value);v.num=$('evn').value===''?null:+$('evn').value;const p=$('evp').value;if(p==='up'){const a=volsOf(lib.series.find(s=>s.id===v.sid));a.slice(0,a.indexOf(v)+1).forEach(x=>{x.done=true;x.page=0})}else if(p){v.done=p==='1';v.page=0}},()=>drop(v));
   const s=lib.series.find(x=>x.id===v.sid);let want=null,src=null,io=null;const urls=[],say=()=>$('evm').textContent=want?want.how==='auto'?'Will go back to the automatic cover.':want.how==='page'?`Will use ${want.label}.`:'Will use your picture.':v.cu?'Your own picture.':v.cp!=null?'A page you chose.':covers[v.id]?'Found automatically in the file.':'Drawn by the app until there is a file or picture.';
-  const show=c=>{if(!c)return setC('evcv',cov(v,s),arV(v));const u=URL.createObjectURL(c.b);urls.push(u);setC('evcv',`<img class="pic" src="${u}" alt="">`,c.ar)};show();say();
+  const show=c=>{if(!c)return setC('evcv',cov(v,s));const u=URL.createObjectURL(c.b);urls.push(u);setC('evcv',picH(u,c.ar))};show();say();
   const openIt=async()=>src??=await source(v.type,await fileOf(v));
   $('edit').addEventListener('close',()=>{io?.disconnect();src?.close?.();urls.forEach(u=>URL.revokeObjectURL(u))},{once:true});
   $('evup').onchange=async e=>{const f=e.target.files[0];if(!f)return;const c=await coverOf(f);if(!c)return toast('That picture could not be opened');want={how:'pic',c};show(c);say()};
@@ -815,14 +870,14 @@ const coverUI=s=>`<div style="display:grid;grid-template-columns:120px minmax(0,
 /* cover choices are held here until Save */
 function coverPick(s){
   /* pic: null keeps the current picture, '' removes it, otherwise a new one */
-  const k='s'+s.id,c={art:s.art,cut:s.cut||0,pic:null,art1:false,cm:s.cm||'first'},has=()=>c.pic===null?!!covers[k]:!!c.pic,show=()=>{const v=coverVol(s,c.cm);if(c.pic)setC('ecv',`<img class="pic" src="${URL.createObjectURL(c.pic.b)}" alt="">`,c.pic.ar);else if(c.pic===null&&covers[k])setC('ecv',pic(k),s.par);else if(c.art1||!v)setC('ecv',gen({id:s.id,...c}),0);else setC('ecv',cov(v,s),arV(v));$('eauto').hidden=!has()&&!c.art1};show();
+  const k='s'+s.id,c={art:s.art,cut:s.cut||0,pic:null,art1:false,cm:s.cm||'first'},has=()=>c.pic===null?!!covers[k]:!!c.pic,show=()=>{const v=coverVol(s,c.cm);if(c.pic)setC('ecv',picH(URL.createObjectURL(c.pic.b),c.pic.ar));else if(c.pic===null&&covers[k])setC('ecv',pic(k));else if(c.art1||!v)setC('ecv',gen({id:s.id,...c}));else setC('ecv',cov(v,s));$('eauto').hidden=!has()&&!c.art1};show();
   if($('ecm'))$('ecm').onchange=e=>{c.cm=e.target.value;c.pic='';c.art1=false;show()};
   $('eart').onclick=()=>{c.pic='';c.art1=true;c.cut++;c.art=KEYS[(KEYS.indexOf(c.art)+1)%KEYS.length];show()};
   $('eauto').onclick=()=>{c.pic='';c.art1=false;$('epic').value='';show()};
   $('epic').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await coverOf(f);if(t){c.pic=t;c.art1=false;show()}else toast('That picture could not be opened')};
   return async()=>{s.art=c.art;s.cut=c.cut;if(c.cm==='first')delete s.cm;else s.cm=c.cm;
     if(c.art1&&volsOf(s).some(v=>covers[v.id])){const t=await raster(scene(artOf(s),s.id+(s.cut||0)));if(t)c.pic={b:await(await fetch(t)).blob(),ar:0}}
-    try{if(c.pic){const o={};await setCover(k,o,c.pic);s.par=o.ar}else if(c.pic===''&&covers[k]){await noCover(k,{});delete s.par}}catch{toast('The cover could not be saved')}};
+    try{if(c.pic){const o={};await setCover(k,o,c.pic);s.par=o.ar;s.tr=1}else if(c.pic===''&&covers[k]){await noCover(k,{});delete s.par}}catch{toast('The cover could not be saved')}};
 }
 const raster=(svg,ok)=>thumb(new Blob([ok?svg:svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" ')],{type:'image/svg+xml'}));
 const dropS=async s=>{delete covers['s'+s.id];await del('covers','s'+s.id).catch(()=>{});lib.series=lib.series.filter(x=>x!==s)};
@@ -901,19 +956,23 @@ async function target(d){const g=group();if(d>0){const n=g.at(-1)+1;return n<R.s
 async function url(i,r=R){if(!r.urls[i])r.urls[i]=r.src.blob(i).then(b=>URL.createObjectURL(b));return r.urls[i]}
 function trim(r,a,b){for(const i in r.urls)if(i<a||i>b){r.urls[i].then(URL.revokeObjectURL,()=>{});delete r.urls[i]}}
 const pname=(i,r=R)=>i<r.c?'Cover':'Page '+(i+1-r.c);
-async function images(g,r=R){const u=await Promise.all(g.map(i=>url(i,r))),im=u.map((x,j)=>{const m=new Image();m.src=x;m.alt=pname(g[j],r);return m});await Promise.all(im.map(m=>m.decode()));if(r.s.dir==='rtl')im.reverse();return im}
+const again1=async r=>{if(real(r.v)){const f=await fileOf(r.v);if(f){const n=await source(r.v.type,f);if(n.n===r.src.n){r.src.close?.();r.src=n}}}};
+async function images(g,r=R){
+  const im=await Promise.all(g.map(async i=>{for(let n=0;;n++){const m=new Image();m.alt=pname(i,r);try{m.src=await url(i,r);await m.decode();return m}catch(x){delete r.urls[i];if(n>1||R!==r)throw x;await new Promise(k=>setTimeout(k,250));await(r.fix??=again1(r).catch(()=>{}).finally(()=>{r.fix=null}))}}}));
+if(r.s.dir==='rtl')im.reverse();return im}
 async function read(v){
   if(v.slot)return slotSheet(v);
   if(v.lost){toast('Add this file again to read it');return}
   const s=lib.series.find(x=>x.id===v.sid);$('wait').hidden=false;$('wait').textContent='Opening…';show();
-  try{const f=await fileOf(v);if(!f)throw Error('The browser no longer has this file. Add it again.');start(v,s,await source(v.type,f))}
+  try{if(db&&real(v)&&v.type==='zip'&&!v.sv){$('wait').textContent='Repairing this volume. Keep the app open.';if(!await mend(v))throw Error('This volume was not saved correctly. Add its ZIP again and choose Replace to keep your place.')}
+    const f=await fileOf(v);if(!f)throw Error('The browser no longer has this file. Add it again.');const src=await source(v.type,f);if(real(v)&&v.type==='zip'&&src.n!==v.pages+(v.cvr||0))throw Error('This volume was not saved correctly. Add its ZIP again and choose Replace to keep your place.');if($('reader').hidden)return src.close?.();start(v,s,src)}
   catch(x){if(/no longer/.test(x.message)){v.lost=true;save()}hide();toast(x.message||'Could not open this file')}
 }
 function shut(){if(!R)return;clearTimeout(W1?.t);W1=null;R.io?.disconnect();trim(R,1,0);R.src.close?.();F?.el.remove();F=null}
 function show(){$('spread').replaceChildren();$('end').hidden=true;$('reader').hidden=false;$('reader').className='';document.body.style.overflow='hidden'}
 function hide(){if(R&&!R.v.demo&&R.src.n>1&&mode()!=='scroll'&&group().at(-1)===R.src.n-1){R.v.done=true;save();if(!R.cheer){const s=R.s;toast(party(s)?s.name+' complete!':vname(R.v)+' finished')}}wl?.release?.().catch(()=>{});wl=null;clearTimeout(at);auto=0;pgClose();sets(false);shut();R=null;tint('');$('reader').hidden=true;document.body.style.overflow='';draw()}
 function start(v,s,src){
-  shut();R={v,s,src,c:src.cvr||0,urls:{},wide:{},g:null,nb:{},seen:new Set(),page:Math.min(v.done?0:v.page,src.n-1),tick:0};if(v.done&&!v.demo){v.done=false;v.page=0}
+  shut();R={v,s,src,c:src.cvr||0,urls:{},wide:{},g:null,nb:{},seen:new Set(),page:Math.max(0,Math.min(v.done?0:v.page||0,src.n-1)),tick:0};if(v.done&&!v.demo){v.done=false;v.page=0}
   if(!v.demo){if(s.status==='want'||s.status==='done')s.status='reading';v.last=s.last=Date.now();save();if(!lib.hint){lib.hint=1;hint()}}
   const a=v.demo?[]:volsOf(s).filter(x=>!x.lost),i=a.indexOf(v);for(const[id,x]of[['vprev',a[i-1]],['vnext',a[i+1]]]){$(id).hidden=!x;if(x){$(id).textContent=short(x);$(id).ariaLabel=(id==='vnext'?'Next: ':'Previous: ')+vname(x)}$(id).onclick=()=>read(x)}
   $('rn').firstChild.textContent=s.name+(v.demo?'':', '+vname(v).toLowerCase());$('seek').max=src.n;look();segs();layout();awake();
@@ -939,7 +998,7 @@ function strip(){
 }
 let sq;$('stage').addEventListener('scroll',()=>{if(!R||mode()!=='scroll'||sq)return;sq=requestAnimationFrame(()=>{sq=0;if(!R)return;const y=innerHeight/2,p=[...$('spread').children].find(e=>e.getBoundingClientRect().bottom>y);if(p&&+p.dataset.p!==R.page){R.page=+p.dataset.p;meta([R.page])}})});
 function meta(g){
-  const{v,src,s}=R,last=g.at(-1);const c=R.c,tot=Math.max(1,src.n-c),done=Math.max(0,last+1-c)/tot,nums=g.filter(i=>i>=c).map(i=>i+1-c);$('rn').lastChild.textContent=nums.length?`Page ${nums.join('–')} of ${tot}, ${pct(done)}%`:`Cover, ${tot} pages`;const pg=$('rprog');pg.firstChild.style.transform=`scaleX(${done})`;$('seek').dir=mode()==='scroll'?'ltr':s.dir;pg.firstChild.style.transformOrigin=$('seek').dir==='rtl'?'100% 50%':'0 50%';pg.setAttribute('aria-valuenow',pct(done));$('seek').value=g[0]+1;fillR($('seek'));$('seek').dir=mode()==='scroll'?'ltr':s.dir;
+  const{v,src,s}=R,last=g.at(-1);const c=R.c,tot=Math.max(1,src.n-c),done=Math.max(0,last+1-c)/tot,nums=g.filter(i=>i>=c).map(i=>i+1-c);$('rn').lastChild.textContent=nums.length?`Page ${nums.join('–')} of ${tot}, ${pct(done)}%`:`Cover, ${tot} ${tot===1?'page':'pages'}`;const pg=$('rprog');pg.firstChild.style.transform=`scaleX(${done})`;$('seek').dir=mode()==='scroll'?'ltr':s.dir;pg.firstChild.style.transformOrigin=$('seek').dir==='rtl'?'100% 50%':'0 50%';pg.setAttribute('aria-valuenow',pct(done));$('seek').value=g[0]+1;fillR($('seek'));$('seek').dir=mode()==='scroll'?'ltr':s.dir;
   v.page=g[0];if(!v.demo&&real(v)){let c=0;for(const i of g)if(i>=R.c&&!R.seen.has(i)){R.seen.add(i);c++}if(c){lib.log??={};lib.log[day()]=(lib.log[day()]||0)+c}}
   if(mode()==='scroll'){v.done=last===src.n-1&&src.n>1;if(v.done&&!v.demo&&!R.cheer){R.cheer=true;toast(party(s)?s.name+' complete!':vname(v)+' finished')}}if(!v.demo)save();
   const on=v.marks.includes(g[0]);$('rm').setAttribute('aria-pressed',on);$('rm').hidden=!!v.demo;
@@ -1001,7 +1060,7 @@ async function go(d,swipe){
 }
 function finish(){
   const{v,s}=R;v.done=true;const a=v.demo?[]:volsOf(s),n=a[a.indexOf(v)+1];if(!v.demo)save();const all=!v.demo&&!R.cheer?party(s):!v.demo&&whole(s);R.cheer=true;
-  $('endh').textContent=v.demo?'That is all there is to it':all?s.name+' complete!':vname(v)+' finished';$('endc').hidden=!!v.demo;if(!v.demo){setC('endc',cov(n||v,s),arV(n||v));$('endbg').innerHTML=cov(n||v,s).replace(/<span.*$/,'')}else $('endbg').innerHTML='';$('endnext').hidden=!n;$('endnext').textContent=n?(n.slot?'Up next: ':'Read ')+vname(n).toLowerCase():'';$('endnext').onclick=()=>{if(n.slot||n.lost)hide();read(n)};$('end').hidden=false;hush();
+  $('endh').textContent=v.demo?'That is all there is to it':all?s.name+' complete!':vname(v)+' finished';$('endc').hidden=!!v.demo;if(!v.demo){setC('endc',cov(n||v,s));$('endbg').innerHTML=cov(n||v,s).replace(/<span.*$/,'')}else $('endbg').innerHTML='';$('endnext').hidden=!n;$('endnext').textContent=n?(n.slot?'Up next: ':'Read ')+vname(n).toLowerCase():'';$('endnext').onclick=()=>{if(n.slot||n.lost)hide();read(n)};$('end').hidden=false;hush();
 }
 const side=x=>go(R.s.dir==='rtl'?-x:x);
 
