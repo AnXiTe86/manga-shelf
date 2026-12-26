@@ -752,11 +752,11 @@ const nowOf=s=>{const a=volsOf(s);return a.length&&a.every(v=>v.done)?a.at(-1):n
 /* a series shows its first volume, unless told to follow the reader, use one volume, or use a picture */
 const coverVol=(s,m=s.cm)=>{const a=volsOf(s);return m==='now'?nowOf(s):a.find(v=>v.id===m)||a.find(v=>covers[v.id])||a[0]};
 /* a series with no files here borrows the cover from the search. Anything uploaded always shows its own */
-const netc=s=>s.info?.img&&!lib.vols.some(v=>v.sid===s.id&&!v.lost&&!v.slot)?`<img class="pic net" data-s1="${esc(s.id)}" src="${esc(s.info.img)}" alt="">`:'';
-const base1=(v,s)=>v&&covers[v.id]?pic(v.id):netc(s)||cov(v,s),scov=(v,s)=>covers['s'+s.id]?pic('s'+s.id):base1(coverVol(s),s);
+const netc=s=>s.info?.img&&(s.cm==='net'||!lib.vols.some(v=>v.sid===s.id&&!v.lost&&!v.slot))?`<img class="pic net" data-s1="${esc(s.id)}" src="${esc(s.info.img)}" alt="">`:'';
+const base1=(v,s)=>s.cm==='net'&&netc(s)||(v&&covers[v.id]?pic(v.id):netc(s)||cov(v,s)),scov=(v,s)=>covers['s'+s.id]?pic('s'+s.id):base1(coverVol(s),s);
 /* kept on the device, so it also shows without internet */
 const keepPic=async u=>{try{const c=await caches.open('manga-shelf-covers');if(u&&!await c.match(u))await c.put(u,await fetch(u,{mode:'no-cors'}))}catch{}};
-document.addEventListener('error',e=>{const m=e.target,s=m.dataset?.s1&&lib.series.find(x=>x.id===m.dataset.s1);if(s){const t=document.createElement('span');t.innerHTML=gen(s);m.replaceWith(...t.childNodes)}},true);
+document.addEventListener('error',e=>{const m=e.target,s=m.dataset?.s1&&lib.series.find(x=>x.id===m.dataset.s1);if(s){const t=document.createElement('span');const v=lib.vols.find(v=>v.sid===s.id&&covers[v.id])&&coverVol(s,'first');t.innerHTML=v&&covers[v.id]?pic(v.id):gen(s);m.replaceWith(...t.childNodes)}},true);
 const setC=(id,h)=>{$(id).innerHTML=h};
 
 /* The Mountain Letter: a short original manga, drawn by code, for trying the reader */
@@ -1238,13 +1238,13 @@ function cropIt(blob,title,v){return new Promise(async done=>{
   $('cr').addEventListener('close',()=>{io?.disconnect();src?.close?.();im.removeAttribute('src');urls.forEach(n=>URL.revokeObjectURL(n));$('crg').innerHTML='';done(out)},{once:true});
 })}
 const blobOf=async u=>u?await(await fetch(u)).blob():null,odd=async f=>{const u=URL.createObjectURL(f);try{const m=new Image();m.src=u;await m.decode();const a=m.naturalWidth/m.naturalHeight;return a<.62||a>.72}catch{return false}finally{URL.revokeObjectURL(u)}};
-const coverUI=s=>`<div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;margin-top:14px;align-items:center"><div class="cover" id="ecv"></div><div style="display:grid;gap:10px">${s.name&&volsOf(s).length?`<label>Series cover<select id="ecm"><option value="first">First volume</option><option value="now" ${s.cm==='now'?'selected':''}>The volume I am on</option>${volsOf(s).slice(0,200).map(v=>`<option value="${esc(v.id)}" ${s.cm===v.id?'selected':''}>${esc(vname(v))}</option>`).join('')}</select></label>`:''}<button type="button" id="eart" data-ic="shuffle">New artwork</button><label>Use my own picture<input id="epic" type="file" accept="image/*"></label><button type="button" id="ecrop">Crop</button><button type="button" id="eauto" data-ic="trash" ${covers['s'+s.id]?'':'hidden'}>Remove my picture</button></div></div>`;
+const coverUI=s=>`<div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;margin-top:14px;align-items:center"><div class="cover" id="ecv"></div><div style="display:grid;gap:10px">${s.name&&volsOf(s).length?`<label>Series cover<select id="ecm"><option value="first">First volume</option><option value="now" ${s.cm==='now'?'selected':''}>The volume I am on</option>${s.info?.img?`<option value="net" ${s.cm==='net'?'selected':''}>From the search page</option>`:''}${volsOf(s).slice(0,200).map(v=>`<option value="${esc(v.id)}" ${s.cm===v.id?'selected':''}>${esc(vname(v))}</option>`).join('')}</select></label>`:''}<button type="button" id="eart" data-ic="shuffle">New artwork</button><label>Use my own picture<input id="epic" type="file" accept="image/*"></label><button type="button" id="ecrop">Crop</button><button type="button" id="eauto" data-ic="trash" ${covers['s'+s.id]?'':'hidden'}>Remove my picture</button></div></div>`;
 /* cover choices are held here until Save */
 function coverPick(s){
   /* pic: null keeps the current picture, '' removes it, otherwise a new one */
-  const k='s'+s.id,c={art:s.art,cut:s.cut||0,pic:null,art1:false,cm:s.cm||'first'},has=()=>c.pic===null?!!covers[k]:!!c.pic,show=()=>{const v=coverVol(s,c.cm);if(c.pic)setC('ecv',picH(URL.createObjectURL(c.pic.b),c.pic.ar));else if(c.pic===null&&covers[k])setC('ecv',pic(k));else if(c.art1||!v&&!netc(s))setC('ecv',gen({id:s.id,...c}));else setC('ecv',base1(v,s));$('eauto').hidden=!has()&&!c.art1;$('ecrop').hidden=c.art1||!has()&&!covers[v?.id]};show();
+  const k='s'+s.id,c={art:s.art,cut:s.cut||0,pic:null,art1:false,cm:s.cm||'first'},has=()=>c.pic===null?!!covers[k]:!!c.pic,show=()=>{const v=coverVol(s,c.cm);if(c.pic)setC('ecv',picH(URL.createObjectURL(c.pic.b),c.pic.ar));else if(c.pic===null&&covers[k])setC('ecv',pic(k));else if(c.art1||!v&&!netc(s))setC('ecv',gen({id:s.id,...c}));else setC('ecv',base1(v,{...s,cm:c.cm}));$('eauto').hidden=!has()&&!c.art1;$('ecrop').hidden=c.art1||!has()&&c.cm==='net'||!has()&&!covers[v?.id]};show();
   $('ecrop').onclick=async()=>{const v=coverVol(s,c.cm),q=await cropIt(c.pic?.b||await blobOf(c.pic===null&&covers[k]||covers[v?.id]),'Crop the cover');if(q){c.pic=q.c;c.art1=false;show()}};
-  if($('ecm'))$('ecm').onchange=e=>{c.cm=e.target.value;c.pic='';c.art1=false;show()};
+  if($('ecm'))$('ecm').onchange=e=>{c.cm=e.target.value;c.pic='';c.art1=false;if(c.cm==='net')keepPic(s.info.img);show()};
   $('eart').onclick=()=>{c.pic='';c.art1=true;c.cut++;c.art=KEYS[(KEYS.indexOf(c.art)+1)%KEYS.length];show()};
   $('eauto').onclick=()=>{c.pic='';c.art1=false;$('epic').value='';show()};
   $('epic').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await coverOf(f);if(t){c.pic=t;c.art1=false;show();if(await odd(f)){const q=await cropIt(f,'Crop the cover');if(q){c.pic=q.c;show()}}}else toast('That picture could not be opened')};
