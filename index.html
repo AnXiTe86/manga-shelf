@@ -347,6 +347,9 @@ dialog{padding:20px;border-radius:26px}dialog .foot{bottom:-20px;margin:16px -20
 </style>
 
 <style>
+/* the unfinished volume looks like a small stack of chapters */
+.fold .cs{position:relative;isolation:isolate}.fold .cs::before,.fold .cs::after{content:"";position:absolute;inset:0;border-radius:12px;background:var(--line);z-index:-1;transform:rotate(2.4deg) translate(4px,-3px)}.fold .cs::after{background:var(--soft);z-index:-2;transform:rotate(4.6deg) translate(8px,-5px)}
+.infold #opts,.infold #sedit,.infold #fav{display:none}
 /* covers share one book shape */
 .cs{display:flex;align-items:flex-end;justify-content:center;aspect-ratio:2/3}.cs .cover{flex:none;width:100%}.cover img.odd{object-fit:contain;position:relative}.cover:has(.odd){isolation:isolate}.cover .bd{position:absolute;inset:-12%;z-index:-1;filter:blur(14px) brightness(.6)}#goingrow .cover{align-self:end}
 .cvb{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;align-items:center;margin-top:18px}.cvb>div:last-child{display:grid;gap:8px}.cvb p{font-size:14px;color:var(--mute)}
@@ -565,7 +568,7 @@ function parse(name){const r=parse0(name),e=EDRX.find(x=>x[1].test(name));if(e&&
 function parse0(name){
   let s=name.replace(/\.[a-z0-9]{2,4}$/i,'').replace(/[\[({][^\])}]*[\])}]/g,' ').replace(/_/g,' ').replace(/\s+/g,' ').trim(),kind='vol',num=null,m;
   if(m=s.match(/(?:^|[\s\-.,])(?:volume|vol|v)[\s.]*(\d+(?:\.\d+)?)/i))num=+m[1];
-  else if(m=s.match(/(?:^|[\s\-.,])(?:chapter|chap|ch|c)[\s.]*(\d+(?:\.\d+)?)/i)){num=+m[1];kind='ch'}
+  else if(m=s.match(/(?:^|[\s\-.,])(?:chapter|chap|ch|c|episode|ep)[\s.\-#]*(\d+(?:\.\d+)?)/i)){num=+m[1];kind='ch'}
   else if(m=s.match(/(?:^|[\s\-#])(\d+(?:\.\d+)?)(?=\D*$)/))num=+m[1];
   const t=(m?s.slice(0,m.index):s).replace(/[\s\-.,#]+$/,'').trim();
   return{series:t||'Unsorted',num,kind};
@@ -576,12 +579,20 @@ const makeS=(name,status='want')=>{const s={art:pick(name),cut:0,id:uid(),name,s
 const ORD=['deluxe','omnibus','vol','special','ch'];
 const volsOf=s=>lib.vols.filter(v=>v.sid===s.id).sort((a,b)=>typ(a)===typ(b)?(a.num??1e9)-(b.num??1e9)||nat.compare(a.name,b.name):ORD.indexOf(typ(a))-ORD.indexOf(typ(b)));
 const vname=v=>v.num==null?v.name:(v.kind==='ch'?'Chapter ':v.ed?ED[v.ed]+' volume ':'Volume ')+v.num;
-const nextOf=s=>{const a=volsOf(s);return a.filter(v=>!v.done&&v.page>0).sort((x,y)=>y.last-x.last)[0]||a.find(v=>!v.done)||a[0]};
+/* "Berserk 383" next to volumes 42 and 43 can only be a chapter. Each book is looked at once, so a type set by hand stays */
+const bare=n=>!/(^|[\s\-.,_])(volumes?|vol|v)[\s._]*\d/i.test(n);
+const loose=(name,num,s,skip)=>{const n=lib.vols.filter(v=>v.sid===s?.id&&v!==skip&&v.kind!=='ch'&&v.num!=null&&!bare(v.name)).map(v=>v.num);return num!=null&&n.length>0&&bare(name)&&num>Math.max(...n)+50};
+function sortLoose(){let k=0;for(const v of lib.vols){if(v.type==='test'||v.slot||v.ck)continue;if(v.kind==='vol'&&!v.ed&&loose(v.name,v.num,lib.series.find(x=>x.id===v.sid),v)){v.kind='ch';k++}v.ck=1}if(k)save()}
+/* loose chapters are kept together as the volume after the last finished one, still unfinished */
+const unfOf=s=>{const a=volsOf(s),list=a.filter(v=>v.kind==='ch'),b=a.filter(v=>v.kind!=='ch'),n=b.filter(v=>!v.ed&&v.num!=null),m=(n.length?n:b).reduce((t,v)=>Math.max(t,v.num??0),0);return list.length&&!s.test?{list,num:Math.floor(m)+1,name:'Unfinished volume '+(Math.floor(m)+1),done:list.every(v=>v.done)}:null};
+/* what counts as one book on the shelf */
+const unitsOf=s=>{const u=unfOf(s);return u?[...volsOf(s).filter(v=>v.kind!=='ch'),u]:volsOf(s)};
+const nextOf=(s,a=volsOf(s))=>{return a.filter(v=>!v.done&&v.page>0).sort((x,y)=>y.last-x.last)[0]||a.find(v=>!v.done)||a[0]};
 /* slots stand for volumes without a file, so progress can be kept for print copies too */
 function fill(s,n){n=Math.min(300,Math.max(0,Math.floor(n)||0));s.total=n;const a=volsOf(s),has=new Set(a.filter(v=>typ(v)==='vol').map(v=>v.num));
   for(let i=1;i<=n;i++)if(!has.has(i))lib.vols.push({id:uid(),sid:s.id,name:'Volume '+i,type:'zip',num:i,kind:'vol',pages:1,size:0,page:0,done:false,marks:[],added:Date.now(),last:0,lost:true,slot:true});
   lib.vols=lib.vols.filter(v=>!(v.sid===s.id&&v.slot&&v.num>n&&!v.done))}
-function gaps(s){const out=[];for(const k of ORD){const n=new Set(volsOf(s).filter(v=>typ(v)===k&&v.num!=null&&!v.slot).map(v=>Math.floor(v.num)));if(!n.size)continue;const mx=Math.max(...n);if(mx>5000)continue;let a=0;const r=[];for(let i=1;i<=mx+1;i++){const miss=i<=mx&&!n.has(i);if(miss&&!a)a=i;if(!miss&&a){if(i-a<10)r.push(a===i-1?a:a+'–'+(i-1));a=0}}if(r.length)out.push((k==='vol'?'volumes ':k==='ch'?'chapters ':ED[k].toLowerCase()+' volumes ')+r.join(', '))}return out.join('; ')}
+function gaps(s){const out=[];for(const k of ORD){const n=new Set(volsOf(s).filter(v=>typ(v)===k&&v.num!=null&&!v.slot).map(v=>Math.floor(v.num)));if(!n.size)continue;const mx=Math.max(...n);if(mx>5000)continue;let a=0;const r=[];for(let i=k==='ch'&&unfOf(s)?Math.min(...n):1;i<=mx+1;i++){const miss=i<=mx&&!n.has(i);if(miss&&!a)a=i;if(!miss&&a){if(i-a<10)r.push(a===i-1?a:a+'–'+(i-1));a=0}}if(r.length)out.push((k==='vol'?'volumes ':k==='ch'?'chapters ':ED[k].toLowerCase()+' volumes ')+r.join(', '))}return out.join('; ')}
 
 /* covers */
 const SC={
@@ -682,8 +693,8 @@ const fileOf=v=>v.type==='test'?Promise.resolve(v.num):get('files',v.id),real=v=
 
 /* progress: how far through the series, and through the volume being read */
 /* v.page is the picture on screen. Page numbers leave out a designated cover */
-const pno=v=>Math.max(0,v.page+1-(v.cvr||0)),share=v=>v.done?1:v.page>0?pno(v)/v.pages:0,pct=x=>Math.min(100,x>0&&x<.01?1:Math.floor(x*100));
-function prog(s){const a=volsOf(s),n=nowOf(s);return{a,n,all:a.length?a.reduce((t,v)=>t+share(v),0)/a.length:0,vol:n?share(n):0}}
+const pno=v=>Math.max(0,v.page+1-(v.cvr||0)),share=v=>v.done?1:v.list?v.list.reduce((t,x)=>t+share(x),0)/v.list.length:v.page>0?pno(v)/v.pages:0,pct=x=>Math.min(100,x>0&&x<.01?1:Math.floor(x*100));
+function prog(s){const a=unitsOf(s),n=nowOf(s);return{a,n,all:a.length?a.reduce((t,v)=>t+share(v),0)/a.length:0,vol:n?share(n):0}}
 const pbar=(l,x,lo)=>`<span class="pb${lo?' lo':''}"><span>${esc(l)}</span><span>${pct(x)}%</span><i><i style="width:${x*100}%"></i></i></span>`;
 /* the series bar has one chunk per volume; very long series fall back to a plain bar */
 const sbar=(l,q)=>{const n=q.a.length;return n<2||n>80?pbar(l,q.all):`<span class="pb"><span>${esc(l)}</span><span>${pct(q.all)}%</span><i class="ch" style="gap:${n>40?1:n>14?2:4}px">${q.a.map(v=>`<b><i style="width:${share(v)*100}%"></i></b>`).join('')}</i></span>`};
@@ -711,7 +722,7 @@ const tile=(s,v,small)=>`<button class="card" ${v?`data-v="${esc(v.id)}"`:`data-
 const shelfRow=(t,k,h)=>h.length?`<section class="shelf"><div class="vh"><h2>${t}</h2>${k?`<button data-all="${k}">See all</button>`:''}</div><div class="strip">${h.slice(0,14).join('')}</div></section>`:'';
 function drawHome(){
   drawGoing();const seen=new Set(lib.vols.filter(v=>v.page>0&&!v.done&&real(v)).map(v=>v.sid)),hero=nowVol(),S=lib.series.filter(s=>!s.test).sort((a,b)=>b.last-a.last||b.added-a.added);if(hero)seen.add(hero.sid);
-  const count=s=>{const a=volsOf(s);return a.length?`${a.filter(v=>v.done).length} of ${a.length} read`:'Add a volume'},up=nextUp().filter(x=>!seen.has(x.s.id));for(const x of up)seen.add(x.s.id);
+  const count=s=>{const a=unitsOf(s);return a.length?`${a.filter(v=>v.done).length} of ${a.length} read`:'Add a volume'},up=nextUp().filter(x=>!seen.has(x.s.id));for(const x of up)seen.add(x.s.id);
   const by=st=>S.filter(s=>s.status===st&&!seen.has(s.id)).map(s=>tile(s,0,count(s))),newest=S.map(s=>[s,Math.max(0,...volsOf(s).filter(v=>!v.lost).map(v=>v.added))]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
   $('rows').innerHTML=shelfRow('Up next','reading',[...up.map(x=>tile(x.s,x.v,vname(x.v))),...by('reading')])+shelfRow('Want to read','want',by('want'))+shelfRow('Favorites','fav',S.filter(s=>s.fav).map(s=>tile(s,0,count(s))))+(newest.length>3?shelfRow('Recently added','all',newest.map(x=>tile(x[0],0,count(x[0])))):'')+shelfRow('Finished','done',by('done'));
 }
@@ -732,20 +743,29 @@ function drawL(){
   $('lay').innerHTML=icon(lib.list?'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z':'M4 6h16M4 12h16M4 18h16');$('lay').ariaLabel=lib.list?'Show as covers':'Show as list';$('grid').className=lib.list?'list':'';
   const cnt=k=>lib.series.filter(s=>inTab(s,k)).length;
   $('tabs').innerHTML=[['all','All'],['fav','Favorites'],...Object.entries(STAT)].map(([k,n])=>`<button data-k="${k}" aria-pressed="${tab===k}">${n} <small>${cnt(k)}</small></button>`).join('')+`<button data-k="test" class="faint" aria-pressed="${tab==='test'}">Test</button>`;
-  const q=key($('q').value),so=$('sort').value,left=s=>volsOf(s).filter(v=>!v.done).length;
+  const q=key($('q').value),so=$('sort').value,left=s=>unitsOf(s).filter(v=>!v.done).length;
   const L=lib.series.filter(s=>inTab(s,tab)&&key(s.name).includes(q)).sort((a,b)=>!!b.fav-!!a.fav||(so==='name'?nat.compare(a.name,b.name):so==='added'?b.added-a.added:so==='left'?left(b)-left(a):b.last-a.last||(volsOf(b).length>0)-(volsOf(a).length>0)||b.added-a.added));
-  $('grid').innerHTML=L.map(s=>{const a=volsOf(s),d=a.filter(v=>v.done).length;return`<button class="card" data-s="${esc(s.id)}"><span class="cs"><span class="cover">${scov(0,s)}${s.fav?`<span class="star">${icon(STAR)}</span>`:''}${a.length&&d<a.length?`<span class="tag">${a.length-d} left</span>`:''}</span></span><span><b>${esc(s.name)}</b><small>${a.length?`${d} of ${a.length} read`:'Tap to set up'}</small></span>${a.length?bars(s):''}</button>`}).join('')||(q||tab!=='all'?`<p class="empty">${q?'No series matches that search.':tab==='test'?'The test manga comes back when you reload the page.':tab==='fav'?'No favorites yet. Open a series and press Favorite to keep it at the top.':'No series with this status yet.'}</p>`:'');
+  $('grid').innerHTML=L.map(s=>{const a=unitsOf(s),d=a.filter(v=>v.done).length;return`<button class="card" data-s="${esc(s.id)}"><span class="cs"><span class="cover">${scov(0,s)}${s.fav?`<span class="star">${icon(STAR)}</span>`:''}${a.length&&d<a.length?`<span class="tag">${a.length-d} left</span>`:''}</span></span><span><b>${esc(s.name)}</b><small>${a.length?`${d} of ${a.length} read`:'Tap to set up'}</small></span>${a.length?bars(s):''}</button>`}).join('')||(q||tab!=='all'?`<p class="empty">${q?'No series matches that search.':tab==='test'?'The test manga comes back when you reload the page.':tab==='fav'?'No favorites yet. Open a series and press Favorite to keep it at the top.':'No series with this status yet.'}</p>`:'');
   if(!q&&tab==='all')$('grid').insertAdjacentHTML('beforeend',`<button class="card plus" data-new="1"><span class="cs"><span class="cover">${icon('M12 4v16M4 12h16')}</span></span><b>New series</b></button>`);
 }
+let fold=false,foldY=0;
+const vcard=(v,s)=>`<div class="vol ${v.slot?'slot':''}"><button class="card" data-v="${esc(v.id)}"><span class="cs"><span class="cover ${v.done?'got':''}">${cov(v,s)}${v.done?'<span class="tag ok" aria-hidden="true"></span>':''}<span class="prog"><i style="width:${share(v)*100}%"></i></span></span></span><b>${esc(vname(v))}</b><small>${v.slot?(v.done?'Finished':'No file yet'):v.lost?'File needed':v.page&&!v.done?`Page ${pno(v)} of ${v.pages}`:v.pages+(v.pages===1?' page':' pages')}</small></button><button class="ed" data-e="${esc(v.id)}" aria-label="Edit ${esc(vname(v))}">⋯</button></div>`;
+const chn=n=>n+(n===1?' chapter':' chapters');
+const ucard=(u,s)=>`<div class="vol fold"><button class="card" data-fold="1"><span class="cs"><span class="cover ${u.done?'got':''}">${cov(u.list[0],s)}${u.done?'<span class="tag ok" aria-hidden="true"></span>':''}<span class="prog"><i style="width:${share(u)*100}%"></i></span></span></span><b>${esc(u.name)}</b><small>${chn(u.list.length)}</small></button></div>`;
 function drawS(){
-  const s=cur,a=volsOf(s),d=a.filter(v=>v.done).length,n=nextOf(s);
+  const s=cur,u=unfOf(s);if(!u)fold=false;$('detail').classList.toggle('infold',fold);$('back').textContent=fold?s.name:'Back';
+  if(fold){
+    const a=[...u.list],n=nextOf(s,a);$('library').hidden=true;$('detail').hidden=false;$('sname').textContent=u.name;$('sinfo').textContent=`${a.filter(v=>v.done).length} of ${chn(a.length)} read`;$('sbar').hidden=false;$('sbar').innerHTML=sbar('Volume',{a,all:share(u)})+pbar(vname(n)+(n.page&&!n.done?`, page ${pno(n)} of ${n.pages}`:''),share(n),1);
+    $('back2').innerHTML=cov(a[0],s).replace(/<span.*$/,'');setC('scover',cov(a[0],s));$('sread').hidden=false;$('sread').textContent=(n.page&&!n.done?'Continue ':'Read ')+vname(n).toLowerCase();$('sadd').hidden=false;$('spanels').hidden=true;$('note').hidden=$('gap').hidden=true;
+    if(s.order==='down')a.reverse();$('vols').innerHTML=a.map(v=>vcard(v,s)).join('');return}
+  const a=unitsOf(s),d=a.filter(v=>v.done).length,n=nextOf(s);
   $('library').hidden=true;$('detail').hidden=false;$('sname').textContent=s.name;$('sbar').hidden=!a.length;if(a.length){const q=prog(s);$('sbar').innerHTML=sbar('Series',q)+pbar(vname(q.n)+(q.n.page&&!q.n.done?`, page ${pno(q.n)} of ${q.n.pages}`:''),q.vol,1)}$('back2').innerHTML=scov(nowOf(s),s).replace(/<span.*$/,'');setC('scover',scov(0,s));
   $('sinfo').textContent=a.length?`${d} of ${a.length} read`:'No volumes yet. Add files, or press Edit and enter how many volumes there are.';
   $('fav').setAttribute('aria-pressed',!!s.fav);$('fav').textContent=s.fav?'Favorited':'Favorite';$('note').hidden=!s.note&&!s.rate;$('note').textContent=[s.rate?'★'.repeat(s.rate)+'☆'.repeat(5-s.rate):'',s.note||''].filter(Boolean).join('\n');$('spanels').hidden=!a.length||!!s.test;$('sadd').hidden=!!s.test;$('sread').hidden=!n;if(n)$('sread').textContent=n.slot?'Up next: '+vname(n).toLowerCase():(n.page&&!n.done?'Continue ':'Read ')+vname(n).toLowerCase();
   $('ostatus').value=s.status;$('odir').value=s.dir;$('oorder').value=s.order;
   const g=s.total?'':gaps(s);$('gap').hidden=!g;$('gap').textContent='Missing '+g;
   if(s.order==='down')a.reverse();
-  $('vols').innerHTML=a.map(v=>`<div class="vol ${v.slot?'slot':''}"><button class="card" data-v="${esc(v.id)}"><span class="cs"><span class="cover ${v.done?'got':''}">${cov(v,s)}${v.done?'<span class="tag ok" aria-hidden="true"></span>':''}<span class="prog"><i style="width:${share(v)*100}%"></i></span></span></span><b>${esc(vname(v))}</b><small>${v.slot?(v.done?'Finished':'No file yet'):v.lost?'File needed':v.page&&!v.done?`Page ${pno(v)} of ${v.pages}`:v.pages+' pages'}</small></button><button class="ed" data-e="${esc(v.id)}" aria-label="Edit ${esc(vname(v))}">⋯</button></div>`).join('');
+  $('vols').innerHTML=a.map(v=>v.list?ucard(v,s):vcard(v,s)).join('');
 }
 $('ostatus').innerHTML=Object.entries(STAT).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
 for(const[i,k]of[['ostatus','status'],['odir','dir'],['oorder','order']])$(i).onchange=e=>{cur[k]=e.target.value;save();draw()};
@@ -754,13 +774,13 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){const x=$('tabs')
 $('goingrow').onclick=e=>{const b=e.target.closest('button');if(b)read(lib.vols.find(v=>v.id===b.dataset.v))};
 $('lay').onclick=()=>{lib.list=!lib.list;save();glide(drawL)};
 $('fav').onclick=()=>{cur.fav=!cur.fav;save();draw()};
-const openS=id=>glide(()=>{shelfY=scrollY;cur=lib.series.find(s=>s.id===id);draw();scrollTo(0,0)});
-$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!cur&&view===b.dataset.go)return scrollTo({top:0,behavior:'smooth'});glide(()=>{cur=null;view=b.dataset.go;draw();scrollTo(0,0)})};
+const openS=id=>glide(()=>{fold=false;shelfY=scrollY;cur=lib.series.find(s=>s.id===id);draw();scrollTo(0,0)});
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!cur&&view===b.dataset.go)return scrollTo({top:0,behavior:'smooth'});glide(()=>{fold=false;cur=null;view=b.dataset.go;draw();scrollTo(0,0)})};
 $('rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.all)glide(()=>{view='lib';tab=b.dataset.all;$('q').value='';draw();scrollTo(0,0)});else b.dataset.v?read(lib.vols.find(v=>v.id===b.dataset.v)):openS(b.dataset.s)};
 $('grid').onclick=e=>{if(e.target.closest('[data-new]'))return $('news').click();const b=e.target.closest('[data-s]');if(b)openS(b.dataset.s)};
-let shelfY=0;$('back').onclick=()=>glide(()=>{cur=null;draw();scrollTo(0,shelfY)});
-$('sread').onclick=()=>read(nextOf(cur));
-$('vols').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=lib.vols.find(x=>x.id===(b.dataset.v||b.dataset.e));b.dataset.v?read(v):editV(v)};
+let shelfY=0;$('back').onclick=()=>glide(()=>{if(fold){fold=false;draw();return scrollTo(0,foldY)}cur=null;draw();scrollTo(0,shelfY)});
+$('sread').onclick=()=>read(fold?nextOf(cur,unfOf(cur).list):nextOf(cur));
+$('vols').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fold)return glide(()=>{foldY=scrollY;fold=true;draw();scrollTo(0,0)});const v=lib.vols.find(x=>x.id===(b.dataset.v||b.dataset.e));b.dataset.v?read(v):editV(v)};
 
 /* adding files */
 let todo=[],into=null;
@@ -803,7 +823,7 @@ async function review(files){
         t.cover=await front(src);if(!t.cover)throw Error('The pages inside could not be opened.');
       }catch(x){t.err=/METHOD/.test(x.message)?'This ZIP uses an unusual compression. Make it again as a normal ZIP.':x.message||'Could not open this file.'}
       src?.close?.();L=null;if(gone())return;past+=t.size;
-      const s=into||findS(t.series);if(s)t.series=s.name;
+      const s=into||findS(t.series);if(s)t.series=s.name;if(t.typ==='vol'&&(loose(t.name,t.num,s)||bare(t.name)&&t.num!=null&&todo.some(x=>x!==t&&x.typ==='vol'&&key(x.series)===key(t.series)&&!bare(x.name))&&t.num>50+Math.max(...todo.filter(x=>x.typ==='vol'&&key(x.series)===key(t.series)&&!bare(x.name)).map(x=>x.num??0))))t.typ='ch';
       $('items').insertAdjacentHTML('beforeend',`<div class="item" data-i="${i}"><input type="checkbox" aria-label="Add ${esc(t.name)}" ${t.err||t.warn?'':'checked'} ${t.err?'disabled':''}><input class="se" list="names" aria-label="Series" value="${esc(t.series)}"><select class="ki" aria-label="Type">${typeOpts(t.typ)}</select><input class="nu" type="number" step="any" min="0" inputmode="decimal" aria-label="Number" value="${t.num??''}"><p>${esc(t.name)}${t.pages?`, ${t.pages} ${t.pages===1?'page':'pages'}${t.cvr?' and a cover':''}, ${gb(t.size)}`:''}${t.err?` <span class="bad">${esc(t.err)}</span>`:t.warn?` <span class="bad">${esc(t.warn)}</span>`:''}</p><div class="dup" hidden><span></span><select class="du" aria-label="What to do with this duplicate"><option value="skip">Skip</option><option value="replace">Replace, keep progress</option></select></div></div>`);
       t.dup=false;dupes();$('rvok').disabled=true;
     }
@@ -827,7 +847,7 @@ $('rvok').onclick=async()=>{
       const f=(await expand(await t.get(),t.name,1))[0].f,b=new Blob([f],{type:f.type});await put('files',id,b);const back=await get('files',id);if(!back||back.size!==f.size)throw Error('It did not save completely.');
       const v=o||{id,sid:(s||makeS(name)).id,num,kind:'vol',page:0,done:false,marks:[],added:Date.now(),last:0};if(!o)setTyp(v,ty);
       if(o){const d=t.cvr-(o.cvr||0),fix=x=>Math.max(0,Math.min(t.pages+t.cvr-1,x+d));if(o.page>0)o.page=fix(o.page);o.marks=[...new Set((o.marks||[]).map(fix))];delete o.lost;delete o.slot;delete o.cp;if(!has)o.added=Date.now()}
-      Object.assign(v,{name:title,type:t.type,pages:t.pages,cvr:t.cvr,size:f.size,cv:2,sv:1});if(!o)lib.vols.push(v);
+      Object.assign(v,{name:title,type:t.type,pages:t.pages,cvr:t.cvr,size:f.size,cv:2,sv:1,ck:1});if(!o)lib.vols.push(v);
       if(!v.cu)await setCover(id,v,t.cover);
       const S=lib.series.find(x=>x.id===v.sid);if(S.status==='done'&&!v.done)S.status='reading';
       await flush();ok++;
@@ -939,7 +959,7 @@ function confetti(big){
     if(bits.length)cf=requestAnimationFrame(step);else{cf=0;x.clearRect(0,0,w,h);c.hidden=true}};cf=requestAnimationFrame(step);
 }
 /* a series counts as finished when every volume is read, none is missing, and there is more than one or a known total */
-const whole=s=>{const a=volsOf(s);return a.length>0&&a.every(v=>v.done)&&(s.total?a.length>=s.total:a.length>1&&!gaps(s))};
+const whole=s=>{const a=volsOf(s);return a.length>0&&a.every(v=>v.done)&&(s.total?(unfOf(s)?a.filter(v=>v.kind!=='ch'):a).length>=s.total:a.length>1&&!gaps(s))};
 function party(s){const all=whole(s);if(all&&s.status!=='done'){s.status='done';save();if($('reader').hidden)draw()}setTimeout(()=>confetti(all),120);return all}
 
 /* reader */
@@ -1207,7 +1227,7 @@ navigator.serviceWorker?.register('sw.js').catch(()=>{});
   if(d)lib=good(d);else{for(const n of['JoJolion','Homunculus','Goodnight Punpun','Monster','Vagabond','The Climber','Berserk'])makeS(n,n==='Berserk'?'reading':'want');lib.series.forEach((s,i)=>s.added+=i)}
   for(const s of lib.series)s.art??=pick(s.name);
   if(d)await Promise.all([...lib.vols.map(v=>v.id),...lib.series.map(s=>'s'+s.id)].map(async k=>{const c=await get('covers',k).catch(()=>'');if(c)covers[k]=typeof c==='string'?c:URL.createObjectURL(c)}));
-  loaded=true;lib.size??='wide';addTest();paintColor();draw();repair();if(!db)toast('This browser will not save files here, so they last only until you close the page');
+  loaded=true;lib.size??='wide';addTest();sortLoose();paintColor();draw();repair();if(!db)toast('This browser will not save files here, so they last only until you close the page');
 })();
 }
 </script>
