@@ -134,7 +134,7 @@ button{transition:background-color .15s,color .15s}
 <main class="wrap" id="group" hidden><div class="row" style="padding-top:18px"><button id="gback" data-ic="back">Back</button></div><div class="vh"><h2 id="gname"></h2></div><p class="lead" id="ginfo"></p><div id="ggrid" class="ggrid"></div></main>
 <main class="wrap" id="rank" hidden><div class="vh"><h2>Ranking</h2></div><p class="lead">Your stars and notes, best first.</p><div id="rk"></div></main>
 <main class="wrap" id="find" hidden><button id="fback" data-ic="back" hidden></button><div class="vh"><h2>Find manga</h2></div><input id="fq" type="search" placeholder="Search any manga by name" aria-label="Search any manga by name" autocomplete="off" enterkeyhint="search"><p id="fmsg" role="status"></p><button id="fown" data-ic="plus" hidden></button><div id="fres"></div><p id="fend" role="status"></p><p id="fby">Manga info from Kitsu. Searching needs internet, and your shelf works without it.</p></main>
-<main class="wrap" id="you" hidden><div class="vh"><h2>Your reading</h2></div><div class="two"><section id="stats" aria-label="Your reading"><div id="goal"><div id="goalbg" aria-hidden="true"></div><div id="ring"></div><div><b id="s1"></b><span id="s1t"></span></div><p id="pace" hidden></p></div><div><b id="s2"></b><span>pages in 7 days</span></div><div><b id="s3"></b><span>day streak</span></div><div><b id="s4"></b><span>volumes read</span></div><div><b id="s5"></b><span>pages in all</span></div><div><b id="s6"></b><span>longest streak</span></div><div><b id="s7"></b><span>most in one day</span></div><button id="recap" hidden><span><b></b><small>Tap to see it, and save it as a picture</small></span></button><div id="weekbox"><div id="week" role="group" aria-label="Pages per day"></div><div id="wkd" aria-live="polite"></div></div><div id="heatbox"><span>Last 18 weeks</span><div id="heat" role="img"></div><div id="heatm" aria-hidden="true"></div></div><div id="topbox" hidden><span>Most read</span><div id="topl"></div></div><div id="milebox"><span>Milestones</span><div id="miles"></div></div></section>
+<main class="wrap" id="you" hidden><div class="vh"><h2>Your reading</h2></div><div class="two"><section id="stats" aria-label="Your reading"><div id="goal" role="button" tabindex="0" aria-label="Pages today. Tap to correct" style="cursor:pointer"><div id="goalbg" aria-hidden="true"></div><div id="ring"></div><div><b id="s1"></b><span id="s1t"></span></div><p id="pace" hidden></p></div><div><b id="s2"></b><span>pages in 7 days</span></div><div><b id="s3"></b><span>day streak</span></div><div><b id="s4"></b><span>volumes read</span></div><div><b id="s5"></b><span>pages in all</span></div><div><b id="s6"></b><span>longest streak</span></div><div><b id="s7"></b><span>most in one day</span></div><button id="recap" hidden><span><b></b><small>Tap to see it, and save it as a picture</small></span></button><div id="weekbox"><div id="week" role="group" aria-label="Pages per day"></div><div id="wkd" aria-live="polite"></div></div><div id="heatbox"><span>Last 18 weeks</span><div id="heat" role="img"></div><div id="heatm" aria-hidden="true"></div></div><div id="topbox" hidden><span>Most read</span><div id="topl"></div></div><div id="milebox"><span>Milestones</span><div id="miles"></div></div></section>
 <section aria-labelledby="moreh"><h3 id="moreh">Tools and settings</h3><div id="mlist"><button id="guide" data-ic="book">How to read<span>A six-page practice manga that shows the controls</span></button><button id="undo1" data-ic="undo" hidden>Undo<span></span></button><button id="surprise" data-ic="shuffle">Pick something for me<span>Spins your shelf and stops on something to read</span></button><button id="topanels" data-ic="send">Send to Panels<span>Save your sorted shelf as a folder for the Panels app</span></button><button id="prefs" data-ic="tune">Goal and look<span>Pages a day, dark or light, and color</span></button><button id="more" data-ic="safe">Backup and storage<span>Copy or restore your progress, and see space used</span></button><button id="syncb" data-ic="undo">Sync my devices<span id="syncs">Keep progress and lists the same on iPhone and iPad</span></button><button class="fs" data-ic="full" hidden>Full screen</button></div></section></div></main>
 <main class="wrap" id="library" hidden>
 <div class="vh"><h2>Library</h2></div>
@@ -250,7 +250,7 @@ dialog .foot{margin-top:18px;justify-content:flex-end}
 <section id="reader" hidden aria-label="Reader">
 <div id="stage"><div id="spread" class="sp"></div></div><div id="warmth"></div><div id="shade"></div><div id="wait">Opening…</div>
 <div id="rprog" role="progressbar" aria-label="Volume progress" aria-valuemin="0" aria-valuemax="100"><i></i></div><div id="hint" hidden></div>
-<div id="end" hidden><div id="endbg" aria-hidden="true"></div><div class="cover" id="endc" hidden></div><h2 id="endh"></h2><div id="endr" hidden><p>How was it?</p><span></span></div><div class="row"><button id="endnext" data-ic="play" class="main">Next volume</button><button id="endback" data-ic="back">Back to shelf</button></div></div>
+<div id="end" hidden><div id="endbg" aria-hidden="true"></div><button id="endlast" data-ic="back">Last page</button><div class="cover" id="endc" hidden></div><h2 id="endh"></h2><div id="endr" hidden><p>How was it?</p><span></span></div><div class="row"><button id="endnext" data-ic="play" class="main">Next volume</button><button id="endback" data-ic="back">Back to shelf</button></div></div>
 <div id="rt" class="rb"><div class="glass"><button id="rx" class="ib"></button><div id="rn"><b></b><span></span></div></div><div class="glass" style="flex:none"><button id="rz" class="ib" aria-pressed="false"></button><button id="rm" class="ib" aria-pressed="false"></button><button id="rpages" class="ib"></button><button id="rset" class="ib" aria-expanded="false" aria-controls="rsets"></button></div></div>
 <div id="rsets" class="glass" hidden><h2>Reading settings</h2>
 <div><h3>Pages</h3><div class="seg" id="g-view"></div></div>
@@ -348,11 +348,11 @@ dialog .foot{position:sticky;bottom:-26px;margin:18px -26px -26px;padding:14px 2
 #scrub{gap:2px}#scrub button{min-height:44px}#scrub #vprev,#scrub #vnext{flex:none;padding:0 12px;font-size:15px;font-weight:700;gap:5px;white-space:nowrap}#scrub [data-ic]::before{width:15px;height:15px}
 #vprev,#scrub.rtl #vnext{order:-1;flex-direction:row}#vnext,#scrub.rtl #vprev{order:9;flex-direction:row-reverse}
 #pgrid button{border-radius:12px}
-#end{overflow:hidden;isolation:isolate;background:#161112}#endbg{position:absolute;inset:-60px;z-index:-1;filter:blur(40px) brightness(.42) saturate(1.3)}#endbg img{width:100%;height:100%;object-fit:cover}#endbg:empty{background:var(--red);filter:none}
+#end{overflow:hidden;touch-action:none;isolation:isolate;background:#161112}#end{user-select:none;-webkit-user-select:none}#end img{-webkit-user-drag:none;pointer-events:none}#endbg{position:absolute;inset:-60px;z-index:-1;pointer-events:none;filter:blur(40px) brightness(.42) saturate(1.3)}#endbg img{width:100%;height:100%;object-fit:cover}#endbg:empty{background:var(--red);filter:none}
 #end .cover{width:min(230px,42vw);border-radius:14px;animation:pop .5s var(--ease)}#end button{min-height:50px;padding-inline:24px;background:#fff3}
 
 @media(max-width:900px){#stats{grid-template-columns:repeat(3,1fr)}#goal{grid-column:1/-1}#week{grid-column:1/-1}}
-#end .row{justify-content:center}#endr p{margin:0 0 4px;opacity:.8}#endr .rate button{min-width:52px;width:52px;padding:0;background:none}#endr .rate button::before{width:32px;height:32px}
+#end #endlast{position:absolute;left:calc(20px + env(safe-area-inset-left));top:calc(20px + env(safe-area-inset-top));font-weight:700}#end .row{justify-content:center}#endr p{margin:0 0 4px;opacity:.8}#endr .rate button{min-width:52px;width:52px;padding:0;background:none}#endr .rate button::before{width:32px;height:32px}
 @media(max-width:600px){#hero .top h1{font-size:17px;white-space:nowrap}#hero .top svg{width:20px;height:24px}.foot [data-ic]::before{display:none}#now h2{font-size:26px}#stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}#stats>div{padding:12px}#stats b{font-size:22px}#now{border-radius:26px;grid-template-columns:minmax(0,1fr) 30%}#now h2{font-size:28px}#band{border-radius:26px}#tools{grid-template-columns:minmax(0,1fr) 48px auto}#q{grid-column:1/-1}#grid,#vols{gap:24px 16px;grid-template-columns:repeat(2,minmax(0,1fr))}#shead{align-items:start}
 dialog{padding:20px;border-radius:26px}dialog .foot{bottom:-20px;margin:16px -20px -20px;padding:14px 20px 18px}.foot button{padding-inline:14px}#band .row button{padding-inline:15px}.item{grid-template-columns:28px minmax(0,1fr) 76px}}
 </style>
@@ -1266,7 +1266,7 @@ function offD(s,vs){return new Promise(async done=>{
   const seg=()=>{if(!mineD())return;const T=x=>vs.some(v=>list(v).some(c=>c.set===x));$('ofs').hidden=one||!T('ja')||!T('en');for(const b of $('ofs').children)b.setAttribute('aria-pressed',b.dataset.k===set)};
   const open=()=>{if(d.open)d.close();d.who=run;$('ofh').textContent=one?vname(vs[0])+' cover':dname(s);$('ofm').textContent=msg.t;$('ofg').innerHTML='';$('ofs').hidden=true;$('ofx').textContent=one?'Cancel':'Hide';d.showModal();d.scrollTop=0;seg();show();foot();
     $('ofs').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k||k===set)return;want=set=lib.oset=k;save();seg();fill()};
-    $('ofg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(one){pk=+b.dataset.k;return show()}const v=vs.find(v=>v.id===b.dataset.k),q=st.get(v.id);if(q.load||!q.a.length)return;next(v,q.i>=q.a.length?0:q.i+1)};
+    $('ofg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(one){pk=+b.dataset.k;return show()}const v=vs.find(v=>v.id===b.dataset.k),q=st.get(v?.id);if(!q||q.load||!q.a?.length)return;next(v,q.i>=q.a.length?0:q.i+1)};
     $('ofx').onclick=()=>d.close();$('ofok').onclick=()=>{out=one?[[vs[0],st.get('one')[pk].p.b]]:vs.filter(v=>lib.vols.includes(v)&&st.get(v.id)?.p).map(v=>[v,st.get(v.id).p.b]);d.close();if(!one)end()};
     d.addEventListener('close',()=>{if(one)end();if(sy)soon(800)},{once:true})};
   const end=()=>{if(!run.on)return;run.on=false;const i=jobs.indexOf(job);if(i>=0)jobs.splice(i,1);bubble();if(mineD())d.close();done(out)};
@@ -1780,6 +1780,8 @@ function confetti(big){
 }
 /* a series counts as finished when every volume is read, none is missing, and there is more than one or a known total */
 const whole=s=>{const a=volsOf(s);return a.length>0&&a.every(v=>v.done)&&(s.total?(unfOf(s)?a.filter(solid):a.filter(v=>v.ed!=='extra')).length>=s.total:a.length>1&&!gaps(s))};
+/* today's number can be put right by hand */
+$('goal').onclick=()=>{const g=lib.log??={},d=day(),was=g[d]||0;sheet('Pages today',`<label>Pages you read today<input id="edp" type="number" min="0" max="5000" step="1" inputmode="numeric" value="${was}"></label><p style="margin-top:12px">Change this if the app missed some of your reading.</p>`,()=>{const n=Math.min(5000,Math.max(0,Math.round(+$('edp').value)||0));if(n===was)return;n?g[d]=n:delete g[d];toast(`Today is now ${n} ${n===1?'page':'pages'}`,()=>{was?g[d]=was:delete g[d]})},null)};
 let endedS=null;
 function party(s){const all=whole(s);if(all&&s.status!=='done'){s.status='done';baseline(s);if(R)endedS=s;save();if($('reader').hidden)draw()}setTimeout(()=>confetti(all),120);return all}
 
@@ -1852,10 +1854,17 @@ const leave=()=>{
 const putBack=({v,s,sn,add})=>{s.status=sn.st;s.last=sn.l;delete s.fs;Object.assign(v,sn.v);if(!sn.v.rd)delete v.rd;for(const d in add)count(s,-add[d],d)};
 /* pages a day, in all and by series. The second is only kept for the week shown on You */
 const count=(s,n,d=day())=>{lib.log??={};lib.log[d]=Math.max(0,(lib.log[d]||0)+n);if(!lib.log[d])delete lib.log[d];const b=(lib.by??={})[d]??={};b[s.id]=Math.max(0,(b[s.id]||0)+n);if(!b[s.id])delete b[s.id]};
+/* reading a finished volume of a series marked Reading once more. Pages that stay up for a moment, reached by turning, count again after eight of those turns.
+   The volume stays finished. rr marks a second reading that is still under way, so none of its pages counts twice */
+const dwell=(g,r=R)=>{if(!r?.look||!r.v.done||r.s.status!=='reading'||r.v.demo)return;const t=performance.now(),q=r.dg;if(q?.join()!==g?.join()){if(q&&t-r.dt>1100&&!r.dj){r.turned=(r.turned||0)+1;(r.dq??=[]).push(...q)}r.dg=g&&[...g];r.dt=t;r.dj=r.jp}
+  if((r.turned||0)<8||!r.dq?.length)return;const{v,s}=r;r.re??={rd:v.rd&&[...v.rd],rr:v.rr,l:s.last,add:{},n:0};if(!r.re.n&&(!v.rr||allRd(v))){v.rd=[];v.rr=1}let c=0;for(const i of r.dq)if(i>=r.c&&addRd(v,i-r.c))c++;r.dq=[];if(c){count(s,c);r.re.n+=c;r.re.add[day()]=(r.re.add[day()]||0)+c;s.last=Date.now()}};
+/* what is said when a look ends, whether by closing the book or by going on to the next one */
+const lookEnd=q=>{if(!q||!q.look||q.v.demo)return false;const{v,s,re}=q;if(re?.n){toast(`${re.n} ${re.n===1?'page':'pages'} counted from reading ${vname(v).toLowerCase()} again`,()=>{for(const d in re.add)count(s,-re.add[d],d);re.rd?v.rd=re.rd:delete v.rd;re.rr?v.rr=1:delete v.rr;s.last=re.l},'Just looking');return true}
+  if(q.saw.size>3){toast('Just looking, so nothing was counted',()=>mineNow(q),'I’m reading it');return true}return false};
 /* a look that turned out to be reading */
 const mineNow=({v,s,saw,c,src,page,tw})=>{if(!s.status)s.fs=1;if(v.done||allRd(v))v.rd=[];else if(!v.rd){v.rd=[];if(v.page>0)addRd(v,0,Math.max(0,v.page-c))}let k=0;for(const i of saw)if(i>=c&&addRd(v,i-c))k++;if(k)count(s,k);s.status='reading';v.done=page.at(-1)===src.n-1;v.page=v.done?0:page[0];v.tw=tw;v.last=s.last=Date.now();delete v.pk;if(whole(s))s.status='done'};
 const ended=()=>{if(R&&!R.v.demo&&!R.look&&!R.jp&&!(R.hold&&R.src.n-R.c>4)&&R.src.n>1&&mode()!=='scroll'&&group().at(-1)===R.src.n-1){const{v,s}=R;v.done=true;save();if(!R.cheer){R.cheer=true;toast(party(s)?allDone(s):vname(v)+' finished')}}};
-function hide(){rdN++;leave();ended();const q=R&&!R.v.demo&&{...R,page:group(),tw:mode()==='two'?1:0};wl?.release?.().catch(()=>{});wl=null;clearTimeout(at);auto=0;pgClose();sets(false);shut();R=null;tint('');$('reader').hidden=true;document.body.style.overflow='';const fin=endedS;endedS=null;if(fin){cur=null;insaga=false;fold=false;view='home'}draw();if(fin){scrollTo(0,0);setTimeout(()=>spinNext(fin),450)}else if(q&&q.look&&q.saw.size>3)toast('Just looking, so nothing was counted',()=>mineNow(q),'I’m reading it');else if(q&&q.on&&q.sn.st!=='reading'&&q.s.status==='reading'&&!q.v.done)toast(dname(q.s)+' moved to Reading',()=>putBack(q),'Just looking');if(sy)soon(800)}
+function hide(){rdN++;dwell(null);leave();ended();const q=R&&!R.v.demo&&{...R,page:group(),tw:mode()==='two'?1:0};wl?.release?.().catch(()=>{});wl=null;clearTimeout(at);auto=0;pgClose();sets(false);shut();R=null;tint('');$('reader').hidden=true;document.body.style.overflow='';const fin=endedS;endedS=null;if(fin){cur=null;insaga=false;fold=false;view='home'}draw();if(fin){scrollTo(0,0);setTimeout(()=>spinNext(fin),450)}else if(lookEnd(q));else if(q&&q.on&&q.sn.st!=='reading'&&q.s.status==='reading'&&!q.v.done)toast(dname(q.s)+' moved to Reading',()=>putBack(q),'Just looking');if(sy)soon(800)}
 /* the pages of a book already counted, as stretches from-to, so none counts twice. Finishing it and starting over begins afresh */
 const inRd=(a,n)=>{for(let i=0;i<a.length;i+=2)if(n>=a[i]&&n<=a[i+1])return true;return false};
 const addRd=(v,n,m=n)=>{const a=v.rd??=[];if(n===m&&inRd(a,n))return false;const L=[[n,m]];for(let i=0;i<a.length;i+=2)L.push([a[i],a[i+1]]);L.sort((x,y)=>x[0]-y[0]);const o=[];for(const[x,y]of L)if(o.length&&x<=o.at(-1)+1)o[o.length-1]=Math.max(o.at(-1),y);else o.push(x,y);v.rd=o;return true};
@@ -1863,14 +1872,14 @@ const allRd=v=>{let n=0;for(let i=0;i<(v.rd?.length||0);i+=2)n+=v.rd[i+1]-v.rd[i
 const began=(v,s)=>{R&&(R.on=1);if(!s.status)s.fs=1;s.status='reading';v.last=s.last=Date.now();save()};
 function start(v,s,src,mean){
   if(!v.demo)U=[];
-  leave();ended();shut();const lk=!v.demo&&real(v)&&!mean&&(v.done||!/^(reading|want)$/.test(s.status));if(!lk&&!v.demo)delete v.pk;const sn={st:s.status,l:s.last,on:s.status==='reading'&&!v.done&&v.page>0,v:{page:v.page||0,done:!!v.done,last:v.last||0,tw:v.tw,rd:v.rd&&[...v.rd]}};R={v,s,src,c:src.cvr||0,urls:{},wide:{},g:null,nb:{},page:Math.max(0,Math.min(lk&&v.pk||(v.done?0:v.page||0),src.n-1)),tick:0,look:lk,saw:new Set(),
+  dwell(null);const was=R?.look&&!R.v.demo&&{...R,page:group(),tw:mode()==='two'?1:0};leave();ended();shut();const lk=!v.demo&&real(v)&&!mean&&(v.done||!/^(reading|want)$/.test(s.status));if(!lk&&!v.demo){delete v.pk;delete v.rr}const sn={st:s.status,l:s.last,on:s.status==='reading'&&!v.done&&v.page>0,v:{page:v.page||0,done:!!v.done,last:v.last||0,tw:v.tw,rd:v.rd&&[...v.rd]}};R={v,s,src,c:src.cvr||0,urls:{},wide:{},g:null,nb:{},page:Math.max(0,Math.min(lk&&v.pk||(v.done?0:v.page||0),src.n-1)),tick:0,look:lk,saw:new Set(),
     /* a quick look is not reading: a book that is new, or was finished, is left as it was until two turns */
     hold:!v.demo&&(v.done||!(v.page>0)),turns:-1,pre:[],sn,add:{},far:0};
   /* books started before this was kept: everything up to the page they are on was read */
   if(!v.demo&&!lk&&!v.rd){v.rd=[];if(!v.done&&v.page>0)addRd(v,0,Math.max(0,v.page-R.c+(mode()==='two'?1:0)))}
   if(!v.demo){if(!lib.hint){lib.hint=1;save();hint()}}
   const a=v.demo?[]:volsOf(s).filter(x=>!x.lost),i=a.indexOf(v);for(const[id,x]of[['vprev',a[i-1]],['vnext',a[i+1]]]){$(id).hidden=!x;if(x){$(id).textContent=short(x);$(id).ariaLabel=(id==='vnext'?'Next: ':'Previous: ')+vname(x)}$(id).onclick=()=>read(x)}
-  $('rn').firstChild.textContent=s.name+(v.demo?'':', '+vname(v).toLowerCase());$('seek').max=src.n;look();segs();layout();awake();const r=R;setTimeout(()=>{if(R===r&&!v.demo)findStarts(r).catch(()=>{})},2500);
+  $('rn').firstChild.textContent=s.name+(v.demo?'':', '+vname(v).toLowerCase());$('seek').max=src.n;look();segs();layout();awake();if(was)lookEnd(was);const r=R;setTimeout(()=>{if(R===r&&!v.demo)findStarts(r).catch(()=>{})},2500);
 }
 function hint(){const h=$('hint'),rtl=R.s.dir==='rtl',n='<div>Next page<small>Tap here</small></div>',b='<div>Back<small>Tap here</small></div>';h.innerHTML=(rtl?n:b)+'<div>Menu<small>Tap anywhere here. Drag across to flip a page. Double-tap to zoom.</small></div>'+(rtl?b:n);h.hidden=false;h.style.opacity=1;setTimeout(()=>h.style.opacity=0,3200);setTimeout(()=>h.hidden=true,3700)}
 /* the app's own top bar takes its colour from the page behind it */
@@ -1897,7 +1906,7 @@ function strip(){
 let sq;$('stage').addEventListener('scroll',()=>{if(!R||mode()!=='scroll'||sq)return;sq=requestAnimationFrame(()=>{sq=0;if(!R)return;const y=innerHeight/2,p=[...$('spread').children].find(e=>e.getBoundingClientRect().bottom>y);if(p&&+p.dataset.p!==R.page){R.page=+p.dataset.p;meta([R.page])}})});
 function meta(g){
   const{v,src,s}=R,last=g.at(-1);const c=R.c,tot=Math.max(1,src.n-c),done=Math.max(0,last+1-c)/tot,nums=g.filter(i=>i>=c).map(i=>i+1-c);$('rn').lastChild.textContent=nums.length?`Page ${nums.join('–')} of ${tot}, ${pct(done)}%`:`Cover, ${tot} ${tot===1?'page':'pages'}`;const pg=$('rprog');pg.firstChild.style.transform=`scaleX(${done})`;$('seek').dir=mode()==='scroll'?'ltr':s.dir;pg.firstChild.style.transformOrigin=$('seek').dir==='rtl'?'100% 50%':'0 50%';pg.setAttribute('aria-valuenow',pct(done));$('seek').value=g[0]+1;fillR($('seek'));$('seek').dir=mode()==='scroll'?'ltr':s.dir;
-  if(R.look){for(const i of g)R.saw.add(i);if(g[0]>=Math.max(1,c))v.pk=g[0];else delete v.pk;$('rn').lastChild.textContent+=', just looking'}
+  if(R.look){dwell(g);for(const i of g)R.saw.add(i);if(g[0]>=Math.max(1,c))v.pk=g[0];else delete v.pk;$('rn').lastChild.textContent+=R.re?.n?', reading again':', just looking'}
   else{if(R.hold){if(R.at!==g[0]){R.at=g[0];R.turns++}if(R.turns<2)R.pre.push(...g);else{R.hold=false;if(v.done||allRd(v))v.rd=[];v.done=false;began(v,s);g=[...g,...R.pre]}}
   /* opening a book that was started before is only a look too, until the same two page turns */
   else if(!R.on&&!v.demo&&!v.done){if(R.at!==g[0]){R.at=g[0];R.turns++}if(R.turns>=2)began(v,s)}
@@ -1957,7 +1966,7 @@ function settle(f,to,ms){
 }
 async function go(d,swipe){
   if(!R)return;arm();if(mode()==='scroll'){$('stage').scrollBy({top:d*innerHeight*.85,behavior:'smooth'});return}
-  if(!$('end').hidden){if(d<0)$('end').hidden=true;return}
+  if(!$('end').hidden){if(d<0)unend();return}
   hush();if(F)return;if(big())zoom(1);
   /* a page taller than the screen moves down first, then turns */
   if(d>0&&!swipe&&Z.b>1&&Z.y>S.clientHeight*(1-Z.k)+6){easeZ();pan(0,-S.clientHeight*.85);return}
@@ -1965,9 +1974,14 @@ async function go(d,swipe){
   const r=R,k=r.tick,t=await target(d);if(R!==r||k!==r.tick)return;if(!t)return d>0?finish():0;R.page=t[0];R.jp=false;R.g=null;return paint();
 }
 function finish(){
-  const{v,s}=R,lk=R.look;if(lk)delete v.pk;else v.done=true;const a=v.demo?[]:volsOf(s),n=a[a.indexOf(v)+1];if(!v.demo)save();const all=lk?false:!v.demo&&!R.cheer?party(s):!v.demo&&whole(s);if(!lk)R.cheer=true;
+  dwell(null);
+  const{v,s}=R,lk=R.look;R.was={done:v.done,pk:v.pk,page:v.page,st:s.status,cu:s.cu,cheer:R.cheer};if(lk){delete v.pk;delete v.rr}else v.done=true;const a=v.demo?[]:volsOf(s),n=a[a.indexOf(v)+1];if(!v.demo)save();const all=lk?false:!v.demo&&!R.cheer?party(s):!v.demo&&whole(s);if(!lk)R.cheer=true;
   $('endh').textContent=v.demo?'That is all there is to it':all?allDone(s):lk?'End of '+vname(v).toLowerCase():vname(v)+' finished';$('endc').hidden=!!v.demo;if(!v.demo){setC('endc',cov(n||v,s));$('endbg').innerHTML=cov(n||v,s).replace(/<span.*$/,'')}else $('endbg').innerHTML='';$('endr').hidden=!all||!!s.rate;if(all){$('endr').lastChild.innerHTML=dots(s.rate,'star5',s.name);fillS($('endr').querySelector('.star5'),s.rate||0)}$('endnext').hidden=!n;$('endnext').textContent=n?(n.slot?'Up next: ':'Read ')+vname(n).toLowerCase():'';$('endnext').onclick=()=>{if(n.slot||n.lost)hide();read(n)};$('end').hidden=false;hush();
 }
+/* back to the page the end was reached from, with everything as it was before */
+function unend(){if(!R||$('end').hidden)return;const{v,s,was}=R;$('end').hidden=true;if(!was)return;R.was=null;v.done=was.done;v.page=was.page;was.pk==null?delete v.pk:v.pk=was.pk;R.cheer=was.cheer;if(s.status!==was.st){s.status=was.st;was.cu?s.cu=was.cu:delete s.cu}endedS=null;if(!v.demo)save()}
+$('endlast').onclick=unend;
+{let x0=null,y0=0;const E=$('end');E.addEventListener('pointerdown',e=>{x0=e.isPrimary&&!e.target.closest('button')?e.clientX:null;y0=e.clientY});E.addEventListener('pointerup',e=>{if(x0==null||!R)return;const X=e.clientX-x0,Y=e.clientY-y0;x0=null;if(Math.abs(X)>50&&Math.abs(X)>Math.abs(Y)*1.4&&X*(R.s.dir==='rtl'&&mode()!=='scroll'?-1:1)>0)unend()});E.addEventListener('pointercancel',()=>x0=null)}
 $('endr').onclick=e=>{const b=e.target.closest('button');if(!b||!R)return;R.s.rate=+b.dataset.n;save();fillS(b.parentElement,R.s.rate);toast('Saved to your Ranking')};
 const side=x=>R&&go(R.s.dir==='rtl'?-x:x);
 
