@@ -720,7 +720,7 @@ async function mendAll(){
   for(const v of L){const was=v.sv;let slow=setTimeout(()=>{if($('reader').hidden)toast(`Repairing ${vname(v).toLowerCase()}. Keep the app open.`)},700);const ok=await mend(v).catch(()=>false);clearTimeout(slow);ok?n++:bad++}
   if(bad)toast(`${bad} ${bad===1?'volume needs':'volumes need'} its ZIP added again. Choose Replace to keep your place.`);
 }
-let recov;document.addEventListener('error',e=>{const m=e.target;if(m.tagName!=='IMG'||m.dataset.s1||!m.closest?.('.cover')||m.closest('.fr')||recov||!db)return;recov=setTimeout(async()=>{try{await Promise.all(Object.keys(covers).map(async k=>{const c=await get('covers',k);if(c instanceof Blob)covers[k]=URL.createObjectURL(c)}));if($('reader').hidden&&!document.querySelector('dialog[open]'))draw()}catch{}setTimeout(()=>recov=0,5000)},300)},true);
+let recov;document.addEventListener('error',e=>{const m=e.target;if(m.tagName!=='IMG'||m.dataset.s1||/^http/.test(m.src)||!m.closest?.('.cover')||m.closest('.fr')||recov||!db)return;recov=setTimeout(async()=>{try{await Promise.all(Object.keys(covers).map(async k=>{const c=await get('covers',k);if(c instanceof Blob)covers[k]=URL.createObjectURL(c)}));if($('reader').hidden&&!document.querySelector('dialog[open]'))draw()}catch{}setTimeout(()=>recov=0,5000)},300)},true);
 async function trimOld(){for(const[id,o,k]of[...lib.vols.map(v=>[v.id,v,'ar']),...lib.series.map(x=>['s'+x.id,x,'par'])]){if(!covers[id]||o.tr===4||!o[k])continue;try{if(o[k]<.62||o[k]>.72){const c=await coverOf(await(await fetch(covers[id])).blob());if(c&&Math.abs(c.ar-o[k])>.01){const t={};await setCover(id,t,c);o[k]=t.ar;if($('reader').hidden&&!document.querySelector('dialog[open]'))draw()}}o.tr=3;save()}catch{}}}
 async function repair(){await mendAll();await trimOld();for(const v of[...lib.vols]){if(v.lost||v.cu||covers[v.id]&&v.cv===2)continue;let src;try{const f=await fileOf(v);if(!f)continue;src=await source(v.type,f);
   if(src.cvr&&!v.cvr&&real(v)&&v.pages===src.n){v.cvr=1;v.pages=src.n-1}
@@ -855,7 +855,9 @@ const netc=s=>s.info?.img&&(s.cm==='net'||!lib.vols.some(v=>v.sid===s.id&&!v.los
 const base1=(v,s)=>s.cm==='net'&&netc(s)||(v&&covers[v.id]?pic(v.id):netc(s)||cov(v,s)),scov=(v,s)=>covers['s'+s.id]?pic('s'+s.id):base1(coverVol(s),s);
 /* kept on the device, so it also shows without internet */
 const keepPic=async u=>{try{const c=await caches.open('manga-shelf-covers');if(u&&!await c.match(u))await c.put(u,await fetch(u,{mode:'no-cors'}))}catch{}};
-document.addEventListener('error',e=>{const m=e.target,s=m.dataset?.s1&&lib.series.find(x=>x.id===m.dataset.s1);if(s){const t=document.createElement('span');const v=lib.vols.find(v=>v.sid===s.id&&covers[v.id])&&coverVol(s,'first');t.innerHTML=v&&covers[v.id]?pic(v.id):gen(s);m.replaceWith(...t.childNodes)}},true);
+document.addEventListener('error',e=>{const m=e.target,s=m.dataset?.s1&&lib.series.find(x=>x.id===m.dataset.s1);if(s){const t=document.createElement('span');const v=lib.vols.find(v=>v.sid===s.id&&covers[v.id])&&coverVol(s,'first');t.innerHTML=v&&covers[v.id]?pic(v.id):gen(s);m.replaceWith(...t.childNodes)}
+  /* any other picture from the internet that does not load becomes a drawn cover */
+  else if(m.tagName==='IMG'&&/^http/.test(m.src)&&m.closest?.('.cover')){const t=document.createElement('span');t.innerHTML=gen({id:m.src,art:pick(m.src),cut:0});m.replaceWith(...t.childNodes)}},true);
 const setC=(id,h)=>{$(id).innerHTML=h};
 
 /* The Mountain Letter: a short original manga, drawn by code, for trying the reader */
@@ -1372,13 +1374,16 @@ document.addEventListener('keydown',e=>{const g=e.target.closest?.('.grab');if(!
 
 /* finding manga. Kitsu is asked by name; only text is kept, so the shelf never depends on it */
 const KIT='https://kitsu.app/api/edge/manga?',KST={current:'Ongoing',finished:'Finished',tba:'Announced',unreleased:'Not out yet',upcoming:'Upcoming'},
-  /* listed as finished there, but only on a break: Vagabond stopped at chapter 327 in 2015 without an ending */
-  PAUSE=new Set(['1482']),kst=(k,a)=>a==='finished'&&PAUSE.has(String(k))?'On hiatus':KST[a]||'';
+  /* what that site has wrong. Vagabond stopped at chapter 327 in 2015 without an ending. Hajime no Ippo, Hunter x Hunter and Frieren were on a break
+     in December 2026; those notes run out by themselves, and the site's own word counts again. Chainsaw Man is listed there with its first part only */
+  PAUSE={1482:'9999',23:'2027-07',68:'2027-04',56355:'2027-07'},REALN={54139:[24,232]},paused=k=>PAUSE[k]>new Date().toISOString().slice(0,7),
+  kst=(k,a)=>/^(finished|current)$/.test(a)&&paused(k)?'On hiatus':KST[a]||'',
+  mendI=i=>{if(!i?.k)return i;if(paused(i.k)&&/^(Finished|Ongoing)$/.test(i.st))i.st='On hiatus';else if(i.st==='On hiatus'&&!paused(i.k))i.st='Ongoing';const n=REALN[i.k];if(n){i.n=Math.max(i.n||0,n[0]);i.c=Math.max(i.c||0,n[1])}return i};
 async function kitsu(q,signal,from=0){
   const u=new URLSearchParams({'page[limit]':'20','page[offset]':from,include:'categories,staff.person'});q?u.set('filter[text]',q):u.set('sort','popularityRank');
   const x=await fetch(KIT+u,{signal,headers:{Accept:'application/vnd.api+json'}});if(!x.ok)throw Error('busy');const d=await x.json(),inc={};for(const i of d.included||[])inc[i.type+i.id]=i;
   const out=(d.data||[]).filter(m=>m.attributes.subtype!=='novel'&&m.attributes.ageRating!=='R18').map(m=>{const a=m.attributes,rel=k=>(m.relationships?.[k]?.data||[]).map(y=>inc[y.type+y.id]).filter(Boolean),t=a.titles||{},by=[...new Set(rel('staff').concat(rel('mangaStaff')).filter(y=>/story|art|author|creator/i.test(y.attributes?.role||'')).map(y=>inc['people'+y.relationships?.person?.data?.id]?.attributes?.name).filter(Boolean))].slice(0,2);
-    return{name:t.en_us||t.en||a.canonicalTitle,all:[...new Set([a.canonicalTitle,...Object.values(t),...(a.abbreviatedTitles||[])].filter(Boolean))],img:a.posterImage?.small||a.posterImage?.original||'',info:{img:a.posterImage?.large||a.posterImage?.medium||a.posterImage?.small||a.posterImage?.original||'',k:m.id,by:by.join(' and '),y:(a.startDate||'').slice(0,4),st:kst(m.id,a.status),n:a.volumeCount||0,c:a.chapterCount||0,g:rel('categories').map(y=>y.attributes?.title).filter(Boolean).slice(0,4),d:(a.synopsis||'').replace(/\s*[\[(](source|written by)[^\])]*[\])]\s*$/i,'').trim().slice(0,1500)}}});
+    return{name:t.en_us||t.en||a.canonicalTitle,all:[...new Set([a.canonicalTitle,...Object.values(t),...(a.abbreviatedTitles||[])].filter(Boolean))],img:a.posterImage?.small||a.posterImage?.original||'',info:mendI({img:a.posterImage?.large||a.posterImage?.medium||a.posterImage?.small||a.posterImage?.original||'',k:m.id,by:by.join(' and '),y:(a.startDate||'').slice(0,4),st:kst(m.id,a.status),n:a.volumeCount||0,c:a.chapterCount||0,g:rel('categories').map(y=>y.attributes?.title).filter(Boolean).slice(0,4),d:(a.synopsis||'').replace(/\s*[\[(](source|written by)[^\])]*[\])]\s*$/i,'').trim().slice(0,1500)})}});
   out.next=d.data?.length===20?from+20:0;return out;
 }
 const meta1=i=>[i.by,i.y,i.st,i.n?i.n+(i.n===1?' volume':' volumes'):i.c?i.c+(i.c===1?' chapter':' chapters'):''].filter(Boolean).join(', ');
@@ -2174,7 +2179,7 @@ navigator.serviceWorker?.register('sw.js').catch(()=>{});
   if(d)lib=good(d);else{for(const n of['JoJolion','Homunculus','Goodnight Punpun','Monster','Vagabond','The Climber','Berserk'])makeS(n,n==='Berserk'?'reading':'want');lib.series.forEach((s,i)=>s.added+=i)}
   for(const s of lib.series)s.art??=pick(s.name);
   if(d)await Promise.all([...lib.vols.map(v=>v.id),...lib.series.map(s=>'s'+s.id)].map(async k=>{const c=await get('covers',k).catch(()=>'');if(c)covers[k]=typeof c==='string'?c:URL.createObjectURL(c)}));
-  loaded=true;lib.size??='wide';addTest();sagaIn();oneList();for(const s of lib.series){delete s.v1;if(s.info?.st==='Finished'&&PAUSE.has(String(s.info.k)))s.info.st='On hiatus'}for(const m of lib.rec?.L||[])delete m.v1;caches?.open('manga-shelf-covers').then(async c=>{for(const k of await c.keys())if(/wikia/.test(k.url))await c.delete(k)}).catch(()=>{});await refit();sortLoose();paintColor();draw();
+  loaded=true;lib.size??='wide';addTest();sagaIn();oneList();for(const s of lib.series){delete s.v1;mendI(s.info)}for(const m of lib.rec?.L||[]){delete m.v1;mendI(m.info)}caches?.open('manga-shelf-covers').then(async c=>{for(const k of await c.keys())if(/wikia/.test(k.url))await c.delete(k)}).catch(()=>{});await refit();sortLoose();paintColor();draw();
   /* the covers on screen are made ready before the panels open, and slow work waits until they have */
   Promise.race([Promise.all([...document.querySelectorAll('main:not([hidden]) img,#now img')].filter(m=>m.getBoundingClientRect().top<innerHeight).map(m=>m.decode().catch(()=>{}))),new Promise(f=>setTimeout(f,900))]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>bootGo())));bootDone.then(()=>{repair();startSync();setTimeout(()=>learnAll().finally(()=>{watch();coverWalk()}),1200)});if(!db)toast('This browser will not save files here, so they last only until you close the page');
 })();
