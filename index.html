@@ -785,7 +785,7 @@ async function refit(){let n=0;for(const s of[...lib.series]){if(s.test)continue
 const unread=s=>{if(!s||s.test||!/^(reading|done)$/.test(s.status))return;const a=volsOf(s);if(a.length&&a.every(v=>!v.done&&!(v.page>0))){s.status=s.nl||s.fs?'':'want';delete s.fs;s.last=0;for(const v of a)v.last=0}};
 /* after marking by hand, the status follows what was read */
 /* a series still coming out cannot be complete, only caught up with */
-const goingOn=s=>s?.info?.st==='Ongoing',stName=(s,k)=>k==='done'&&goingOn(s)?'Caught up':STAT[k],allDone=s=>goingOn(s)?`Caught up on ${s.name}!`:s.name+' complete!';
+const goingOn=s=>/^(Ongoing|On hiatus)$/.test(s?.info?.st),stName=(s,k)=>k==='done'&&goingOn(s)?'Caught up':STAT[k],allDone=s=>goingOn(s)?`Caught up on ${s.name}!`:s.name+' complete!';
 function follow1(s){const a=volsOf(s);if(!s||s.test||!a.length)return;if(whole(s)){if(s.status!=='done'){party(s);toast(allDone(s))}}else if(a.some(v=>v.done||v.page>0)){if(!s.status)s.fs=1;if(!s.status||/^(want|done)$/.test(s.status))s.status='reading'}else unread(s)}
 function sortLoose(){if(!lib.un){lib.un=1;for(const s of lib.series)if(s.last)unread(s);save()}let k=0;for(const s of lib.series)if(!s.test)for(const v of chaps(lib.vols.filter(v=>v.sid===s.id&&v.kind!=='ch'&&!v.ed&&!v.slot))){v.kind='ch';k++}if(k)save()}
 /* loose chapters are kept together as the volume after the last finished one, still unfinished */
@@ -1371,12 +1371,14 @@ for(const n of['pointerup','pointercancel'])document.addEventListener(n,e=>{if(!
 document.addEventListener('keydown',e=>{const g=e.target.closest?.('.grab');if(!g||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();const row=g.closest('.prow'),o=e.key==='ArrowUp'?row.previousElementSibling:row.nextElementSibling;if(!o)return;e.key==='ArrowUp'?row.after(o):row.before(o);keepOrder(row.parentElement);g.focus()});
 
 /* finding manga. Kitsu is asked by name; only text is kept, so the shelf never depends on it */
-const KIT='https://kitsu.app/api/edge/manga?',KST={current:'Ongoing',finished:'Finished',tba:'Announced',unreleased:'Not out yet',upcoming:'Upcoming'};
+const KIT='https://kitsu.app/api/edge/manga?',KST={current:'Ongoing',finished:'Finished',tba:'Announced',unreleased:'Not out yet',upcoming:'Upcoming'},
+  /* listed as finished there, but only on a break: Vagabond stopped at chapter 327 in 2015 without an ending */
+  PAUSE=new Set(['1482']),kst=(k,a)=>a==='finished'&&PAUSE.has(String(k))?'On hiatus':KST[a]||'';
 async function kitsu(q,signal,from=0){
   const u=new URLSearchParams({'page[limit]':'20','page[offset]':from,include:'categories,staff.person'});q?u.set('filter[text]',q):u.set('sort','popularityRank');
   const x=await fetch(KIT+u,{signal,headers:{Accept:'application/vnd.api+json'}});if(!x.ok)throw Error('busy');const d=await x.json(),inc={};for(const i of d.included||[])inc[i.type+i.id]=i;
   const out=(d.data||[]).filter(m=>m.attributes.subtype!=='novel'&&m.attributes.ageRating!=='R18').map(m=>{const a=m.attributes,rel=k=>(m.relationships?.[k]?.data||[]).map(y=>inc[y.type+y.id]).filter(Boolean),t=a.titles||{},by=[...new Set(rel('staff').concat(rel('mangaStaff')).filter(y=>/story|art|author|creator/i.test(y.attributes?.role||'')).map(y=>inc['people'+y.relationships?.person?.data?.id]?.attributes?.name).filter(Boolean))].slice(0,2);
-    return{name:t.en_us||t.en||a.canonicalTitle,all:[...new Set([a.canonicalTitle,...Object.values(t),...(a.abbreviatedTitles||[])].filter(Boolean))],img:a.posterImage?.small||a.posterImage?.original||'',info:{img:a.posterImage?.large||a.posterImage?.medium||a.posterImage?.small||a.posterImage?.original||'',k:m.id,by:by.join(' and '),y:(a.startDate||'').slice(0,4),st:KST[a.status]||'',n:a.volumeCount||0,c:a.chapterCount||0,g:rel('categories').map(y=>y.attributes?.title).filter(Boolean).slice(0,4),d:(a.synopsis||'').replace(/\s*[\[(](source|written by)[^\])]*[\])]\s*$/i,'').trim().slice(0,1500)}}});
+    return{name:t.en_us||t.en||a.canonicalTitle,all:[...new Set([a.canonicalTitle,...Object.values(t),...(a.abbreviatedTitles||[])].filter(Boolean))],img:a.posterImage?.small||a.posterImage?.original||'',info:{img:a.posterImage?.large||a.posterImage?.medium||a.posterImage?.small||a.posterImage?.original||'',k:m.id,by:by.join(' and '),y:(a.startDate||'').slice(0,4),st:kst(m.id,a.status),n:a.volumeCount||0,c:a.chapterCount||0,g:rel('categories').map(y=>y.attributes?.title).filter(Boolean).slice(0,4),d:(a.synopsis||'').replace(/\s*[\[(](source|written by)[^\])]*[\])]\s*$/i,'').trim().slice(0,1500)}}});
   out.next=d.data?.length===20?from+20:0;return out;
 }
 const meta1=i=>[i.by,i.y,i.st,i.n?i.n+(i.n===1?' volume':' volumes'):i.c?i.c+(i.c===1?' chapter':' chapters'):''].filter(Boolean).join(', ');
@@ -1429,7 +1431,7 @@ addEventListener('online',()=>setTimeout(learnAll,1500));
 const watched=s=>!s.test&&s.status==='done'&&goingOn(s)&&s.info?.k,baseline=s=>{if(goingOn(s)){s.cu={...(s.cu||{}),n:s.info.n||0,c:s.info.c||0,t:s.cu?.t||0};delete s.nw}};
 async function lookUp(s){
   const x=await fetch(`https://kitsu.app/api/edge/manga/${s.info.k}?fields[manga]=volumeCount,chapterCount,status`,{headers:{Accept:'application/vnd.api+json'}});if(!x.ok)throw Error('busy');const a=(await x.json()).data?.attributes;if(!a)return false;
-  const n=a.volumeCount||0,c=a.chapterCount||0,u=s.cu;u.t=Date.now();const v=u.n&&n>u.n,k=u.c&&c>u.c;if(v||k)s.nw=v?`Volume ${n}`:`Chapter ${c}`;u.n=Math.max(u.n,n);u.c=Math.max(u.c,c);if(n)s.info.n=n;if(c)s.info.c=c;if(KST[a.status])s.info.st=KST[a.status];return v||k}
+  const n=a.volumeCount||0,c=a.chapterCount||0,u=s.cu;u.t=Date.now();const v=u.n&&n>u.n,k=u.c&&c>u.c;if(v||k)s.nw=v?`Volume ${n}`:`Chapter ${c}`;u.n=Math.max(u.n,n);u.c=Math.max(u.c,c);if(n)s.info.n=n;if(c)s.info.c=c;if(KST[a.status])s.info.st=kst(s.info.k,a.status);return v||k}
 let wB=0;async function watch(){
   if(wB||navigator.onLine===false||R)return;wB=1;let hit=0,any=0;
   try{for(const s of lib.series){if(!watched(s))continue;if(!s.cu)baseline(s);if(s.cu.off||Date.now()-(s.cu.t||0)<72e6)continue;try{if(await lookUp(s))hit++;any++}catch{break}await new Promise(f=>setTimeout(f,400))}}finally{wB=0}
@@ -2172,7 +2174,7 @@ navigator.serviceWorker?.register('sw.js').catch(()=>{});
   if(d)lib=good(d);else{for(const n of['JoJolion','Homunculus','Goodnight Punpun','Monster','Vagabond','The Climber','Berserk'])makeS(n,n==='Berserk'?'reading':'want');lib.series.forEach((s,i)=>s.added+=i)}
   for(const s of lib.series)s.art??=pick(s.name);
   if(d)await Promise.all([...lib.vols.map(v=>v.id),...lib.series.map(s=>'s'+s.id)].map(async k=>{const c=await get('covers',k).catch(()=>'');if(c)covers[k]=typeof c==='string'?c:URL.createObjectURL(c)}));
-  loaded=true;lib.size??='wide';addTest();sagaIn();oneList();for(const s of lib.series)delete s.v1;for(const m of lib.rec?.L||[])delete m.v1;caches?.open('manga-shelf-covers').then(async c=>{for(const k of await c.keys())if(/wikia/.test(k.url))await c.delete(k)}).catch(()=>{});await refit();sortLoose();paintColor();draw();
+  loaded=true;lib.size??='wide';addTest();sagaIn();oneList();for(const s of lib.series){delete s.v1;if(s.info?.st==='Finished'&&PAUSE.has(String(s.info.k)))s.info.st='On hiatus'}for(const m of lib.rec?.L||[])delete m.v1;caches?.open('manga-shelf-covers').then(async c=>{for(const k of await c.keys())if(/wikia/.test(k.url))await c.delete(k)}).catch(()=>{});await refit();sortLoose();paintColor();draw();
   /* the covers on screen are made ready before the panels open, and slow work waits until they have */
   Promise.race([Promise.all([...document.querySelectorAll('main:not([hidden]) img,#now img')].filter(m=>m.getBoundingClientRect().top<innerHeight).map(m=>m.decode().catch(()=>{}))),new Promise(f=>setTimeout(f,900))]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>bootGo())));bootDone.then(()=>{repair();startSync();setTimeout(()=>learnAll().finally(()=>{watch();coverWalk()}),1200)});if(!db)toast('This browser will not save files here, so they last only until you close the page');
 })();
